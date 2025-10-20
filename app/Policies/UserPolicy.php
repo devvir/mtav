@@ -17,7 +17,7 @@ class UserPolicy
     /**
      * Determine whether the user can view any models.
      */
-    public function viewAny()
+    public function viewAny(User $user)
     {
         return true;
     }
@@ -25,9 +25,9 @@ class UserPolicy
     /**
      * Determine whether the user can view the model.
      */
-    public function view(): bool
+    public function view(User $user, User $model): bool
     {
-        return true;
+        return $model->isNotAdmin();
     }
 
     /**
@@ -35,7 +35,8 @@ class UserPolicy
      */
     public function update(User $user, User $model): bool
     {
-        return $user->is($model) || $user->isAdmin();
+        return $model->isNotAdmin()
+            && ($user->isAdmin() || $user->is($model));
     }
 
     /**
@@ -43,9 +44,8 @@ class UserPolicy
      */
     public function delete(User $user, User $model): bool
     {
-        return $user->isAdmin()
-            && $user->isNot($model)
-            && $model->isNotAdmin();
+        return $model->isNotAdmin()
+            && ($user->isAdmin() || $user->is($model));
     }
 
     /**
@@ -53,6 +53,7 @@ class UserPolicy
      */
     public function restore(User $user, User $model): bool
     {
-        return $user->isAdmin() && $model->isSoftDeletable() && $model->deleted_at;
+        return $model->isNotAdmin() && $user->isAdmin()
+            && $model->isSoftDeletable() && $model->deleted_at;
     }
 }
