@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class CreateAdminRequest extends FormRequest
 {
@@ -16,10 +17,10 @@ class CreateAdminRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'project' => 'required|int|exists:'.Project::class.',id',
-            'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
-            'firstname' => 'required|string|min:2|max:255',
-            'lastname' => 'string|min:2|max:255',
+            'project' => ['required', 'int', Rule::exists(Project::class, 'id')],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)],
+            'firstname' => ['required', 'string', 'min:2', 'max:255'],
+            'lastname' => ['string', 'min:2', 'max:255'],
         ];
     }
 }
