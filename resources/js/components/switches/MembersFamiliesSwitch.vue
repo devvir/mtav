@@ -4,6 +4,8 @@ import { useRoute } from 'ziggy-js';
 
 const route = useRoute();
 const isActive = (page: string) => route().current(page);
+
+const flushPrefetch = () => router.flushAll();
 </script>
 
 <template>
@@ -21,6 +23,7 @@ const isActive = (page: string) => route().current(page);
           ? 'bg-foreground/80 text-background'
           : 'cursor-pointer bg-muted text-muted-foreground/85 active:outline-0 hocus:bg-foreground/20'
       "
+      @click="flushPrefetch"
     >
       {{ _(label) }}
     </Link>
