@@ -1,19 +1,14 @@
 <script setup lang="ts">
 import { cn } from '@/lib/utils';
+import type { HTMLAttributes } from 'vue';
 
-const props = defineProps<{
-  class?: string;
+defineProps<{
+  class?: HTMLAttributes['class'];
 }>();
 </script>
 
 <template>
-  <main
-    :class="cn(
-      'px-6 py-4 flex-grow',
-      'min-w-0', // Critical for content truncation
-      props.class
-    )"
-  >
+  <main :class="cn('flex flex-col flex-1 gap-4 items-start', $props.class, 'min-w-0 relative')">
     <slot />
   </main>
 </template>
