@@ -7,5 +7,5 @@ defineProps<{
 </script>
 
 <template>
-  <ShowPage :entity="'family'" :resource="family" />
+  <ShowPage entity="family" :resource="family" />
 </template>

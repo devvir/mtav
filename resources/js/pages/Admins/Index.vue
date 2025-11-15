@@ -3,7 +3,7 @@ import IndexPage from '@/components/entities/IndexPage.vue';
 
 defineProps<{
   admins: ApiResources<Admin>;
-  q: string;
+  q?: string;
 }>();
 </script>
 
