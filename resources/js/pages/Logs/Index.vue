@@ -7,5 +7,7 @@ defineProps<{
 </script>
 
 <template>
-  <IndexPage entity="log" :resources="logs" card-size="full" />
+  <div class="mx-auto max-w-3xl">
+    <IndexPage entity="log" :resources="logs" card-size="full" />
+  </div>
 </template>
