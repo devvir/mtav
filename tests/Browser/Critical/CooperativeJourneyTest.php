@@ -1,5 +1,7 @@
 <?php
 
+uses()->group('critical');
+
 use App\Models\Family;
 use App\Models\Project;
 use App\Models\User;

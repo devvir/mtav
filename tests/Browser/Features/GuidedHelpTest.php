@@ -1,5 +1,7 @@
 <?php
 
+uses()->group('critical');
+
 /**
  * Info icons explain what needs explaining, and "Show me how" walks through it.
  */

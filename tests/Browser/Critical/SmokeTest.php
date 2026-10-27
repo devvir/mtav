@@ -1,5 +1,7 @@
 <?php
 
+uses()->group('critical');
+
 use App\Models\Media;
 use Illuminate\Support\Facades\Storage;
 
@@ -87,6 +89,8 @@ it('renders the platform console and the account pages', function () {
         route('profile.edit')         => 'Profile',
         route('password.edit')        => 'Password',
         route('appearance')           => 'Appearance',
+        route('documentation.guide')  => 'Superadmin guide',
+        route('documentation.faq')    => 'Frequently asked questions',
     ];
 
     foreach ($pages as $url => $text) {
