@@ -10,7 +10,7 @@
 
 # ---------------------------------------------------------------------------------------
 # The frontend, built once
-FROM node:26.12.1-alpine@sha256:40cd011b55415bc894e45b02fdd5a5dfde056921b7d23a64c74f80497af48797 AS assets
+FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS assets
 
 # A new version brings new checksums (the release's assets on GitHub show them)
 ARG PNPM_VERSION=12.15.0
@@ -36,7 +36,7 @@ RUN pnpm run build
 
 # ---------------------------------------------------------------------------------------
 # The app
-FROM dunglas/frankenphp:1.13.4-php8.5.12-alpine@sha256:974e767f7694964fdb23ead3172dd0a12cedefbd929fbe0db7f69a680663295d AS app
+FROM dunglas/frankenphp:1.13.5-php8.5.12-alpine@sha256:2423ae33ccb78af1e83e4815b5776b59e61af1000a5bb707c2cd8b84103e853d AS app
 
 # What the app calls besides PHP: glpsol solves the lottery, ffmpeg makes video thumbnails
 RUN apk add --no-cache ffmpeg glpk \
