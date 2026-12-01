@@ -21,7 +21,7 @@ Structure:
 | File | Content |
 |---|---|
 | `documentation/thesis/resumen.md` | YAML metadata (title/author) + Resumen (abstract). First file in the merge. |
-| Export | `documentation/thesis/export-tesis.sh` (draft with marks and `cambios.md`; `--final` without; `--upload` updates the Google Doc in place). Each chapter file begins with an openxml page break. |
+| Export | `documentation/thesis/export-tesis.sh` (`--upload` updates the Google Doc in place). Each chapter file begins with an openxml page break. |
 | `documentation/thesis/capitulo-1-introduccion.md` | Capítulo 1 — Introducción y contexto. |
 | `documentation/thesis/capitulo-2-descripcion-funcional.md` | Capítulo 2 — Descripción funcional. |
 | `documentation/thesis/capitulo-3-el-sorteo.md` | Capítulo 3 — El sorteo. |
@@ -31,7 +31,6 @@ Structure:
 | `documentation/thesis/apendices.md` | Apéndices A–I (data model, authorization, GLPK models and audit record, plan format, tests, AI usage, analysis, guides, developer tooling). |
 | `documentation/thesis/referencias/antecedentes-y-bibliografia.md` | Distilled Fierro facts + citation list → feeds §2 and Appendix L. |
 | `app/Services/Lottery/`, `app/Models/`, migrations, `docker/` | Code = source of truth for any factual claim about the app. |
-| `documentation/thesis/cambios.md` | The current review round, as the tutor sees it: one line per comment (numbered after round 1's #1–14), linked to the change. Draft only. |
 | `scripts/benchmark_analysis/`, `storage/benchmarks/` | Real benchmark data for §3.6 and Appendix C.3. |
 
 Memory (`~/.claude/.../memory/`) holds the verified facts and working rules: `project_thesis`
@@ -47,9 +46,8 @@ the `{=openxml}` page-break blocks before each chapter. Math uses LaTeX (`$...$`
 number: `assets/numeracion.lua` numbers them ("Capítulo 3 — …", "3.5", "3.5.2"). Every heading
 that is referenced has an id (`{#cap-sorteo}`, `{#sec-busqueda-binaria}`), and the text refers to it
 by id: `la Sección @sec-resultados`, `(§@sec-bb-monotonia)`; the filter writes the number and fails
-on an unknown id. Resumen, Bibliografía, Apéndices and `cambios.md` are `{.unnumbered}`; `cambios.md`
-is also `{.unlisted}` (kept out of the table of contents) and the export moves it to the very front,
-before the cover, so the tutor cannot miss it. Appendix letters (A, A.1) are written by hand.
+on an unknown id. Resumen, Bibliografía and Apéndices are `{.unnumbered}`. Appendix letters (A, A.1)
+are written by hand.
 
 ## Rules (full detail in memory `feedback_thesis_rules`)
 
@@ -59,15 +57,12 @@ before the cover, so the tutor cannot miss it. Appendix letters (A, A.1) are wri
   (`resources/js/pages/Documentation/*`) are ~80–90% hallucinated — not a source.
 - **`[NOTA: ...]` convention** for draft notes (Spanish, greppable); zero must survive to the final
   (`grep -rn "\[NOTA:" documentation/thesis/*.md`). Working-doc header blocks are also stripped for export.
-- **Revision marks for the tutor.** Every change made in answer to a review is marked, so the tutor
-  reads only what changed: `[texto]{.nuevo}`, `[texto]{.cambio}`, `[texto]{.quitado}` (or
-  `::: nuevo` … `:::` blocks for whole paragraphs and sections), plus a note giving the reason,
-  `[#22: motivo]{.rev #rev-22}`, numbered after the comment that prompted it. `cambios.md` opens the
-  draft with one short line per comment, its number linking to that note (`[#22](#rev-22)`); no
-  verbatim quotes, no entries for comments that needed no change. Structural changes (renumbering)
-  are stated there in a sentence, not marked in the text. `assets/revision.lua` colors them; `export-tesis.sh --final` drops the marks and
-  `cambios.md`. Before the next round's changes, the previous round's marks are accepted (unwrapped)
-  once the tutor has seen them.
+- **Revision marks for the tutor.** During a review round, every change made in answer to a
+  comment was marked in the sources (`[texto]{.nuevo}`, `{.cambio}`, `{.quitado}`, `::: nuevo`
+  blocks, `[#22: motivo]{.rev}` notes) and listed in a `cambios.md` that opened the draft; a Lua
+  filter colored them. The last round closed with the tutor's approval, the marks were baked into
+  the text and that machinery was removed (git history before December 2026 has it). A new round
+  would bring it back.
 - Language Diego can defend to the tribunal; describe what *is* (no "I was wrong" residue); no
   meta-commentary about a section; skip trivially-expected implementation minutiae.
 
@@ -94,16 +89,12 @@ the system Chrome). Chapter 3's formulation did not change; its benchmarks and a
 current code (November 2026: the four scenarios and the original method, two or three series at a
 time on the same machine; `thesis_figures.py --tables` prints the tables).
 The solver's real tie-break and unbalanced-type limits are stated as facts (§3.2, §3.6) with the
-fix in the future work. No `[NOTA]` remains; the one open question for the tutor (the list of
-real projects, §1.2.2) is a `.rev` note. A final proofreading round (2026-11-21, four
+fix in the future work. No `[NOTA]` remains. A final proofreading round (2026-11-21, four
 independent reviewers: form, correctness against the code, completeness, apparatus) fixed what
 the code contradicted, de-duplicated the chapters (each fact in full in one place, pointers
 elsewhere), unified terminology and typography, and regenerated Appendix C.2's sample from a
 real run. Rule: the body describes the current app only — no history, no transient state, AI
-only in Appendix F (memory `thesis-describes-current-state`). Each new or rewritten section
-carries a `[Sección nueva/reescrita …]{.rev}` note at its top, linked from `cambios.md`; whole
-sections are not coloured sentence by sentence; the proofreading round's edits inside kept text
-are coloured without a note.
+only in Appendix F (memory `thesis-describes-current-state`).
 
 Conventions fixed in that round (keep them): cross-references "la Sección @sec-x" in prose and
 "(§@sec-x)" in parentheses, never "Subsección"; "tipo de vivienda"; the preference value is

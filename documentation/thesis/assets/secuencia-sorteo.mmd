@@ -1,41 +1,35 @@
 sequenceDiagram
     autonumber
     actor Admin as Administrador
-    participant HTTP as Controlador HTTP
     participant Runs as LotteryRuns
     participant Audit as Auditoría
-    participant Cola as Cola (RunLottery)
-    participant Orch as Motor (LotteryOrchestrator)
-    participant Solver as Solver (búsqueda binaria + GLPK)
-    participant BD as Base de datos
+    participant Orch as Motor
+    participant Solver as Solver
     actor Coop as Cooperativistas
 
-    Admin->>HTTP: Ejecutar sorteo
-    HTTP->>Runs: start(proyecto)
-    Runs->>BD: Transacción: retiene el proyecto, valida (fecha, trabajador, familias, confirmaciones) y escribe la ejecución "en curso" (reveal_at = ahora + tiempo mínimo)
-    alt familias ≠ unidades sin confirmar
-        Runs-->>Admin: Advertencia: requiere confirmación (nada se escribe)
+    Admin->>Runs: Ejecutar sorteo (start,<br/>vía el controlador HTTP)
+    Note over Runs: Transacción: retiene el<br/>proyecto, valida (fecha,<br/>trabajador, familias,<br/>confirmaciones) y escribe<br/>la ejecución "en curso"<br/>(reveal_at = ahora +<br/>tiempo mínimo)
+    alt familias ≠ unidades, sin confirmar
+        Runs-->>Admin: Advertencia: requiere<br/>confirmación (nada se escribe)
     end
-    Runs->>Audit: init (manifiesto congelado), en la misma transacción
-    Note over BD: Preferencias bloqueadas
-    Runs->>Cola: RunLottery(ejecución)
-    Cola->>Orch: Resolver el manifiesto registrado
+    Runs->>Audit: init (manifiesto congelado),<br/>en la misma transacción
+    Note over Runs: Preferencias bloqueadas
+    Runs->>Orch: RunLottery (trabajo en<br/>cola): resolver el<br/>manifiesto registrado
     loop por cada tipo de vivienda
         Orch->>Solver: Resolver subsorteo
         Solver-->>Orch: Asignaciones del grupo
-        Orch->>Audit: custom (solver) + group_execution
+        Orch->>Audit: custom (solver) +<br/>group_execution
     end
     Orch->>Solver: Sorteo de remanentes
+    Orch->>Audit: project_execution<br/>(consolidado)
     Orch-->>Runs: Resultado
-    Runs->>BD: Retiene el resultado hasta reveal_at
-    Note over Coop: La página muestra el avance de la ejecución
-    Runs->>BD: Al revelar: asignaciones (unidad → familia) y ejecución "completada", en una transacción
-    Runs->>Audit: project_execution (consolidado)
-    Runs-->>Coop: Notificaciones + difusión en tiempo real
-    Note over Coop: Acta y huella visibles para todo el proyecto
+    Note over Runs: Retiene el resultado<br/>hasta reveal_at
+    Note over Coop: La página muestra el<br/>avance de la ejecución
+    Note over Runs: Al revelar: asignaciones<br/>(unidad → familia) y<br/>ejecución "completada",<br/>en una transacción
+    Runs-->>Coop: Notificaciones + difusión<br/>en tiempo real
+    Note over Coop: Acta y huella visibles<br/>para todo el proyecto
     alt falla la optimización
         Orch->>Audit: failure (error registrado)
-        Runs->>BD: Ejecución "fallida": no decidió nada
-        Runs-->>Admin: Aviso: se puede ejecutar de nuevo
-        Note over BD: Preferencias desbloqueadas
+        Note over Runs: Ejecución "fallida":<br/>no decidió nada.<br/>Preferencias desbloqueadas
+        Runs-->>Admin: Aviso: se puede<br/>ejecutar de nuevo
     end

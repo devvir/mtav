@@ -1,0 +1,13 @@
+erDiagram
+    PROJECT ||--o{ UNIT_TYPE : tiene
+    PROJECT ||--o{ FAMILY : tiene
+    PROJECT ||--o{ UNIT : tiene
+    UNIT_TYPE ||--o{ UNIT : clasifica
+    UNIT_TYPE ||--o{ FAMILY : corresponde
+    FAMILY |o--o| UNIT : "asignación (family_id, post-sorteo)"
+    FAMILY }o--o{ UNIT : "unit_preferences (rank)"
+    PROJECT ||--|| PLAN : tiene
+    PLAN ||--o{ PLAN_ITEM : compone
+    PLAN_ITEM |o--o| UNIT : representa
+    PROJECT ||--o{ LOTTERY_RUN : ejecuta
+    LOTTERY_RUN ||--o{ LOTTERY_AUDIT : registra

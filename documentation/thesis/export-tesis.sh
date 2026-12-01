@@ -9,13 +9,6 @@
 #                                  # rclone configurado; ver REMOTE/FOLDER abajo).
 #                                  # La primera subida crea el Google Doc; las
 #                                  # siguientes ACTUALIZAN el mismo doc (misma URL).
-#   ./export-tesis.sh --final      # versión de entrega: sin marcas de revisión
-#                                  # ni el registro de cambios (combinable con --upload).
-#
-# Marcas de revisión para el tutor (assets/revision.lua): [texto]{.nuevo},
-# [texto]{.cambio}, [texto]{.quitado}, bloques ::: nuevo, y notas
-# [#15: motivo]{.rev}. Salen coloreadas en el borrador, junto con el registro
-# de cambios (cambios.md) al principio; --final las quita.
 #
 set -euo pipefail
 
@@ -40,11 +33,9 @@ FILES=(
 )
 
 UPLOAD=0
-FINAL=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --upload) UPLOAD=1; shift ;;
-    --final)  FINAL=1; shift ;;
     *) break ;;
   esac
 done
@@ -53,20 +44,13 @@ OUT="${1:-../export/mtav-borrador.docx}"
 
 mkdir -p "$(dirname "$OUT")"
 
-# El borrador abre con el registro de cambios; la versión final no lo lleva.
-if [ "$FINAL" = "0" ]; then
-  FILES=(cambios.md "${FILES[@]}")
-fi
-
 # 1) Cuerpo: Markdown -> docx (con índice). assets/reference.docx define los
 #    estilos del cuerpo y el salto de página antes del índice (TOCHeading).
 #    numeracion.lua numera capítulos, secciones y subsecciones y resuelve las
-#    referencias (@sec-...); revision.lua aplica (o, con --final, quita) las
-#    marcas de revisión.
+#    referencias (@sec-...).
 BODY="$(mktemp --suffix=.docx)"
 pandoc "${FILES[@]}" --toc --toc-depth=2 --reference-doc=assets/reference.docx \
-  --lua-filter=assets/numeracion.lua --lua-filter=assets/revision.lua -M final="$([ "$FINAL" = "1" ] && echo true || echo false)" \
-  -o "$BODY"
+  --lua-filter=assets/numeracion.lua -o "$BODY"
 
 # 2) Carátula: se antepone assets/caratula.docx (portada mantenida a mano; se
 #    edita directamente en LibreOffice/Word cuando haga falta). El índice de
@@ -118,84 +102,40 @@ for p in master.paragraphs:
     if style.startswith("Heading") and (t == "Resumen" or t.startswith("Apéndice")):
         p.paragraph_format.page_break_before = True
 
-# 4) Marcas de revisión (revision.lua): el color va como formato directo sobre
-#    cada fragmento, porque Google Docs conserva el formato directo al importar
-#    pero no siempre el de los estilos de carácter.
+# 4) Ancho de las tablas: pandoc reparte las columnas sobre 5,5" (7920 twips),
+#    un ancho fijo suyo, y Google Docs toma ese reparto al pie de la letra (Word
+#    estira la tabla al 100 %, Google Docs no). Se reescalan las columnas de cada
+#    tabla con ancho relativo al ancho real del texto: 8,5" − 2 × 1" = 6,5".
+TEXT_WIDTH = 12240 - 2 * 1440
+for tbl in body_el.iter(qn("w:tbl")):
+    tblW = tbl.find(qn("w:tblPr") + "/" + qn("w:tblW"))
+    if tblW is None or tblW.get(qn("w:type")) != "pct":
+        continue
+    cols = tbl.findall(qn("w:tblGrid") + "/" + qn("w:gridCol"))
+    total = sum(int(c.get(qn("w:w"))) for c in cols)
+    if not total:
+        continue
+    for c in cols:
+        c.set(qn("w:w"), str(round(int(c.get(qn("w:w"))) * TEXT_WIDTH / total)))
+    for tcW in tbl.iter(qn("w:tcW")):
+        if tcW.get(qn("w:type")) == "dxa":
+            tcW.set(qn("w:w"), str(round(int(tcW.get(qn("w:w"))) * TEXT_WIDTH / total)))
+
+# 5) Una línea en blanco después de cada tabla a la que sigue texto corriente
+#    (pandoc no deja aire entre la tabla y el párrafo siguiente).
 from docx.oxml import OxmlElement
-from docx.shared import Pt, RGBColor
-from docx.text.run import Run
-
-MARKS = {
-    #  estilo        fondo     color del texto  tachado  cursiva  tamaño
-    "RevNuevo":   ("E2F3E0", None,             False,   False,   None),
-    "RevCambio":  ("FFF3C4", None,             False,   False,   None),
-    "RevQuitado": ("F9DEDE", "8A3030",         True,    False,   None),
-    "RevNota":    ("E6EEF9", "1F4E8C",         False,   True,    9),
-}
-SHD_SUCCESSORS = ("w:fitText", "w:vertAlign", "w:rtl", "w:cs", "w:em", "w:lang",
-                  "w:eastAsianLayout", "w:specVanish", "w:oMath")
 style_ids = {s.style_id: s.name for s in master.styles}
-
-def color_marks(root):
-    for r in root.iter(qn("w:r")):
-        rStyle = r.find(qn("w:rPr") + "/" + qn("w:rStyle"))
-        mark = MARKS.get(style_ids.get(rStyle.get(qn("w:val")), "")) if rStyle is not None else None
-        if mark is None:
-            continue
-        fill, color, strike, italic, size = mark
-        font = Run(r, None).font
-        if color:
-            font.color.rgb = RGBColor.from_string(color)
-        if strike:
-            font.strike = True
-        if italic:
-            font.italic = True
-        if size:
-            font.size = Pt(size)
-        rPr = r.get_or_add_rPr()
-        shd = OxmlElement("w:shd")
-        shd.set(qn("w:val"), "clear")
-        shd.set(qn("w:color"), "auto")
-        shd.set(qn("w:fill"), fill)
-        rPr.insert_element_before(shd, *SHD_SUCCESSORS)
-
-color_marks(body_el)
-
-# Las notas al pie viven en otra parte del paquete (footnotes.xml), que
-# python-docx no modela: se recorre su XML con las mismas reglas.
-from docx.oxml import parse_xml
-from lxml import etree
-for rel in master.part.rels.values():
-    if rel.reltype.endswith("/footnotes"):
-        part = rel.target_part
-        root = parse_xml(part.blob)
-        color_marks(root)
-        part._blob = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
-
-# 5) "Cambios en esta versión" va primero de todo, antes de la carátula: es una
-#    nota temporal para el tutor, que no debe descubrirla por casualidad. No
-#    figura en el índice ({.unlisted} en cambios.md) y desaparece con --final.
-from docx.text.paragraph import Paragraph
-
-def heading1_text(el):
-    if el.tag != qn("w:p"):
-        return None
-    pStyle = el.find(qn("w:pPr") + "/" + qn("w:pStyle"))
-    if pStyle is None or style_ids.get(pStyle.get(qn("w:val"))) != "Heading 1":
-        return None
-    return "".join(t.text or "" for t in el.iter(qn("w:t"))).strip()
-
 children = list(body_el)
-start = next((i for i, el in enumerate(children) if heading1_text(el) == "Cambios en esta versión"), None)
-if start is not None:
-    end = next(i for i in range(start + 1, len(children)) if heading1_text(children[i]) is not None)
-    block = children[start:end]
-    for el in block:
-        body_el.remove(el)
-    for i, el in enumerate(block):
-        body_el.insert(i, el)
-    # La carátula arranca en hoja nueva, después de la nota.
-    Paragraph(body_el[len(block)], master).paragraph_format.page_break_before = True
+for i, el in enumerate(children):
+    if el.tag != qn("w:tbl") or i + 1 >= len(children):
+        continue
+    after = children[i + 1]
+    if after.tag != qn("w:p"):
+        continue
+    pStyle = after.find(qn("w:pPr") + "/" + qn("w:pStyle"))
+    if pStyle is not None and style_ids.get(pStyle.get(qn("w:val")), "").startswith("Heading"):
+        continue
+    el.addnext(OxmlElement("w:p"))
 
 master.save(out_path)
 PY

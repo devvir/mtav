@@ -1,0 +1,10 @@
+erDiagram
+    PROJECT ||--o{ EVENT : tiene
+    PROJECT ||--o{ MEDIA : tiene
+    PROJECT |o--o{ CONVERSATION : "chat"
+    PROJECT ||--o{ TOPIC : "foro"
+    EVENT }o--o{ USER : "event_rsvps (attending)"
+    CONVERSATION }o--o{ USER : "conversation_user (read_up_to)"
+    CONVERSATION ||--o{ MESSAGE : contiene
+    TOPIC ||--o{ POST : contiene
+    USER }o--o{ NOTIFICATION : "notification_reads"

@@ -4,10 +4,7 @@
 
 # Introducción y contexto {#cap-intro}
 
-::: nuevo
-*Este capítulo presenta el problema y la propuesta del trabajo: el cooperativismo de vivienda en Uruguay y por qué asignar las viviendas al terminar una obra es un problema difícil (§@sec-cooperativas); el método de asignación desarrollado en la Facultad de Ingeniería —MTAV—, su validación y la limitación operativa que lo restringe (§@sec-antecedentes); la motivación para llevarlo a una plataforma de autogestión (§@sec-motivacion); y una visión general de esa plataforma, MTAV en línea (§@sec-vision).* [#28: párrafo inicial del capítulo, como en los demás]{.rev #rev-28}
-:::
-
+*Este capítulo presenta el problema y la propuesta del trabajo: el cooperativismo de vivienda en Uruguay y por qué asignar las viviendas al terminar una obra es un problema difícil (§@sec-cooperativas); el método de asignación desarrollado en la Facultad de Ingeniería —MTAV—, su validación y la limitación operativa que lo restringe (§@sec-antecedentes); la motivación para llevarlo a una plataforma de autogestión (§@sec-motivacion); y una visión general de esa plataforma, MTAV en línea (§@sec-vision).*
 
 ## Las cooperativas de vivienda en Uruguay {#sec-cooperativas}
 
@@ -33,7 +30,7 @@ En el modelo uruguayo, **cada colectivo decide de forma autónoma cómo distribu
 
 El sorteo aleatorio tiene una virtud evidente: es simple y difícilmente cuestionable en su procedimiento. Pero tiene una desventaja igual de evidente: **ignora por completo las preferencias de las familias**. El resultado es justo en un sentido estadístico —todos tuvieron la misma probabilidad—, pero no en el sentido de la satisfacción: nada impide que muchas familias terminen en la unidad que menos querían.
 
-Desde 2016, la Facultad de Ingeniería de la Universidad de la República desarrolló un método alternativo basado en optimización matemática [(Prino, Sánchez y Cancela, 2016)]{.nuevo}, que fue aplicado con éxito en varios proyectos reales [(Fierro, 2024)]{.nuevo}. [#17: citas agregadas]{.rev #rev-17} Ese método —su fundamento, su validación y su limitación operativa— es el antecedente directo de este trabajo y se describe en la Sección @sec-antecedentes.
+Desde 2016, la Facultad de Ingeniería de la Universidad de la República desarrolló un método alternativo basado en optimización matemática (Prino, Sánchez y Cancela, 2016), que fue aplicado con éxito en varios proyectos reales (Fierro, 2024). Ese método —su fundamento, su validación y su limitación operativa— es el antecedente directo de este trabajo y se describe en la Sección @sec-antecedentes.
 
 ### El problema de la asignación: dificultad y consecuencias {#sec-problema}
 
@@ -47,7 +44,6 @@ El desafío es diseñar un proceso de asignación que sea, simultáneamente:
 Estos criterios están en tensión. El **sorteo aleatorio** cumple con transparencia y no-negociabilidad, pero falla en justicia y eficiencia. Una **asignación negociada** en asamblea puede ser eficiente, pero rara vez es transparente o resistente a cuestionamientos, y puede tensionar la cohesión de un grupo que muchas veces lleva años construyendo no solo viviendas sino también una comunidad.
 
 Lo que se necesita es un método que **optimice la satisfacción colectiva respetando la equidad, y que además sea verificable**. Ese es el problema que resuelve **MTAV**, el sistema de asignación desarrollado en la Facultad de Ingeniería que se describe en la Sección @sec-antecedentes; este trabajo toma ese sistema ya probado y lo lleva a una plataforma de autogestión al alcance de cualquier cooperativa.
-
 
 ## Antecedentes: el algoritmo de asignación y el MTAV original {#sec-antecedentes}
 
@@ -64,11 +60,11 @@ Para lograrlo, MTAV persigue **dos objetivos en orden de prioridad estricta**: p
 1. **Primero, la equidad.** La primera etapa minimiza la *peor* posición en el ranking (el peor **rango**) que recibe cualquier familia; en otras palabras, busca que la familia menos favorecida quede lo mejor posible. Este es el criterio de **equidad max-min**: garantiza que ninguna familia salga desproporcionadamente perjudicada respecto de las demás.
 2. **Después, la satisfacción global.** Fijada esa cota de equidad, la segunda etapa elige, entre todas las asignaciones que la respetan, aquella que maximiza la satisfacción del conjunto, minimizando la suma de las posiciones asignadas.
 
-El resultado tiene propiedades valiosas: es **óptimo** (no existe otra asignación mejor bajo estos criterios), **verificable** (puede auditarse mostrando las preferencias y el resultado) y **equitativo ante iguales**[: cuando dos familias tienen las mismas preferencias, un desempate aleatorio les da la misma probabilidad de obtener la vivienda en disputa]{.cambio}. Estas propiedades no son solo intuitivas: fueron analizadas formalmente desde la teoría del diseño de mercados, que confirma que MTAV es **eficiente en el sentido de Pareto** —no existe otra asignación que mejore a una familia sin perjudicar a otra— y que **trata por igual a quienes son iguales** (Paleo Arrarte, 2021). *(La formulación matemática completa se detalla en el Capítulo @cap-sorteo y en el Apéndice C.)*
+El resultado tiene propiedades valiosas: es **óptimo** (no existe otra asignación mejor bajo estos criterios), **verificable** (puede auditarse mostrando las preferencias y el resultado) y **equitativo ante iguales**: cuando dos familias tienen las mismas preferencias, un desempate aleatorio les da la misma probabilidad de obtener la vivienda en disputa. Estas propiedades no son solo intuitivas: fueron analizadas formalmente desde la teoría del diseño de mercados, que confirma que MTAV es **eficiente en el sentido de Pareto** —no existe otra asignación que mejore a una familia sin perjudicar a otra— y que **trata por igual a quienes son iguales** (Paleo Arrarte, 2021). *(La formulación matemática completa se detalla en el Capítulo @cap-sorteo y en el Apéndice C.)*
 
 ### Validación en el mundo real {#sec-validacion}
 
-MTAV no es un resultado puramente teórico. Fue aplicado en numerosos proyectos cooperativos reales en Uruguay —más de veinte— y su uso fue muy bien valorado por las cooperativas que lo eligieron.[^mtav-uso] Al igual que el sorteo aleatorio, MTAV es **una opción entre otras**: cada colectivo decide libremente cómo asignar sus viviendas, y quienes usaron MTAV lo hicieron por elección propia.
+MTAV no es un resultado puramente teórico. Fue aplicado en numerosos proyectos cooperativos reales en Uruguay —más de cuarenta— y su uso fue muy bien valorado por las cooperativas que lo eligieron.[^mtav-uso] Al igual que el sorteo aleatorio, MTAV es **una opción entre otras**: cada colectivo decide libremente cómo asignar sus viviendas, y quienes usaron MTAV lo hicieron por elección propia.
 
 Esta trayectoria es significativa. Indica que el enfoque matemático no solo es correcto en teoría, sino que funciona en la práctica, con familias reales, en el contexto social y legal uruguayo. El trabajo que presenta esta tesis **hereda esa validación**: el algoritmo de fondo es el mismo (con una mejora en la primera etapa, descrita en el Capítulo @cap-sorteo), y lo que se construye alrededor —la plataforma— es nuevo.
 
@@ -78,7 +74,7 @@ A pesar de su solidez matemática y su eficacia probada, el MTAV original tiene 
 
 En su versión inicial, la herramienta era un programa de línea de comandos[^mtav-repo]: usarla implicaba instalar Python y el *solver* GLPK en la máquina, preparar las preferencias en una planilla CSV con un formato preciso —una matriz de familias por unidades, cargada a mano—, ejecutar el programa desde la consola y leer el resultado en un archivo de texto.
 
-A la fecha, MTAV se distribuye como una **aplicación de escritorio** de instalación autónoma, con interfaz gráfica y su manual de usuario (MTAV: Manual del usuario, s.f.). La operativa es considerablemente más amigable que la inicial: la matriz de preferencias se crea y edita en pantalla —o se importa desde un archivo CSV generado con una planilla electrónica—, un botón "Asignar" ejecuta la optimización, y el resultado se muestra en pantalla y puede exportarse a PDF. Aun así, el flujo de un sorteo real sigue siendo esencialmente **manual y centralizado**: la recolección de preferencias típica consiste en distribuir planillas electrónicas a las familias, recibirlas (por correo electrónico u otro medio) y consolidarlas a mano en la matriz única que se le entrega al programa; esa matriz exige un formato estricto (ranking completo de 1 a N, sin blancos ni repetidos, con un tratamiento especial para las familias que no entregaron sus preferencias); y todo el proceso ocurre en una sola computadora, operada manualmente por una persona que instala el programa, prepara los datos, ejecuta y comunica los resultados. En suma, poner en marcha un sorteo requiere [la participación de personas con formación profesional o técnica en informática, o al menos con habilidades suficientes]{.cambio} —en la práctica, muchas veces la **asistencia del equipo de MTAV**—, y el ingreso de las preferencias no es privado: pasa por planillas que terceros manipulan y consolidan.
+A la fecha, MTAV se distribuye como una **aplicación de escritorio** de instalación autónoma, con interfaz gráfica y su manual de usuario (MTAV: Manual del usuario, s.f.). La operativa es considerablemente más amigable que la inicial: la matriz de preferencias se crea y edita en pantalla —o se importa desde un archivo CSV generado con una planilla electrónica—, un botón "Asignar" ejecuta la optimización, y el resultado se muestra en pantalla y puede exportarse a PDF. Aun así, el flujo de un sorteo real sigue siendo esencialmente **manual y centralizado**: la recolección de preferencias típica consiste en distribuir planillas electrónicas a las familias, recibirlas (por correo electrónico u otro medio) y consolidarlas a mano en la matriz única que se le entrega al programa; esa matriz exige un formato estricto (ranking completo de 1 a N, sin blancos ni repetidos, con un tratamiento especial para las familias que no entregaron sus preferencias); y todo el proceso ocurre en una sola computadora, operada manualmente por una persona que instala el programa, prepara los datos, ejecuta y comunica los resultados. En suma, poner en marcha un sorteo requiere la participación de personas con formación profesional o técnica en informática, o al menos con habilidades suficientes —en la práctica, muchas veces la **asistencia del equipo de MTAV**—, y el ingreso de las preferencias no es privado: pasa por planillas que terceros manipulan y consolidan.
 
 De ese modelo de uso se desprenden varias consecuencias:
 
@@ -88,7 +84,6 @@ De ese modelo de uso se desprenden varias consecuencias:
 - **Confianza**: cuando quien opera la herramienta es uno de los propios socios participantes del sorteo, puede surgir desconfianza sobre el proceso, sobre todo porque el ingreso de preferencias no es privado.[^strategyproof]
 
 Este cuello de botella es lo que se propone resolver **MTAV en línea**, la versión web y móvil que presenta este trabajo; el nombre la distingue, cuando hace falta, del MTAV original de escritorio.
-
 
 ## Motivación para MTAV en línea {#sec-motivacion}
 
@@ -107,11 +102,11 @@ MTAV en línea convierte aquella herramienta probada en una herramienta de autog
 - Ejecutar el sorteo sin intermediarios.
 - Ver y compartir el resultado de forma transparente.
 
-El rol del equipo técnico deja de ser el de un operador necesario en cada sorteo y pasa a ser, en todo caso, [de soporte y acompañamiento]{.cambio}.
+El rol del equipo técnico deja de ser el de un operador necesario en cada sorteo y pasa a ser, en todo caso, de soporte y acompañamiento.
 
 ### Implicancias más amplias {#sec-implicancias}
 
-Eliminar la dependencia del intermediario técnico tiene [las siguientes]{.nuevo} consecuencias, que van más allá de la comodidad[.]{.quitado}[:]{.nuevo} [#30: sugerencia de edición del tutor, incorporada]{.rev #rev-30}
+Eliminar la dependencia del intermediario técnico tiene las siguientes consecuencias, que van más allá de la comodidad:
 
 **Auditabilidad.** Cuando los cooperativistas ingresan sus propias preferencias, existe un registro digital de cada preferencia y de la ejecución del sorteo, con marca de tiempo. Cualquier socio puede ver cómo se llegó al resultado, algo cualitativamente distinto de un proceso manual cuya trazabilidad depende de la prolijidad del operador.
 
@@ -125,10 +120,9 @@ Eliminar la dependencia del intermediario técnico tiene [las siguientes]{.nuevo
 
 **Comunidad y naturaleza compartida.** El MTAV original vive en una sola máquina, operada por una persona, con la información concentrada en un único lugar. Una aplicación en línea es, por naturaleza, compartida: la información y la actividad del proyecto se distribuyen a todos sus usuarios en tiempo real, sea quién se sumó, quién publicó algo, un administrador que agrega unidades o una familia recién incorporada.
 
-Esto habilita capacidades que un programa de escritorio no puede ofrecer: una galería de imágenes compartida, el intercambio de documentos del proyecto[,]{.nuevo} la gestión de eventos con confirmación de asistencia [y un foro y chat internos entre cooperativistas]{.nuevo} [y, como trabajo futuro, un canal de comunicación interno entre cooperativistas (§@sec-trabajo-futuro)]{.quitado}. [Nov. 2026: el canal interno ya existe (§@sec-foro-chat)]{.rev #rev-n-comunidad} Estas capacidades evitan, además, que la comunidad tenga que dispersarse en herramientas externas de propósito general (WhatsApp, Google Drive y similares). Así, MTAV puede convertirse en el espacio propio de cada comunidad cooperativa, y no solo en la herramienta que ejecuta el sorteo.
+Esto habilita capacidades que un programa de escritorio no puede ofrecer: una galería de imágenes compartida, el intercambio de documentos del proyecto, la gestión de eventos con confirmación de asistencia y un foro y chat internos entre cooperativistas. Estas capacidades evitan, además, que la comunidad tenga que dispersarse en herramientas externas de propósito general (WhatsApp, Google Drive y similares). Así, MTAV puede convertirse en el espacio propio de cada comunidad cooperativa, y no solo en la herramienta que ejecuta el sorteo.
 
 **Extensibilidad.** Con los datos de los proyectos digitalizados, se abren posibilidades inexistentes en el flujo manual: histórico de proyectos, estadísticas, reportes e integraciones. En esta línea, el trabajo académico previo dejó planteadas extensiones al propio algoritmo, que exceden el alcance de esta tesis y se recogen como trabajo futuro (Fierro, 2024; §@sec-tf-algoritmo).
-
 
 ## MTAV: visión general del sistema {#sec-vision}
 
@@ -142,8 +136,6 @@ MTAV en línea no reemplaza al ser humano en las decisiones importantes: la comp
 
 ### Los tres roles: superadministrador, administrador y cooperativista {#sec-roles}
 
-[Sección reescrita (noviembre de 2026): una cuenta por persona y roles por proyecto; la superadministración es una cuenta de soporte aparte; cualquiera crea proyectos, y la prevención de abusos pasa a los proyectos limitados]{.rev #rev-n-roles}
-
 El sistema organiza a sus usuarios en tres roles con distintos niveles de acceso y responsabilidad. La cuenta es una sola por persona, y el rol de una cuenta se define **para cada proyecto**: una misma persona puede administrar una cooperativa y ser cooperativista en otra (o incluso tener ambos roles en un mismo proyecto).
 
 El **superadministrador** es el responsable de la plataforma. Es una cuenta de soporte aparte, que no participa en ningún proyecto pero alcanza a todos: puede hacer en cualquier proyecto todo lo que hace un administrador, aprobar proyectos (para remover limitaciones de seguridad), agregar otros superadministradores, bloquear cuentas y ver la actividad y los errores de la plataforma. No puede hacer, en cambio, lo que es personal: ordenar preferencias por una familia, responder a un evento, leer un chat ajeno. Inicialmente este rol lo ocupa el equipo de MTAV, aunque podría extenderse a otras organizaciones vinculadas al cooperativismo de vivienda, como FECOVI, fuera del ámbito universitario.
@@ -155,8 +147,6 @@ El **cooperativista** es un integrante de una familia de la cooperativa. Puede v
 Para prevenir abusos, la plataforma no restringe quién crea proyectos, sino la capacidad y funcionalidades de cada proyecto (por ejemplo, tamaño máximo de archivos a subir) hasta que un superadministrador lo aprueba. Pasa a ser **ilimitado** a pedido de sus administradores (§@sec-configuracion).
 
 ### El ciclo de vida de un proyecto cooperativo en MTAV {#sec-ciclo-mtav}
-
-[Sección reescrita (noviembre de 2026): quién crea el proyecto, cómo entra la gente, el foro y el chat, y cómo se ejecuta y se revela el sorteo]{.rev #rev-n-ciclo-mtav}
 
 La forma más clara de entender MTAV en línea es seguir el ciclo de vida de un proyecto, desde su creación hasta la publicación del resultado. Lo que sigue es un recorrido breve; cada etapa se describe con detalle en el Capítulo @cap-funcional.
 
@@ -174,11 +164,10 @@ La forma más clara de entender MTAV en línea es seguir el ciclo de vida de un 
 
 ### Organización del documento {#sec-organizacion}
 
-El resto del documento se organiza en cuatro capítulos más y un conjunto de apéndices. El **Capítulo @cap-funcional** describe la aplicación en términos funcionales —el ciclo de vida de un proyecto, el sorteo desde la perspectiva del usuario, y las decisiones de accesibilidad y diseño móvil— y puede leerse, junto con este Capítulo @cap-intro, sin formación técnica específica. El **Capítulo @cap-sorteo** es la profundización algorítmica: el modelo de preferencias, la formulación matemática de las dos fases, el cuello de botella de la Fase 1 y la contribución original de este trabajo —la búsqueda binaria—, con su demostración de equivalencia y sus resultados empíricos. El **Capítulo @cap-ingenieria** documenta la ingeniería del sistema —el *stack* tecnológico y su justificación, la arquitectura, el sorteo como capa independiente, autorización y manejo de datos[, las variantes de la aplicación, el Asistente, las pruebas, la entrega continua y los registros de la plataforma]{.nuevo}—, y el **Capítulo @cap-conclusiones** cierra con las conclusiones y el trabajo futuro. Los **apéndices** son material de referencia estrictamente opcional: modelo de datos, permisos, modelos matemáticos completos y auditoría, plano, pruebas, uso de IA, análisis[,]{.nuevo} manuales de usuario [y herramientas de desarrollo]{.nuevo}.
-
+El resto del documento se organiza en cuatro capítulos más y un conjunto de apéndices. El **Capítulo @cap-funcional** describe la aplicación en términos funcionales —el ciclo de vida de un proyecto, el sorteo desde la perspectiva del usuario, y las decisiones de accesibilidad y diseño móvil— y puede leerse, junto con este Capítulo @cap-intro, sin formación técnica específica. El **Capítulo @cap-sorteo** es la profundización algorítmica: el modelo de preferencias, la formulación matemática de las dos fases, el cuello de botella de la Fase 1 y la contribución original de este trabajo —la búsqueda binaria—, con su demostración de equivalencia y sus resultados empíricos. El **Capítulo @cap-ingenieria** documenta la ingeniería del sistema —el *stack* tecnológico y su justificación, la arquitectura, el sorteo como capa independiente, autorización y manejo de datos, las variantes de la aplicación, el Asistente, las pruebas, la entrega continua y los registros de la plataforma—, y el **Capítulo @cap-conclusiones** cierra con las conclusiones y el trabajo futuro. Los **apéndices** son material de referencia estrictamente opcional: modelo de datos, permisos, modelos matemáticos completos y auditoría, plano, pruebas, uso de IA, análisis, manuales de usuario y herramientas de desarrollo.
 
 [^glpk]: GLPK (GNU Linear Programming Kit): https://www.gnu.org/software/glpk/
 [^fucvam]: Según su página institucional, "más de 730 cooperativas están federadas a FUCVAM en Uruguay, representando a más [de] 35 000 familias" (FUCVAM, s.f.).
-[^mtav-uso]: Fierro (2024) refiere "numerosas cooperativas"; la cifra "más de veinte" según indicación de Adrián Manera. [Pregunta para Héctor: ¿conviene incluir aquí la lista concreta de las cooperativas que usaron MTAV? Si es así, ¿podrías pasármela?]{.rev #rev-q-proyectos}
+[^mtav-uso]: Fierro (2024) refiere "numerosas cooperativas". Según el registro que lleva el equipo de MTAV en la Facultad de Ingeniería, más de cuarenta cooperativas lo usaron con certeza, y otras consultaron sin que conste si llegaron a usarlo (Héctor Cancela, comunicación personal, noviembre de 2026). Con uso confirmado: 15 de Octubre, 28 de Junio, 31 de Agosto, Andamios, Bonavita, COOVIJE, Covi Agrícola I, COVIAPP, COVIAPPAY, COVIB1PVS, COVICOPESA, COVIEDU, COVIESSU, COVIFAMU, COVIFAN 2010, COVIFUCUS, COVIJUNTOS, COVIMAM 2011, COVISALCO, COVISUPU 2, COVITHRU, COVITIQ, COVITRU San José, COVITUNO, COVIUNIDAD, Del Navío, El Terruño, Gardeliana Sur, Horneros 33, Juntos por un Hogar, La Mixta, Malecón Mauá, Nueva Era, Puebla, Puerto Fabini, Raíces Nuevas, Santa Mónica, Tataypy, Tobati, UFAMA Cordón 1, Virazón, Vista Linda 2 y Vista Linda 4.
 [^strategyproof]: Paleo Arrarte (2021) muestra que MTAV no siempre es *strategy-proof*: un participante con información completa de las preferencias ajenas podría manipular las propias para beneficiarse. El ingreso privado de preferencias en la plataforma web mitiga este escenario al impedir el acceso a las preferencias de los demás.
 [^mtav-repo]: Repositorio público de la versión inicial, preparada por Ezequiel Sánchez y Martín Prino (Python + GLPK, ejecución por línea de comandos): https://github.com/eze91/MTAV. La versión actual de escritorio se distribuye, junto con su manual, desde https://drive.google.com/drive/folders/0B-xfr6ANdtHXLTdpd0duV1VrQWc
