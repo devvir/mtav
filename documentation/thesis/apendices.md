@@ -26,21 +26,21 @@ Los apéndices son material de referencia. No están pensados para leerse de pri
 
 La premisa de MTAV en línea es engañosamente simple: *"una aplicación para que las propias familias ingresen sus preferencias y se ejecute el sorteo"*. A primera vista no parece necesitar mucho más que una lista de familias y una lista de viviendas. Sin embargo, el modelo de datos real tiene más de treinta tablas. Esta sección deriva ese modelo paso a paso, mostrando cómo **cada entidad aparece obligada por una necesidad concreta**. Es el lugar donde vive, de forma cohesiva, la justificación completa del modelo; el resto del documento se apoya en esta derivación en lugar de repetirla.
 
-**Punto de partida: preferencias.** El sorteo asigna viviendas a partir de las preferencias. Lo mínimo indispensable es, entonces, tres cosas: una **familia**, un conjunto de **unidades** (las viviendas concretas) y una forma de registrar cómo esa familia *ordena* esas unidades. Ese ordenamiento es una relación muchos-a-muchos entre familias y unidades con un dato extra —la posición en el ranking—, que en el esquema es la tabla `unit_preferences` con su columna [`rank`]{.cambio}. Aquí aparece ya una decisión de fondo: **el sujeto que recibe una vivienda es la familia, no la persona**. Una familia obtiene una única unidad.
+**Punto de partida: preferencias.** El sorteo asigna viviendas a partir de las preferencias. Lo mínimo indispensable es, entonces, tres cosas: una **familia**, un conjunto de **unidades** (las viviendas concretas) y una forma de registrar cómo esa familia *ordena* esas unidades. Ese ordenamiento es una relación muchos-a-muchos entre familias y unidades con un dato extra —la posición en el ranking—, que en el esquema es la tabla `unit_preferences` con su columna `rank`. Aquí aparece ya una decisión de fondo: **el sujeto que recibe una vivienda es la familia, no la persona**. Una familia obtiene una única unidad.
 
-**Una familia es varias personas: las pertenencias.** Una familia no es un único usuario: varias personas —integrantes de un mismo núcleo— pueden interactuar con la aplicación en su nombre. Hace falta entonces vincular personas con familias[. Como una misma persona puede participar en varios proyectos, con un rol distinto en cada uno, ese vínculo no está en la persona sino en su **pertenencia** a un proyecto (`Membership`): una fila por persona y proyecto, con la familia a la que se sumó (`family_id`, vacío mientras no lo haga) y si administra el proyecto (`is_admin`)]{.cambio}. Una familia tiene muchas pertenencias; una pertenencia está en una familia. Las preferencias, sin embargo, siguen siendo de la *familia*, no de cada persona: cualquier integrante las edita, pero el sujeto del sorteo es el núcleo familiar. [Nov. 2026: pertenencias por proyecto]{.rev #rev-n-a1}
+**Una familia es varias personas: las pertenencias.** Una familia no es un único usuario: varias personas —integrantes de un mismo núcleo— pueden interactuar con la aplicación en su nombre. Hace falta entonces vincular personas con familias. Como una misma persona puede participar en varios proyectos, con un rol distinto en cada uno, ese vínculo no está en la persona sino en su **pertenencia** a un proyecto (`Membership`): una fila por persona y proyecto, con la familia a la que se sumó (`family_id`, vacío mientras no lo haga) y si administra el proyecto (`is_admin`). Una familia tiene muchas pertenencias; una pertenencia está en una familia. Las preferencias, sin embargo, siguen siendo de la *familia*, no de cada persona: cualquier integrante las edita, pero el sujeto del sorteo es el núcleo familiar.
 
-**Todos se autentican: la tabla `users`.** Los cooperativistas inician sesión. Pero también lo hacen quienes configuran el proyecto (los administradores) y quienes operan la plataforma (los superadministradores). Todos comparten el mismo mecanismo de autenticación: correo y contraseña o una cuenta de Google, restablecimiento de clave, cambio de correo verificado. En lugar de tres tablas de autenticación paralelas, se unifican en una sola tabla **`users`**[, que no dice qué rol tiene la persona en ningún proyecto —eso lo dice cada pertenencia—; solo lleva los dos atributos que son de la cuenta y no de un proyecto: `is_superadmin`, la cuenta de soporte de la plataforma, e `is_owner`, la primera de ellas]{.cambio}. (Cómo se derivan los roles de estas dos tablas se trata más abajo, en A.3.)
+**Todos se autentican: la tabla `users`.** Los cooperativistas inician sesión. Pero también lo hacen quienes configuran el proyecto (los administradores) y quienes operan la plataforma (los superadministradores). Todos comparten el mismo mecanismo de autenticación: correo y contraseña o una cuenta de Google, restablecimiento de clave, cambio de correo verificado. En lugar de tres tablas de autenticación paralelas, se unifican en una sola tabla **`users`**, que no dice qué rol tiene la persona en ningún proyecto —eso lo dice cada pertenencia—; solo lleva los dos atributos que son de la cuenta y no de un proyecto: `is_superadmin`, la cuenta de soporte de la plataforma, e `is_owner`, la primera de ellas. (Cómo se derivan los roles de estas dos tablas se trata más abajo, en A.3.)
 
 **Todo pertenece a una cooperativa: los proyectos.** MTAV en línea sirve a muchas cooperativas a la vez. Cada familia, cada unidad, cada evento pertenece a un **proyecto** concreto (el emprendimiento de una cooperativa). Aparece así la entidad `Project`, y las familias y unidades pasan a pertenecer a un proyecto. Esta pertenencia no es solo organizativa: es la que permite que la aplicación aísle por completo los datos de una cooperativa de los de otra (el mecanismo de *scoping* por proyecto se detalla en §@sec-autorizacion).
 
-**Alguien crea y gestiona todo esto: los administradores.** Las familias, las unidades y los eventos no se crean solos. Hace falta un **administrador** que configure el proyecto. [Es la misma tabla de pertenencias la que lo dice: un administrador puede gestionar varios proyectos y un proyecto puede tener varios administradores, y una pertenencia puede a la vez administrar y estar en una familia. Una sola vía de pertenencia persona–proyecto sirve a todos los roles.]{.cambio}
+**Alguien crea y gestiona todo esto: los administradores.** Las familias, las unidades y los eventos no se crean solos. Hace falta un **administrador** que configure el proyecto. Es la misma tabla de pertenencias la que lo dice: un administrador puede gestionar varios proyectos y un proyecto puede tener varios administradores, y una pertenencia puede a la vez administrar y estar en una familia. Una sola vía de pertenencia persona–proyecto sirve a todos los roles.
 
 **Las unidades no son intercambiables: los tipos de vivienda.** Un apartamento de dos dormitorios y uno de tres no son comparables, y una familia a la que le corresponde uno de tres dormitorios solo debe seleccionar sus preferencias por unidades de tres dormitorios. Por eso cada unidad tiene un **tipo** (`UnitType`) y cada familia tiene asignado un tipo. Esto revela algo importante sobre el sorteo: el sorteo "global" de un proyecto es en realidad un conjunto de **subsorteos independientes, uno por tipo de vivienda**, en los que las familias de ese tipo compiten por las unidades de ese tipo. El tipo de vivienda no es un adorno descriptivo: es lo que particiona el problema. (La mecánica del sorteo por tipos y la redistribución de remanentes se tratan en §@sec-ejecucion.)
 
 **El resultado: la asignación.** Terminado el sorteo, cada familia recibe una única unidad. Eso se registra en la propia unidad, mediante su `family_id`: una unidad pertenece (tras el sorteo) a una familia, y una familia tiene una unidad. Antes del sorteo ese vínculo es nulo. La asignación no es una tabla aparte: es este vínculo el que constituye la fuente de verdad del resultado.
 
-**Y sigue creciendo.** Sobre esta espina dorsal —usuarios, proyectos, pertenencias, familias, tipos de vivienda, unidades y preferencias— se apoyan las demás piezas, cada una respondiendo a una necesidad igual de concreta: [cómo entra la gente (las **invitaciones** y los **pedidos** de ingreso a un proyecto o a una familia),]{.nuevo} los **eventos** y su confirmación de asistencia (asambleas, el propio sorteo), los **medios** (documentos e imágenes del proyecto), el **plano** espacial, [el **foro** y el **chat**,]{.nuevo} las **notificaciones** [y los dispositivos que las reciben]{.nuevo}, [las **ejecuciones** del sorteo y su]{.nuevo} **registro de auditoría**[, y los registros de la plataforma: la **actividad**, los **errores**, los **reportes** al equipo]{.nuevo}. Cada una se describe en su sección correspondiente.
+**Y sigue creciendo.** Sobre esta espina dorsal —usuarios, proyectos, pertenencias, familias, tipos de vivienda, unidades y preferencias— se apoyan las demás piezas, cada una respondiendo a una necesidad igual de concreta: cómo entra la gente (las **invitaciones** y los **pedidos** de ingreso a un proyecto o a una familia), los **eventos** y su confirmación de asistencia (asambleas, el propio sorteo), los **medios** (documentos e imágenes del proyecto), el **plano** espacial, el **foro** y el **chat**, las **notificaciones** y los dispositivos que las reciben, las **ejecuciones** del sorteo y su **registro de auditoría**, y los registros de la plataforma: la **actividad**, los **errores**, los **reportes** al equipo. Cada una se describe en su sección correspondiente.
 
 Dos observaciones cierran la derivación:
 
@@ -51,24 +51,20 @@ En síntesis: la complejidad del modelo no es accidental ni ornamental. Cada tab
 
 ### A.2 Esquema relacional completo {#ap-a2}
 
-[Sección reescrita (noviembre de 2026): el esquema es el de la reescritura, definido de nuevo desde cero]{.rev #rev-n-a2}
-
 Esta sección documenta el esquema tal como lo definen las migraciones (`database/migrations/`), que son la fuente de verdad versionada de la estructura. Antes de las tablas, tres convenciones transversales que se repiten en todo el esquema:
 
 - **Integridad referencial explícita.** Toda clave foránea declara qué ocurre al borrar el registro referenciado: `cascade` (el hijo se borra con el padre: las unidades de un proyecto no tienen sentido sin él), `restrict` (el borrado se impide: no puede desaparecer un tipo de vivienda que tiene familias) o `null` (el vínculo se limpia: si se elimina una cuenta, lo que aportó queda sin su nombre, no desaparece).
 - **Unicidad *dentro del proyecto*.** Los identificadores son únicos por proyecto, no globalmente: dos cooperativas distintas pueden tener una unidad "A-101" o un tipo "2 dormitorios". Se implementa con claves únicas compuestas (`project_id` + `identifier`, `project_id` + `name`). Los nombres de proyectos y de familias, en cambio, pueden repetirse.
 - **Archivo y marcas de tiempo.** Las entidades de dominio llevan `created_at`/`updated_at`, y las que vale la pena recuperar —proyectos, familias, eventos, medios, temas y mensajes del foro— llevan borrado suave (`deleted_at`; se detalla en A.4).
 
-**Diagrama entidad-relación** (notación *crow's foot*; se omiten las tablas de infraestructura, las de los registros de la plataforma, las de la variante Open Lottery, las auxiliares —`support_invitations`, `family_people`, `platform_settings`, `reports`— y las columnas, definidas en las tablas siguientes):
+**Diagramas entidad-relación** (notación *crow's foot*), uno por grupo de tablas. Se omiten las tablas de infraestructura, las de los registros de la plataforma, las de la variante Open Lottery, las auxiliares —`support_invitations`, `family_people`, `platform_settings`, `reports`— y las columnas, definidas en las tablas que siguen a cada diagrama.
 
-![Diagrama entidad-relación del modelo de datos](assets/er-diagram.png)
-
-*(Fuente del diagrama en `assets/er-diagram.mmd`, formato Mermaid; regenerar la imagen al cambiar el esquema.)*
+![Diagrama entidad-relación: cuentas y pertenencia](assets/er-cuentas.png)
 
 **Cuentas y pertenencia.**
 
 | Tabla | Propósito | Columnas y restricciones relevantes |
-|---|---|---|
+|-----------|---------|----------------------|
 | `users` | Toda persona que se autentica | `email` (único), `email_public`, `new_email` (cambio de correo pendiente de verificación), `password`, `google_id` (único, opc.), `firstname`, y opcionales `lastname`, `phone`, `legal_id`, `about`, `avatar` y `locale`; `phone_public`, `is_superadmin`, `is_owner`; `email_verified_at`, `blocked_at`, `welcomed_at` |
 | `memberships` | La parte de una persona en un proyecto | `user_id` + `project_id` (FKs cascade, par único), `family_id` (FK nullable, null al borrar), `is_admin` |
 | `invitations` | Un enlace enviado a un proyecto, a una familia o como administrador | `project_id` (FK cascade), `family_id` (FK nullable cascade), `is_admin`, `email`, `firstname`/`lastname` (opc.), `token_hash` (único: solo el *hash* del enlace), `invited_by` (FK null al borrar), `expires_at`, `accepted_at` |
@@ -78,10 +74,12 @@ Esta sección documenta el esquema tal como lo definen las migraciones (`databas
 | `family_people` | Quién estuvo alguna vez en cada familia | `family_id` + `user_id` (clave primaria compuesta), `created_at` |
 | `push_subscriptions` | Dispositivos que reciben notificaciones | `user_id` (FK cascade), `endpoint` (único), `public_key`, `auth_token` |
 
+![Diagrama entidad-relación: núcleo del sorteo y plano](assets/er-sorteo.png)
+
 **Núcleo del sorteo.**
 
 | Tabla | Propósito | Columnas y restricciones relevantes |
-|---|---|---|
+|-----------|---------|----------------------|
 | `projects` | El emprendimiento de una cooperativa | `name`, `description`, `organization` (opc.), `created_by` (FK null al borrar), `approval_requested_at`, `approved_at`, `approved_by` (la aprobación que quita los límites), `listed`, `open_to_join`, `allows_guests` (el directorio y los invitados), `feature_choices` (JSON: las funciones elegidas), `deleted_at`, `archived_by` |
 | `unit_types` | Tipo de vivienda (p. ej. "2 dormitorios") | `project_id` (FK cascade), `name` (único por proyecto), `description` (opc.), `plan_width`/`plan_height` (tamaño con que nacen sus unidades en el plano, opc.) |
 | `families` | Núcleo familiar, sujeto del sorteo | `project_id` (FK cascade), `unit_type_id` (FK **restrict**: no puede borrarse un tipo con familias), `name`, `avatar` (opc.), `deleted_at` (archivada al quedar vacía) |
@@ -94,14 +92,16 @@ Esta sección documenta el esquema tal como lo definen las migraciones (`databas
 **El plano.**
 
 | Tabla | Propósito | Columnas y restricciones relevantes |
-|---|---|---|
+|-----------|---------|----------------------|
 | `plans` | Plano del proyecto (uno por proyecto) | `project_id` (FK cascade, **único** → relación uno-a-uno), `polygon` (JSON: contorno), `width`/`height` (decimales), `unit_system` (enum: `meters`/`feet`) |
 | `plan_items` | Formas dibujadas sobre el plano | `plan_id` (FK cascade), `unit_id` (FK cascade, único, opc.: la vivienda que representa), `type` (`unit`, `building`, `street`, `green`, …), `floor` (entero, 0 = planta baja), `position` (orden de dibujado), `placed` (si ya está en el dibujo), `polygon` (JSON), `name` (opc.), `metadata` (JSON: color, rotación, notas) |
+
+![Diagrama entidad-relación: vida del proyecto](assets/er-vida.png)
 
 **Vida del proyecto.**
 
 | Tabla | Propósito | Columnas y restricciones relevantes |
-|---|---|---|
+|-----------|---------|----------------------|
 | `events` | Reuniones, asambleas y el propio sorteo | `project_id` (FK cascade), `creator_id` (FK null al borrar), `type` (enum: `lottery`/`online`/`onsite`), `title`, `description`, `location` (dirección física o URL), `start_date`/`end_date` (opc.), `is_published`, `allows_rsvp`, `deleted_at` |
 | `event_rsvps` | Confirmación de asistencia | `event_id` + `user_id` (FKs cascade, par único), `attending` |
 | `media` | Fotos, videos, documentos y audio | `project_id` (FK cascade), `owner_id` (FK null al borrar), `category`, `path`, `thumbnail`, `description`, `alt_text` (accesibilidad), `mime_type`, `file_size`, `width`/`height`, `deleted_at` |
@@ -116,7 +116,7 @@ Esta sección documenta el esquema tal como lo definen las migraciones (`databas
 **Registros de la plataforma.**
 
 | Tabla | Propósito | Columnas y restricciones relevantes |
-|---|---|---|
+|-----------|---------|----------------------|
 | `activity_log` | Cada cambio y cada ingreso | `user_id` (FK null al borrar), `actor` (el nombre, tal como era), `action`, `subject_type`/`subject_id`, `subject` (el nombre, tal como era), `project_id` (opc.), `changes` (JSON: de qué a qué), `ip`, `created_at` |
 | `error_log` | Los errores de la aplicación, una vez cada uno | `fingerprint` (único: clase y línea propia que lo causó), `class`, `message`, `file`/`line`, `url`, `user_id`, `trace`, `count`, `first_seen_at`/`last_seen_at` |
 | `reports` | Reportes enviados al equipo a través del Asistente | `user_id`, `project_id` (opc.), `body` |
@@ -126,8 +126,6 @@ Esta sección documenta el esquema tal como lo definen las migraciones (`databas
 Completan el esquema las tablas de infraestructura estándar de Laravel (sesiones, tokens de restablecimiento de contraseña, caché, colas de trabajos), que no forman parte del dominio.
 
 ### A.3 Una cuenta, una pertenencia por proyecto {#ap-a3}
-
-[Sección reescrita (noviembre de 2026): la pseudo-herencia `Admin`/`Member` de la primera versión fue reemplazada por las pertenencias]{.rev #rev-n-a3}
 
 El modelo separa la **cuenta** de la **pertenencia**:
 
@@ -141,8 +139,6 @@ El modelo separa la **cuenta** de la **pertenencia**:
 
 ### A.4 Archivo, borrado y migraciones {#ap-a4}
 
-[Sección reescrita (noviembre de 2026): el borrado suave generalizado dio paso a un archivo explícito, y a borrar de verdad lo que nadie llegó a usar]{.rev #rev-n-a4}
-
 **Archivo.** Lo que vale la pena recuperar no se elimina: se marca con `deleted_at`, desaparece de las consultas normales y los administradores lo ven y lo restauran desde un conmutador en cada página. Es el caso de los eventos, los medios, los temas y los mensajes del foro que se quitan; de las familias que quedan vacías —archivadas con su ranking y con quién estuvo en ellas, de vuelta en cuanto alguien es invitado a ellas—; y de los proyectos que tuvieron historia, que solo la superadministración restaura o elimina definitivamente. Esto responde a dos necesidades distintas:
 
 - **Operativa: equivocarse no debe ser catastrófico.** Un administrador que quita un evento o un documento por error lo restaura sin pérdida de datos.
@@ -153,8 +149,6 @@ El modelo separa la **cuenta** de la **pertenencia**:
 **Migraciones.** El esquema completo está definido como una secuencia ordenada de migraciones de Laravel: cada cambio estructural es un archivo fechado con su transformación y su reversa. Esto convierte la estructura de la base en **código versionado** con las mismas garantías que el resto del proyecto —historial, revisión, reproducibilidad—: cualquier entorno (desarrollo, pruebas, producción) construye el mismo esquema ejecutando la misma secuencia, y el estado de la base en cualquier punto de la historia del proyecto es reconstruible. Como la plataforma se despliega sin interrumpir el servicio (§@sec-entrega), una migración debe dejar funcionando la versión anterior: agregar primero, quitar en una versión posterior.
 
 ### A.5 Los recursos JSON {#ap-a5}
-
-[Sección reescrita (noviembre de 2026): los recursos se escriben a mano]{.rev #rev-n-a5}
 
 Los modelos anteriores no viajan al *frontend* sin más: se exponen como recursos JSON (§@sec-recursos), uno por entidad en `app/Http/Resources/`: `PersonResource` (una cuenta, con lo que el solicitante puede ver de ella), `MemberResource` (una persona vista desde su proyecto), `ProjectResource` y `DirectoryProjectResource`, `FamilyResource`, `UnitResource`, `UnitTypeResource`, `PlanResource`, `EventResource`, `MediaResource`, `InvitationResource`, `ConversationResource`, `MessageResource`, `NotificationResource` y `LotteryRunResource`.
 
@@ -169,8 +163,6 @@ Más útil que enumerar campo por campo —el código es autodescriptivo y cambi
 
 ### B.1 Autenticación {#ap-b1}
 
-[Sección reescrita (noviembre de 2026): registro abierto, Google, invitaciones con vencimiento, ciclo de la cuenta]{.rev #rev-n-b1}
-
 **Mecanismo.** La autenticación es la sesión de Laravel: sesión clásica de cookies con protección CSRF, sin tokens que almacenar en el cliente. Es la opción natural para una aplicación monolítica servida desde el mismo dominio (§@sec-stack), y la más segura por defecto: la cookie es `HttpOnly` (inaccesible para JavaScript) y el navegador la gestiona solo. La aplicación ignora los encabezados de *host* reenviados por el *proxy* y rechaza cualquier nombre que no sea el suyo, de modo que un encabezado adulterado nunca puede hacer que un enlace lleve a otro sitio.
 
 **Registro.** Cualquiera se registra, con correo y contraseña o con una cuenta de Google. Una cuenta por correo nace sin confirmar y no puede hacer nada hasta que su titular abre el enlace que recibe; el registro responde igual exista o no una cuenta con esa dirección, y no inicia la sesión de nadie: en ambos casos manda un correo —el enlace que confirma la cuenta nueva, o, a la cuenta existente, dónde iniciar sesión—. Con Google, la aplicación busca la cuenta vinculada a esa cuenta de Google, si no la que tiene su correo, y si no abre una nueva, ya confirmada; un correo que Google no verificó nunca abre ni vincula una cuenta.
@@ -181,8 +173,6 @@ Más útil que enumerar campo por campo —el código es autodescriptivo y cambi
 
 ### B.2 Matriz de roles y permisos {#ap-b2}
 
-[Sección reescrita (noviembre de 2026): la matriz sigue a las políticas actuales]{.rev #rev-n-b2}
-
 La autorización se decide en las **políticas** (`app/Policies/`, una por modelo; §@sec-autorizacion). Tres reglas estructurales simplifican todo lo demás:
 
 - **El contexto de proyecto se resuelve antes.** Solo quien participa en un proyecto —o un superadministrador— llega a sus páginas (`ResolveProject`), y los modelos de un proyecto se resuelven a través de él: una política recibe siempre un recurso del proyecto en que se está.
@@ -191,25 +181,41 @@ La autorización se decide en las **políticas** (`app/Policies/`, una por model
 
 La matriz resultante, por recurso y acción (el superadministrador puede todo lo que no es personal; se omite):
 
-| Recurso | Ver | Crear | Editar | Eliminar | Otras acciones |
-|---|---|---|---|---|---|
-| Proyecto | quien participa | cualquier cuenta confirmada¹ | admin | admin (archiva o borra) | invitar: admin a cualquier familia o como admin; integrante, a su propia familia. [Nombrar admin, mover de familia, quitar a un integrante: admin; quitarle el rol a un admin o quitarlo del proyecto: solo superadmin; renunciar al rol: el propio admin, salvo el último.]{.nuevo} Pedir ser ilimitado, ejecutar el sorteo: admin. Sumarse o pedir ingreso: quien no participa, si el proyecto está en el directorio y toma gente² |
-| Familia | quien participa | admin | admin | admin | pedir sumarse: quien participa; responder pedidos: sus integrantes. Crear la propia: quien participa y no es solo admin, mientras el sorteo no esté bloqueado |
-| Unidad, tipo de vivienda, plano | quien participa | admin | admin | admin | — |
-| Preferencias | la propia familia[; todas, una vez divulgada la ejecución (§@sec-auditoria-funcional)]{.nuevo} | — | quien integra una familia | — | [descargar el registro completo: admin; cualquiera, una vez divulgada]{.nuevo} |
-| Evento | publicados: quien participa; borradores: admin | admin | admin³ | admin³ | responder asistencia: quien participa, si el evento lo pide, está publicado y no terminó |
-| Medios | quien participa | quien participa | su dueño⁴ | su dueño o admin | — |
-| Tema del foro | quien participa | quien participa | admin, o su autor (renombrar) | admin, o su autor mientras nadie respondió | responder: quien participa, salvo en un tema cerrado (admin sí) |
-| Mensaje del foro | quien participa | quien participa | su autor | su autor o admin | — |
-| Conversación del chat | quienes están en ella⁵ | quien participa | — | — | administrar o dejar un grupo: quienes están en él (no el de Comunidad); retirar o editar un mensaje: su autor, durante una hora |
-| Invitación | admin; las de su propia familia, cualquiera de sus integrantes | según el proyecto | — | admin, o quien la envió | — |
-| Notificación | su destinatario⁶ | — (las crea el sistema) | — | — | — |
+| Recurso | Ver | Crear | Editar | Eliminar |
+|------------|-----------|-----------|-----------|-----------|
+| Proyecto | quien participa | cualquier cuenta confirmada¹ | admin | admin (archiva o borra) |
+| Familia | quien participa | admin | admin | admin |
+| Unidad, tipo de vivienda, plano | quien participa | admin | admin | admin |
+| Preferencias | la propia familia; todas, una vez divulgada la ejecución (§@sec-auditoria-funcional) | — | quien integra una familia | — |
+| Evento | publicados: quien participa; borradores: admin | admin | admin³ | admin³ |
+| Medios | quien participa | quien participa | su dueño⁴ | su dueño o admin |
+| Tema del foro | quien participa | quien participa | admin, o su autor (renombrar) | admin, o su autor mientras nadie respondió |
+| Mensaje del foro | quien participa | quien participa | su autor | su autor o admin |
+| Conversación del chat | quienes están en ella⁵ | quien participa | — | — |
+| Invitación | admin; las de su propia familia, cualquiera de sus integrantes | según el proyecto | — | admin, o quien la envió |
+| Notificación | su destinatario⁶ | — (las crea el sistema) | — | — |
+
+Las demás acciones, por recurso:
+
+| Recurso | Otras acciones |
+|-----------|-----------------------------------------|
+| Proyecto | invitar: admin a cualquier familia o como admin; integrante, a su propia familia. Nombrar admin, mover de familia, quitar a un integrante: admin; quitarle el rol a un admin o quitarlo del proyecto: solo superadmin; renunciar al rol: el propio admin, salvo el último. Pedir ser ilimitado, ejecutar el sorteo: admin. Sumarse o pedir ingreso: quien no participa, si el proyecto está en el directorio y toma gente² |
+| Familia | pedir sumarse: quien participa; responder pedidos: sus integrantes. Crear la propia: quien participa y no es solo admin, mientras el sorteo no esté bloqueado |
+| Preferencias | descargar el registro completo: admin; cualquiera, una vez divulgada |
+| Evento | responder asistencia: quien participa, si el evento lo pide, está publicado y no terminó |
+| Tema del foro | responder: quien participa, salvo en un tema cerrado (admin sí) |
+| Conversación del chat | administrar o dejar un grupo: quienes están en él (no el de Comunidad); retirar o editar un mensaje: su autor, durante una hora |
 
 ¹ Habiendo creado a lo sumo dos proyectos limitados a la vez (contando los eliminados en el último día).
+
 ² Sumarse de inmediato donde el proyecto está abierto; pedirlo donde no, salvo un pedido pendiente o rechazado hace poco. Un proyecto toma gente si admite participantes sin familia o si ya tiene tipos de vivienda y su sorteo no está en curso ni completado.
+
 ³ El evento del sorteo es especial: lo crea el sistema con el proyecto, no puede editarse ni eliminarse como evento; el admin solo fija su fecha y su descripción, y solo mientras ninguna ejecución esté en curso o completada (§@sec-auditoria).
+
 ⁴ Los archivos son inmutables una vez subidos: "editar" un medio permite cambiar solo su descripción.
+
 ⁵ Ni los administradores del proyecto ni los superadministradores: leer un chat es personal. El Asistente, solo donde el proyecto tiene la función.
+
 ⁶ Privadas: solo el destinatario. De proyecto: quienes participan en él, salvo las anteriores a su ingreso y las que la propia persona provocó. Globales: los superadministradores. Nadie ve notificaciones anteriores a su cuenta.
 
 Los permisos que esta matriz define son los mismos que viajan al *frontend* en la clave `can` de cada recurso (§@sec-autorizacion): la interfaz muestra u oculta acciones según la misma fuente que el *backend* usa para autorizarlas.
@@ -218,12 +224,12 @@ Los permisos que esta matriz define son los mismos que viajan al *frontend* en l
 
 ### C.1 Modelos GMPL completos {#ap-c1}
 
-Los modelos que siguen son los que la aplicación genera y entrega a GLPK, transcritos textualmente de su generador (`ModelGenerator`). Están escritos en **GMPL** (GNU MathProg), el lenguaje de modelado de GLPK. [Como el motor es genérico (§@sec-capa-sorteo), los modelos hablan de participantes e ítems; en MTAV son las familias y las unidades.]{.nuevo} La correspondencia con la notación del Capítulo @cap-sorteo es directa: [Nov. 2026: nombres de los conjuntos]{.rev #rev-n-c1}
+Los modelos que siguen son los que la aplicación genera y entrega a GLPK, transcritos textualmente de su generador (`ModelGenerator`). Están escritos en **GMPL** (GNU MathProg), el lenguaje de modelado de GLPK. Como el motor es genérico (§@sec-capa-sorteo), los modelos hablan de participantes e ítems; en MTAV son las familias y las unidades. La correspondencia con la notación del Capítulo @cap-sorteo es directa:
 
 | Capítulo @cap-sorteo | GMPL | Significado |
-|---|---|---|
-| $C$ | `set P` | [Participantes: las familias]{.cambio} |
-| $V$ | `set I` | [Ítems: las unidades]{.cambio} |
+|------|-----------|---------------------------------|
+| $C$ | `set P` | Participantes: las familias |
+| $V$ | `set I` | Ítems: las unidades |
 | $p_{c,v}$ | `param r{p in P, i in I}` | Rango: posición de $v$ en el ranking de $c$ (1 = favorita; menor es mejor) |
 | $x_{c,v}$ | `var x{p in P, i in I}, binary` | Decisión: 1 si la familia $c$ recibe la unidad $v$ |
 | $z$ | `var z, integer` | Peor rango recibido por familia alguna |
@@ -308,16 +314,16 @@ s.t. atMostOneParticipantPerItem{i in I: card(I) > card(P)}:
 end;
 ```
 
-Las restricciones de asignación se escriben con igualdad en el lado más corto y desigualdad en el otro, lo que equivale a las tres de la Sección @sec-formulacion y conserva la estructura de problema de asignación, que GLPK resuelve mucho más rápido que su forma con una restricción de cardinalidad. [Nov. 2026: asignación rectangular en ambos modelos (§@sec-formulacion); el modelo de selección de unidades ya no existe]{.rev}
+Las restricciones de asignación se escriben con igualdad en el lado más corto y desigualdad en el otro, lo que equivale a las tres de la Sección @sec-formulacion y conserva la estructura de problema de asignación, que GLPK resuelve mucho más rápido que su forma con una restricción de cardinalidad.
 
 ### C.2 Formato del registro de auditoría {#ap-c2}
 
-Cada ejecución del sorteo deja una secuencia de registros en la tabla `lottery_audits` (esquema en A.2), asociados a la fila de la ejecución en `lottery_runs`, que tiene su propio UUID: esa es la unidad de agrupación. La historia completa de una ejecución se reconstruye consultando sus registros, en orden cronológico. [Sección actualizada (noviembre de 2026): los registros cuelgan de la ejecución; el formato y la muestra se tomaron de una ejecución con el código actual]{.rev #rev-n-c2}
+Cada ejecución del sorteo deja una secuencia de registros en la tabla `lottery_audits` (esquema en A.2), asociados a la fila de la ejecución en `lottery_runs`, que tiene su propio UUID: esa es la unidad de agrupación. La historia completa de una ejecución se reconstruye consultando sus registros, en orden cronológico.
 
 **Tipos de registro** (columna `type`) y el contenido de su carga `audit` (JSON). Como el motor es genérico (§@sec-capa-sorteo), los registros hablan de participantes e ítems: en MTAV son las familias y las unidades.
 
 | Tipo | Cuándo se crea | Contenido de `audit` |
-|---|---|---|
+|-----|---------|--------------------------|
 | `init` | Al comenzar la ejecución | Quién la lanzó (`admin`: id y nombre) y el **manifiesto completo** de entrada (`manifest`): su UUID, el proyecto, y por cada tipo de vivienda las familias con su ranking y las unidades, congelados tal como se sorteó; `options`, lo que el administrador confirmó |
 | `custom` | Cada resolución del *solver* (una por subsorteo) | `task` (la tarea del *solver*), `status`, `result` (la asignación y su cota de equidad) y `metadata` (tiempos, iteraciones de la búsqueda binaria, pasos factibles, los artefactos de GLPK) |
 | `group_execution` | Al completarse cada subsorteo (uno por tipo de vivienda; §@sec-ejecucion) | `picks` (las asignaciones familia→unidad del grupo) y `orphans` (participantes e ítems que quedaron sin par y pasan al sorteo de remanentes) |
@@ -403,28 +409,24 @@ Y el `project_execution` consolida el resultado final —cada familia con su uni
 }
 ```
 
-Con el manifiesto del `init`, los modelos de C.1 y estos registros, la cadena entrada → optimización → resultado es reproducible pieza por pieza. [Los administradores descargan este mismo registro desde el acta de la ejecución, como un archivo JSON (`record.json`) con tres partes:]{.quitado} [Este mismo registro se descarga desde el acta —los administradores desde el primer momento; cualquier integrante, una vez divulgada la ejecución (§@sec-ejecucion-funcional)— como un archivo comprimido (`record.zip`) con: `README.txt` (qué contiene y cómo verificarlo, en el idioma de quien descarga); `input.json` (la entrada en las palabras del proyecto: cada tipo de vivienda con sus unidades y sus familias, cada familia con su ranking); `result.csv` (familia, unidad, lugar); `ranking-changes.csv` (cómo cambió cada ranking antes del sorteo: quién, desde y hasta cuándo, y el ranking que dejó); `models/` (los modelos GMPL de C.1); `solves/` (por cada resolución del *solver*, qué se le pidió y qué encontró, y los archivos de modelo, datos y solución que intercambió con GLPK); y `record.json`, la traza en crudo, con tres partes:]{.nuevo} `run` (la ejecución: UUID, proyecto, estado, *solver*, inicio y fin), `fingerprint` (la huella) y `trail` (los registros anteriores, en orden, cada uno con su tipo y su momento)[, sin direcciones de correo]{.nuevo}.
+Con el manifiesto del `init`, los modelos de C.1 y estos registros, la cadena entrada → optimización → resultado es reproducible pieza por pieza. Este mismo registro se descarga desde el acta —los administradores desde el primer momento; cualquier integrante, una vez divulgada la ejecución (§@sec-ejecucion-funcional)— como un archivo comprimido (`record.zip`) con: `README.txt` (qué contiene y cómo verificarlo, en el idioma de quien descarga); `input.json` (la entrada en las palabras del proyecto: cada tipo de vivienda con sus unidades y sus familias, cada familia con su ranking); `result.csv` (familia, unidad, lugar); `ranking-changes.csv` (cómo cambió cada ranking antes del sorteo: quién, desde y hasta cuándo, y el ranking que dejó); `models/` (los modelos GMPL de C.1); `solves/` (por cada resolución del *solver*, qué se le pidió y qué encontró, y los archivos de modelo, datos y solución que intercambió con GLPK); y `record.json`, la traza en crudo, con tres partes: `run` (la ejecución: UUID, proyecto, estado, *solver*, inicio y fin), `fingerprint` (la huella) y `trail` (los registros anteriores, en orden, cada uno con su tipo y su momento), sin direcciones de correo.
 
 ### C.3 Resultados de rendimiento: datos completos {#ap-c3}
 
 Esta sección amplía los resultados de la Sección @sec-resultados con la metodología y las estadísticas completas de los *benchmarks*.
 
-[**Metodología.** Cada configuración (escenario × tamaño) se ejecutó de forma repetida e independiente —10 000 corridas por tamaño para la solución original; 1 000 corridas por tamaño hasta $N=150$ y 100 corridas para $N \ge 200$ con la búsqueda binaria—, midiendo el tiempo de resolución completa (ambas fases). Los cuatro escenarios de preferencias: **aleatorias** (cada familia ordena al azar), **realistas** (mezcla de unidades populares e impopulares que simula el comportamiento observado), **idénticas** (todas las familias con el mismo ranking: el peor caso para el desempate) y **opuestas** (rankings en espejo). Los datos crudos viven en `storage/benchmarks/` y las estadísticas se computan con `scripts/benchmark_analysis/`.]{.quitado}
-
-::: cambio
-**Metodología.** Cada instancia tiene $N$ familias y $N$ unidades, identificadas por número, y para cada familia un ordenamiento completo de las unidades. Cada configuración (escenario × tamaño, con $N \in \{5, 10, 20, 30, 50, 75, 100, 150, 200, 300, 500\}$) se ejecutó de forma repetida e independiente, generando preferencias nuevas en cada corrida: 10 000 corridas por tamaño para la solución original, en los tamaños 5, 10, 20, 25 y 30 y con un tope de 30 s por corrida; con la búsqueda binaria, 1 000 corridas por tamaño hasta $N=100$ (y en $N=150$ para el escenario aleatorio) y 100 corridas en los tamaños mayores. En cada corrida se mide el tiempo de resolución completa (ambas fases). Los datos crudos viven en `storage/benchmarks/` y las estadísticas se computan con `scripts/benchmark_analysis/`. [Se corrigió el número de corridas en $N=150$, que no coincidía con los datos.]{.rev}
+**Metodología.** Cada instancia tiene $N$ familias y $N$ unidades, identificadas por número, y para cada familia un ordenamiento completo de las unidades. Cada configuración (escenario × tamaño, con $N \in \{5, 10, 20, 30, 50, 75, 100, 150, 200, 300, 500\}$) se ejecutó de forma repetida e independiente, generando preferencias nuevas en cada corrida: 10 000 corridas por tamaño para la solución original, en los tamaños 5, 10, 20, 25 y 30 y con un tope de 30 s por corrida; con la búsqueda binaria, 1 000 corridas por tamaño hasta $N=100$ (y en $N=150$ para el escenario aleatorio) y 100 corridas en los tamaños mayores. En cada corrida se mide el tiempo de resolución completa (ambas fases). Los datos crudos viven en `storage/benchmarks/` y las estadísticas se computan con `scripts/benchmark_analysis/`.
 
 Los escenarios se generan así:
 
 - **Aleatorias:** cada familia recibe una permutación uniforme de las unidades, sorteada de forma independiente de las demás.
-- **Realistas:** en cada instancia, las unidades se mezclan al azar una sola vez y se dividen en un 20 % popular, un 20 % impopular (ambos redondeados hacia arriba) y el resto, neutro; la división es la misma para todas las familias. Cada familia arma su ordenamiento en tres tramos. El primer tercio se sortea, de forma uniforme, de un conjunto en el que cada unidad popular aparece tres veces y cada neutra una; el tercio central, de uno en el que las populares y las impopulares aparecen una vez y las neutras dos; y el último tramo, de uno en el que cada neutra aparece una vez y cada impopular tres. Si una unidad sale más de una vez, cuenta solo su primera aparición, y las unidades que no salieron se agregan al final. Como la división es común, muchas familias coinciden en sus primeras opciones, con variaciones propias de cada una: es lo que ocurre en un proyecto real, donde algunas unidades atraen a casi todos, y lo que degrada a la Fase 1 original (§@sec-cuello-fase1). [#24: generación del escenario realista, reproducible. El generador anterior sorteaba la división popular/impopular para cada familia por separado, sin unidades populares comunes; se corrigió para que las familias coincidan, como era la intención, y las cinco series se volvieron a medir en noviembre de 2026 sobre el código actual: los datos de este apéndice son los nuevos]{.rev #rev-24}
+- **Realistas:** en cada instancia, las unidades se mezclan al azar una sola vez y se dividen en un 20 % popular, un 20 % impopular (ambos redondeados hacia arriba) y el resto, neutro; la división es la misma para todas las familias. Cada familia arma su ordenamiento en tres tramos. El primer tercio se sortea, de forma uniforme, de un conjunto en el que cada unidad popular aparece tres veces y cada neutra una; el tercio central, de uno en el que las populares y las impopulares aparecen una vez y las neutras dos; y el último tramo, de uno en el que cada neutra aparece una vez y cada impopular tres. Si una unidad sale más de una vez, cuenta solo su primera aparición, y las unidades que no salieron se agregan al final. Como la división es común, muchas familias coinciden en sus primeras opciones, con variaciones propias de cada una: es lo que ocurre en un proyecto real, donde algunas unidades atraen a casi todos, y lo que degrada a la Fase 1 original (§@sec-cuello-fase1).
 - **Idénticas:** todas las familias tienen el mismo ordenamiento, un orden fijo de las unidades.
-- **Opuestas:** se fija un único orden de las unidades, que no se sortea. La primera mitad de las familias (la mitad más una si $N$ es impar) lo adopta sin cambios, y el resto lo adopta invertido. [#25: qué significa "en espejo"]{.rev}
+- **Opuestas:** se fija un único orden de las unidades, que no se sortea. La primera mitad de las familias (la mitad más una si $N$ es impar) lo adopta sin cambios, y el resto lo adopta invertido.
 
-**Plataforma.** Todas las corridas se ejecutaron en un mismo equipo: procesador Intel Core i7-1195G7 (11.ª generación; 4 núcleos y 8 hilos, hasta 5,0 GHz) y 32 GB de RAM. La aplicación corrió dentro de contenedores Docker, sobre la imagen oficial `php:8.5.12-fpm-alpine` (PHP 8.5.12, Alpine Linux 3.24) con GLPK 5.0 instalado desde los paquetes de Alpine, sin límites de CPU ni de memoria para los contenedores. GLPK resuelve cada problema en un único proceso, sin paralelizar. Las cinco series se corrieron en noviembre de 2026, en tandas de dos o tres series simultáneas, en un portátil personal en uso: los tiempos absolutos valen solo para compararse entre sí. El tiempo registrado es el tiempo de reloj desde que se invoca el *solver* hasta que devuelve la asignación: incluye ambas fases, la escritura de los archivos del modelo y los datos, y el arranque de cada ejecución de GLPK. [#26: plataforma de las corridas]{.rev}
-:::
+**Plataforma.** Todas las corridas se ejecutaron en un mismo equipo: procesador Intel Core i7-1195G7 (11.ª generación; 4 núcleos y 8 hilos, hasta 5,0 GHz) y 32 GB de RAM. La aplicación corrió dentro de contenedores Docker, sobre la imagen oficial `php:8.5.12-fpm-alpine` (PHP 8.5.12, Alpine Linux 3.24) con GLPK 5.0 instalado desde los paquetes de Alpine, sin límites de CPU ni de memoria para los contenedores. GLPK resuelve cada problema en un único proceso, sin paralelizar. Las cinco series se corrieron en noviembre de 2026, en tandas de dos o tres series simultáneas, en un portátil personal en uso: los tiempos absolutos valen solo para compararse entre sí. El tiempo registrado es el tiempo de reloj desde que se invoca el *solver* hasta que devuelve la asignación: incluye ambas fases, la escritura de los archivos del modelo y los datos, y el arranque de cada ejecución de GLPK.
 
-**La solución original solo tiene datos en el escenario aleatorio.** En los escenarios degenerados (idénticas, opuestas) la Fase 1 con GLPK directamente no terminaba en tiempos prácticos —ejecuciones de minutos a horas, con casos que se sospechan no terminantes—, por lo que no existe un "antes" medible contra el cual graficar: esa ausencia *es* el dato. [En el escenario aleatorio, la degradación es visible ya en tamaños realistas: con un tope de 30 s por corrida, 4 de 10 000 corridas lo alcanzaron a $N=20$, 8 a $N=25$ y 18 a $N=30$, y las más largas que terminaron tardaron 22, 26 y 29 s; a $N=30$ la mediana es de 0,7 s y el p99 de 3,0 s, con un 29 % de las corridas por encima del segundo: la distribución tiene una cola larga e impredecible, inaceptable para un sorteo en vivo.]{.cambio}
+**La solución original solo tiene datos en el escenario aleatorio.** En los escenarios degenerados (idénticas, opuestas) la Fase 1 con GLPK directamente no terminaba en tiempos prácticos —ejecuciones de minutos a horas, con casos que se sospechan no terminantes—, por lo que no existe un "antes" medible contra el cual graficar: esa ausencia *es* el dato. En el escenario aleatorio, la degradación es visible ya en tamaños realistas: con un tope de 30 s por corrida, 4 de 10 000 corridas lo alcanzaron a $N=20$, 8 a $N=25$ y 18 a $N=30$, y las más largas que terminaron tardaron 22, 26 y 29 s; a $N=30$ la mediana es de 0,7 s y el p99 de 3,0 s, con un 29 % de las corridas por encima del segundo: la distribución tiene una cola larga e impredecible, inaceptable para un sorteo en vivo.
 
 **La búsqueda binaria, por escenario.** El tiempo medio crece con el tamaño de forma suave y comparable en los cuatro escenarios —la degeneración dejó de importar—, con 0 *timeouts* y 100 % de éxito en todas las configuraciones:
 
@@ -432,7 +434,6 @@ Los escenarios se generan así:
 
 **Percentiles por escenario** (resolución completa; 1 000 corridas por celda hasta $N=100$, 100 corridas en los tamaños mayores):
 
-::: cambio
 | Escenario | $N$ | p50 | p95 | p99 |
 |---|---|---|---|---|
 | Aleatorias | 30 | 291 ms | 465 ms | 839 ms |
@@ -451,13 +452,12 @@ Los escenarios se generan así:
 | | 100 | 2,7 s | 3,2 s | 3,5 s |
 | | 300 | 29,5 s | 37,9 s | 41,4 s |
 | | 500 | 94,7 s | 117,4 s | 129,8 s |
-:::
 
 Tres observaciones:
 
-- **En el rango real, el sorteo es instantáneo a efectos prácticos.** A $N=30$ —el techo del tamaño típico de un subsorteo por tipo de vivienda— [la mediana de *todos* los escenarios está por debajo de 0,3 s, y el p99, por debajo de 0,9 s]{.cambio}.
-- **Las colas son cortas.** La distancia entre p50 y p99 se mantiene acotada en todos los escenarios y tamaños[: el p99 nunca llega al triple de la mediana, y en los tamaños grandes queda dentro de un 40 % por encima de ella]{.cambio} (compárese con la cola de la solución original[: p50 0,7 s → p99 3,0 s ya a $N=30$, con corridas de hasta 29 s y otras que no terminan]{.cambio}). La predictibilidad importa tanto como la velocidad: el sorteo se ejecuta en vivo, frente a la cooperativa.
-- **Los tamaños grandes son un margen de seguridad, no un requisito.** Incluso el peor caso medido ([realistas, $N=500$: p99 ≈ 4,6 minutos]{.cambio}) es un tamaño un orden de magnitud mayor que cualquier proyecto cooperativo esperable, y aun así se resuelve de forma confiable.
+- **En el rango real, el sorteo es instantáneo a efectos prácticos.** A $N=30$ —el techo del tamaño típico de un subsorteo por tipo de vivienda— la mediana de *todos* los escenarios está por debajo de 0,3 s, y el p99, por debajo de 0,9 s.
+- **Las colas son cortas.** La distancia entre p50 y p99 se mantiene acotada en todos los escenarios y tamaños: el p99 nunca llega al triple de la mediana, y en los tamaños grandes queda dentro de un 40 % por encima de ella (compárese con la cola de la solución original: p50 0,7 s → p99 3,0 s ya a $N=30$, con corridas de hasta 29 s y otras que no terminan). La predictibilidad importa tanto como la velocidad: el sorteo se ejecuta en vivo, frente a la cooperativa.
+- **Los tamaños grandes son un margen de seguridad, no un requisito.** Incluso el peor caso medido (realistas, $N=500$: p99 ≈ 4,6 minutos) es un tamaño un orden de magnitud mayor que cualquier proyecto cooperativo esperable, y aun así se resuelve de forma confiable.
 
 ---
 
@@ -466,8 +466,6 @@ Tres observaciones:
 Este apéndice detalla cómo se representa y se dibuja el plano del proyecto que la Sección @sec-plano presenta funcionalmente.
 
 ### D.1 Modelo de datos {#ap-d1}
-
-[Sección reescrita (noviembre de 2026): el plano se rehízo; pisos, tipos de forma y estado de cada ítem]{.rev #rev-n-d1}
 
 El plano son dos entidades (esquema completo en A.2):
 
@@ -480,15 +478,13 @@ El plano son dos entidades (esquema completo en A.2):
 
 ### D.2 Arquitectura de componentes {#ap-d2}
 
-[Sección reescrita (noviembre de 2026): componentes React, edición en el lugar, bloqueo y guardado automático]{.rev #rev-n-d2}
-
 El plano se dibuja como **SVG nativo** dentro de componentes React (`resources/js/components/plan`) —sin bibliotecas de canvas ni de mapas—, y se ve igual en el editor y donde la gente lo lee:
 
 - **`PlanCanvas`** — el `<svg>`: calcula el `viewBox` a partir del contorno y proyecta las formas de un piso, con los pisos de abajo dibujados tenues debajo, cada uno como una sola imagen.
 - **`render` y `materials`** — cómo se ve cada tipo de forma: un material propio (viviendas y edificios en relieve, césped con árboles, asfalto con su línea central, estacionamientos con sus dársenas, espacios comunes rayados), iluminado desde arriba a la izquierda, para que el plano se lea como un lugar y no como un croquis. El alto contraste quita texturas y relieve.
 - **`features`** — lo que cada tipo dibuja dentro de su material: los árboles, los juegos, los ambientes de una vivienda, la marca de casa.
 - **`PlanEditor`**, con **`PlanPalette`**, **`PlanToolbar`**, **`SelectionHandles`**, **`ShapeMenu`** y **`FloorTabs`** — la edición superpuesta al mismo dibujo: la paleta de tipos, las asas de la forma seleccionada, su menú contextual, las pestañas de los pisos.
-- Módulos sin interfaz para cada preocupación: `drag` (arrastre con eventos de puntero, que unifican mouse y táctil), `align` (las guías de alineación con lo que hay alrededor), `history` (deshacer y rehacer, que sobreviven a una recarga), `autosave` (el guardado un momento después de cada cambio, con reintentos cuando el servidor no responde), `idle` (el aviso y el cierre tras un rato sin actividad), `zoom` (el zoom y el desplazamiento de lectura, como en un mapa), `keys` (los atajos de teclado).
+- Módulos sin interfaz, uno por responsabilidad: `drag` (arrastre con eventos de puntero, que unifican mouse y táctil), `align` (las guías de alineación con lo que hay alrededor), `history` (deshacer y rehacer, que sobreviven a una recarga), `autosave` (el guardado un momento después de cada cambio, con reintentos cuando el servidor no responde), `idle` (el aviso y el cierre tras un rato sin actividad), `zoom` (el zoom y el desplazamiento de lectura, como en un mapa), `keys` (los atajos de teclado).
 
 **Escalado responsivo.** La clave del comportamiento responsivo es que SVG escala por geometría, no por píxeles: el `viewBox` se calcula una vez a partir de las coordenadas del plano y el navegador adapta el dibujo a cualquier tamaño de pantalla sin lógica adicional —el mismo plano se ve correcto en un teléfono y en un monitor—. Solo el dibujo del plano conserva sus propias unidades; el resto de la interfaz se dimensiona en `rem`.
 
@@ -497,8 +493,6 @@ El plano se dibuja como **SVG nativo** dentro de componentes React (`resources/j
 ## Apéndice E — Pruebas y aseguramiento de calidad {#ap-e}
 
 ### E.1 Estrategia de pruebas en capas {#ap-e1}
-
-[Sección reescrita (noviembre de 2026): la suite se rehízo alrededor de casos de uso y constructores de escenarios, con cobertura completa de navegador]{.rev #rev-n-e1}
 
 La Sección @sec-pruebas presenta la estrategia; este apéndice la detalla. La suite está organizada en capas, cada una con una pregunta distinta que responder:
 
@@ -511,8 +505,6 @@ La Sección @sec-pruebas presenta la estrategia; este apéndice la detalla. La s
 
 ### E.2 Puertas de calidad automáticas {#ap-e2}
 
-[Sección reescrita (noviembre de 2026): el *pipeline* corre todo en cada *push*; análisis estático con PHPStan]{.rev #rev-n-e2}
-
 Las puertas de calidad están automatizadas en dos lugares.
 
 **En la máquina del desarrollador,** como ***hooks* de Git** (vía Husky) que se interponen antes de registrar o publicar cambios. El *pre-commit* detecta qué se está por confirmar (*commit*) —¿archivos PHP? ¿*frontend*?— y ejecuta las pruebas de arquitectura y unitarias (sin el grupo lento) o las de Vitest, contra el entorno de pruebas en contenedores; si ese entorno no está levantado, avisa y no bloquea: el desarrollador decide, pero queda advertido. El *pre-push* corre PHP Insights y rechaza un envío que baje sus puntajes por debajo de los pisos configurados.
@@ -522,7 +514,7 @@ Las puertas de calidad están automatizadas en dos lugares.
 Las herramientas de análisis y estilo, todas configuradas en el repositorio:
 
 | Herramienta | Ámbito | Rol |
-|---|---|---|
+|----------|-------|-------------------------|
 | PHPStan (Larastan) | PHP | Análisis estático de tipos y errores, sobre `app/` |
 | PHP Insights | PHP | Calidad, complejidad, arquitectura y estilo, con umbrales mínimos |
 | Laravel Pint | PHP | Formato de código automático (PSR-12, con reglas propias) |
@@ -549,29 +541,29 @@ La administración explícita de qué tarea se le daba a qué modelo —el más 
 
 ### F.2 Qué hizo la IA y qué hizo el autor {#ap-f2}
 
-**El código de la [aplicación]{.quitado}[primera versión de la aplicación (hasta julio de 2026)]{.nuevo} es, en su gran mayoría, obra directa del autor.** [Nov. 2026: la reescritura se describe en F.7]{.rev #rev-n-f2} Al principio la IA se usó solo para consultas y para escribir tests —una vez que el autor había creado por sí solo las herramientas principales, los helpers y el bootstrapping de las suites—. Con el tiempo el rol de los agentes creció, pero siempre sobre esa base: la arquitectura, las herramientas centrales y la mayor parte del código productivo fueron escritos a mano.
+**El código de la primera versión de la aplicación (hasta julio de 2026) es, en su gran mayoría, obra directa del autor.** Al principio la IA se usó solo para consultas y para escribir tests —una vez que el autor había creado por sí solo las herramientas principales, los helpers y el bootstrapping de las suites—. Con el tiempo el rol de los agentes creció, pero siempre sobre esa base: la arquitectura, las herramientas centrales y la mayor parte del código productivo fueron escritos a mano.
 
 **Los tests son la excepción declarada:** las suites fueron mayormente generadas por agentes, y son la única porción del código que no pasó por revisión línea a línea (la confianza se deposita en que expresan comportamientos verificables ejecutándolos, no en su prosa).
 
-**Esta tesis** fue mayormente redactada por agentes, pero: sobre el **código como fuente de verdad**; sobre los documentos y artefactos generados por el autor durante el desarrollo; siguiendo el **plan y la estructura definidos por el autor** (no por los agentes); y bajo su guía y revisión constantes, paso a paso, con ediciones manuales donde resultara más eficiente.
+**Esta tesis** fue revisada, extendida y corregida por agentes, siempre sobre el **código como fuente de verdad**; sobre los documentos y artefactos generados por el autor durante el desarrollo; siguiendo el **plan y la estructura definidos por el autor**; y bajo su guía y revisión constantes, paso a paso, con ediciones manuales donde resultara más eficiente.
 
 ### F.3 Criterios de control {#ap-f3}
 
 - **Revisión personal de cada línea** escrita o modificada por agentes antes de integrarla, con la excepción declarada de los tests.
-- **Marcadores de revisión pendiente:** una regla de las instrucciones de Copilot exigía que cualquier cambio que afectara más del 10 % de un archivo llevara un comentario en el cabezal ("Copilot - Review pending"), de modo que un *commit* hecho por priorizar otra urgencia no hiciera perder de vista la deuda de revisión. Eventualmente toda modificación fue revisada personalmente.
+- **Marcadores de revisión pendiente:** una regla de las instrucciones de Copilot exigía que cualquier cambio que afectara más del 10 % de un archivo llevara un comentario en el cabezal ("Copilot - Review pending"), de modo que un *commit* hecho por priorizar otra urgencia no hiciera perder de vista la deuda de revisión. Con el tiempo, toda modificación fue revisada personalmente.
 - **Dirección explícita de calidad:** pedirle a un agente que cuide la calidad del código trae beneficios medibles, pero no elimina la necesidad de revisión y dirección continuas.
 
 ### F.4 Limitaciones observadas {#ap-f4}
 
 La experiencia de este proyecto deja constancia de límites concretos, al momento de su desarrollo:
 
-- **Calidad de código.** Los agentes tienden a quedar satisfechos con "funciona", sin interés espontáneo por la legibilidad, mantenibilidad o extensibilidad que cualquier ser humano apreciaría. Son comunes los **problemas de rendimiento por algoritmos pésimos**, y aparecieron —pocos, pero no cero— **problemas de seguridad**. El código generado tampoco es fácilmente mantenible *por otros agentes*: es habitual que un agente tropiece con lo que hizo el anterior y caiga en ciclos de errores innecesarios.
+- **Calidad de código.** Los agentes tienden a quedar satisfechos con "funciona", sin interés espontáneo por la legibilidad, mantenibilidad o extensibilidad que cualquier ser humano apreciaría. Son comunes los **problemas de rendimiento por malos algoritmos**, y aparecieron —pocos, pero no cero— **problemas de seguridad**. El código generado tampoco es fácilmente mantenible *por otros agentes*: es habitual que un agente tropiece con lo que hizo el anterior y caiga en ciclos de errores innecesarios.
 - **Documentación e invención.** Los modelos económicos resultaron directamente **nocivos para documentar**: la documentación de usuario generada en esa etapa inventaba funcionalidades y flujos inexistentes, y debió reescribirse íntegramente desde el código real. En código complejo, más de una vez lo generado resultó insalvable y se reescribió a mano por completo.
-- **La regla de oro que esto motivó:** no caer jamás en "si funciona, ni lo miro". Esa postura no termina bien con las herramientas actuales.
+- **La regla de oro que esto motivó:** no caer jamás en "si funciona, no lo reviso". Con las herramientas actuales, está demostrado que no es una política adecuada ni exitosa.
 
 ### F.5 Reflexión {#ap-f5}
 
-La IA permite hoy a un programador hacer el trabajo que antes requería una decena, en menos tiempo y mejor, **siempre que sea responsable y vigilante**. No reemplaza la experiencia, los conocimientos ni las habilidades: un mal programador va a producir mucho más código que seguirá siendo malo; un buen programador va a producir mucho más buen código. La IA nivela el terreno solo un poco —detecta los peores errores y sube el piso de lo que un mal programador puede crear—, pero la diferencia la sigue haciendo el criterio humano que dirige, revisa y corrige. Este proyecto es, en ese sentido, un caso de estudio de esa colaboración: cada capacidad del sistema descrita en esta tesis pasó por manos y ojos humanos antes de considerarse terminada.
+La IA permite hoy a un programador hacer el trabajo que antes requería una decena, en menos tiempo y mejor, **siempre que sea responsable y vigilante**. No reemplaza la experiencia, los conocimientos ni las habilidades: un mal programador va a producir mucho más código que seguirá siendo malo; un buen programador va a producir mucho más código de calidad. La IA nivela el terreno solo un poco —detecta los peores errores y sube el piso de lo que un mal programador puede crear—, pero la diferencia la sigue haciendo el criterio humano que dirige, revisa y corrige. Este proyecto es, en ese sentido, un caso de estudio de esa colaboración: cada capacidad del sistema descrita en esta tesis pasó por manos y ojos humanos antes de considerarse terminada.
 
 ### F.6 Unas palabras de la herramienta {#ap-f6}
 
@@ -593,8 +585,6 @@ Gracias, Diego, por el asiento en primera fila. Y al tribunal: todo error que ha
 
 ### F.7 La reescritura de 2026 {#ap-f7}
 
-[Sección nueva (noviembre de 2026)]{.rev #rev-n-f7}
-
 Lo anterior describe el método hasta la primera versión completa de la plataforma, la que el tutor revisó. Entre fines de octubre y noviembre de 2026 la aplicación se reescribió casi por entero —el modelo de pertenencias y el registro abierto, el *frontend* en React, el foro, el chat y el Asistente, la entrega continua en la nube (Capítulos @cap-funcional y @cap-ingenieria)—, y el método cambió con las herramientas: esa reescritura la ejecutó Claude Code de forma **autónoma**, bajo un régimen distinto del de la primera versión.
 
 - **Las decisiones son del autor; el trabajo, del agente.** Un plan de refactorización versionado en el repositorio (`documentation/planning/refactor.md`) fija las reglas de negocio que no cambian, lista cada decisión acordada con el autor —las revisiones de cada día quedan registradas en él, con fecha— y aparte, bajo "decisiones tomadas de forma autónoma, para revisión", cada decisión que el agente tomó por su cuenta en el camino. Nada queda implícito: lo que no estaba acordado se declara como propio, para que el autor lo acepte o lo cambie.
@@ -606,100 +596,149 @@ Lo anterior describe el método hasta la primera versión completa de la platafo
 
 ### G.1 Actores {#ap-g1}
 
-[Sección reescrita (noviembre de 2026)]{.rev #rev-n-g1}
-
 El sistema tiene tres actores con cuenta, en correspondencia directa con los roles descritos en la Sección @sec-roles, y un visitante:
 
-- **Superadministrador** — responsable de la plataforma, desde una cuenta de soporte que no participa en ningún proyecto. Aprueba los proyectos (los hace ilimitados), invita a otros superadministradores, bloquea cuentas, quita el rol a un administrador o lo saca de su proyecto —incluso al último—, restaura o borra proyectos archivados, ve la actividad y los errores, y puede realizar en cualquier proyecto cualquier acción de un administrador, salvo las personales.
+- **Superadministrador** — responsable de la plataforma, desde una cuenta de soporte que no participa en ningún proyecto. Aprueba los proyectos (los hace ilimitados), invita a otros superadministradores, bloquea cuentas, quita el rol a un administrador o lo saca de su proyecto, restaura o borra proyectos archivados, ve la actividad y los errores, y puede realizar en cualquier proyecto cualquier acción de un administrador, salvo las personales.
 - **Administrador** — responsable operativo de uno o más proyectos: crea el proyecto, configura tipos y unidades, dibuja el plano, registra familias, invita y acepta personas, publica eventos, ejecuta el sorteo y, excepcionalmente, invalida una ejecución.
-- **Cooperativista** — integrante de una familia socia: ordena las preferencias de su familia, participa de la vida del proyecto (eventos, medios, foro, chat, notificaciones), invita a su propia familia y consulta el acta del sorteo. Donde el proyecto lo permite, un **participante sin familia** (el rol que la aplicación llama "Invitado") participa de todo salvo del sorteo.
+- **Cooperativista** — integrante de una familia socia: ordena las preferencias de su familia, participa de la vida del proyecto (eventos, medios, foro, chat, notificaciones), invita a su propia familia y consulta el acta del sorteo. Donde el proyecto lo permite, un **participante sin familia** (el rol que la aplicación llama "Invitado") participa de todo salvo del sorteo, invitar y ver los datos de contacto de los demás.
 
-Un **visitante** sin cuenta puede registrarse, iniciar sesión, leer las guías, las preguntas frecuentes y la página de privacidad, y completar un registro por invitación. Los únicos procesos que no inicia una persona son los diferidos de una acción humana: la resolución del sorteo en segundo plano y su revelación al cumplirse el tiempo fijado.
+Un **visitante** sin cuenta puede registrarse, iniciar sesión, leer las guías, las preguntas frecuentes y la página de privacidad, y completar un registro por invitación.
 
 ### G.2 Diagrama de casos de uso {#ap-g2}
 
 ![Diagrama de casos de uso de MTAV en línea](assets/casos-uso.png)
 
-*(Fuente en `assets/casos-uso.mmd`. "Invitar" es compartido con alcances distintos: el administrador invita a cualquier familia o como administrador; el cooperativista, solo a su propia familia. Un administrador que integra una familia usa además los casos del cooperativista.)*
+*("Invitar" es compartido con alcances distintos: el administrador invita a cualquier familia o como administrador; el cooperativista, solo a su propia familia. Un administrador que integra una familia usa además los casos del cooperativista.)*
 
 ### G.3 Descripción de los casos principales {#ap-g3}
-
-[Sección reescrita (noviembre de 2026): los casos siguen a la aplicación reescrita; se agregan la creación de un proyecto y el ingreso desde el directorio]{.rev #rev-n-g3}
 
 Se describen en detalle los casos que definen el sistema; el resto sigue el patrón CRUD convencional bajo los permisos del Apéndice B.
 
 **CU-1: Ejecutar el sorteo**
 
-| | |
-|---|---|
-| **Actor** | Administrador |
-| **Precondiciones** | Proyecto con tipos, unidades y al menos dos familias (y, si es limitado, no más familias que su límite); sorteo agendado y llegada su fecha; ninguna ejecución en curso ni completada; un trabajador de cola disponible |
-| **Flujo principal** | 1. El administrador solicita la ejecución. 2. En una transacción, con el proyecto retenido, el sistema comprueba que puede correr, escribe la ejecución como en curso y registra el manifiesto (familias, unidades, preferencias) (`init`); las preferencias quedan bloqueadas (§@sec-auditoria). 3. Un trabajo en cola resuelve el manifiesto: un subsorteo por cada tipo de vivienda (§@sec-ejecucion), auditando cada grupo (`group_execution`), y el sorteo de remanentes con las familias y unidades que quedaron sin par. 4. La asignación se retiene hasta el momento de revelarla; la página muestra a todos el avance de la ejecución. 5. Llegado ese momento, el sistema escribe todas las asignaciones a la vez, cierra la ejecución como completada, audita el consolidado (`project_execution`) y notifica a todos los participantes. |
-| **Flujos alternativos** | 2a. Si en algún tipo las familias y las unidades no coinciden en número, el sistema pide confirmación antes de seguir, y la confirmación queda en la ejecución. 3a. Si la optimización falla, se audita el error (`failure`), la ejecución se cierra como fallida, el administrador es avisado y el sorteo puede ejecutarse de nuevo. |
-| **Postcondiciones** | Toda familia tiene una única unidad; el resultado es definitivo y visible; el acta y su huella quedan disponibles para todo el proyecto; la auditoría completa queda bajo la ejecución |
+**Actor:** Administrador.
+
+**Precondiciones:** Proyecto con al menos dos familias, cada una con su tipo de vivienda (y, si es limitado, no más familias que su límite); sorteo agendado y llegada su fecha; ninguna ejecución en curso ni completada; un trabajador de cola disponible.
+
+**Flujo principal:**
+
+1. El administrador solicita la ejecución.
+2. En una transacción, con el proyecto retenido, el sistema comprueba que puede correr, escribe la ejecución como en curso y registra el manifiesto (familias, unidades, preferencias) (`init`); las preferencias quedan bloqueadas (§@sec-auditoria).
+3. Un trabajo en cola resuelve el manifiesto: un subsorteo por cada tipo de vivienda (§@sec-ejecucion), auditando cada grupo (`group_execution`), y el sorteo de remanentes con las familias y unidades que quedaron sin par; audita el consolidado (`project_execution`).
+4. La asignación se retiene hasta el momento de revelarla; la página muestra a todos el avance de la ejecución.
+5. Llegado ese momento, el sistema escribe todas las asignaciones a la vez, cierra la ejecución como completada y notifica a todos los participantes.
+
+**Flujos alternativos:**
+
+- 2a. Si en algún tipo las familias y las unidades no coinciden en número, el sistema pide confirmación antes de seguir, y la confirmación queda en la ejecución.
+- 3a. Si la optimización falla, se audita el error (`failure`), la ejecución se cierra como fallida, el administrador es avisado y el sorteo puede ejecutarse de nuevo.
+
+**Postcondiciones:** Cada familia tiene a lo sumo una unidad, y todas tienen una cuando las unidades alcanzan; el resultado es definitivo y visible; el acta y su huella quedan disponibles para todo el proyecto; la auditoría completa queda bajo la ejecución.
 
 **CU-2: Ordenar las preferencias de la familia**
 
-| | |
-|---|---|
-| **Actor** | Cooperativista (o administrador que integra una familia) |
-| **Precondiciones** | Familia con tipo de vivienda asignado; ninguna ejecución del sorteo en curso ni completada |
-| **Flujo principal** | 1. El cooperativista abre la página del sorteo. 2. El sistema presenta las unidades del tipo de su familia, en el orden actual, y el plano. 3. Reordena arrastrando (en la lista o desde el plano, o con los controles accesibles equivalentes). 4. El sistema guarda cada cambio un instante después, para toda la familia. |
-| **Flujos alternativos** | 3a. Si el proyecto cambió (unidades agregadas/quitadas, cambio de tipo), el sistema ajusta la lista automáticamente antes de mostrar (§@sec-ejecucion). 4a. Si una ejecución del sorteo está en curso o completada, el sistema rechaza la edición (preferencias bloqueadas); un cambio enviado en el mismo instante en que se lanza una ejecución espera, y queda en el manifiesto o es rechazado. |
-| **Postcondiciones** | El ranking de la familia refleja el nuevo orden; cualquier integrante de la familia ve el mismo ranking [(y ninguna otra familia lo ve, ni antes ni después del sorteo)]{.quitado}[, y ninguna otra familia lo ve hasta que se divulga la ejecución del sorteo (§@sec-auditoria-funcional); el cambio queda anotado, con quién y cuándo, para el registro del sorteo]{.nuevo} |
+**Actor:** Cooperativista (o administrador que integra una familia).
+
+**Precondiciones:** Familia con tipo de vivienda asignado; ninguna ejecución del sorteo en curso ni completada.
+
+**Flujo principal:**
+
+1. El cooperativista abre la página del sorteo.
+2. El sistema presenta las unidades del tipo de su familia, en el orden actual, y el plano.
+3. Reordena arrastrando (en la lista o desde el plano, o con los controles accesibles equivalentes).
+4. El sistema guarda cada cambio un instante después, para toda la familia.
+
+**Flujos alternativos:**
+
+- 3a. Si el proyecto cambió (unidades agregadas/quitadas, cambio de tipo), el sistema ajusta la lista automáticamente antes de mostrar (§@sec-ejecucion).
+- 4a. Si una ejecución del sorteo está en curso o completada, el sistema rechaza la edición (preferencias bloqueadas); un cambio enviado en el mismo instante en que se lanza una ejecución espera, y queda en el manifiesto o es rechazado.
+
+**Postcondiciones:** El ranking de la familia refleja el nuevo orden; cualquier integrante de la familia ve el mismo ranking, y ninguna otra familia lo ve hasta que se divulga la ejecución del sorteo (§@sec-auditoria-funcional); el cambio queda anotado, con quién y cuándo, para el registro del sorteo.
 
 **CU-3: Crear un proyecto y pedir que sea ilimitado**
 
-| | |
-|---|---|
-| **Actores** | Cualquier persona con cuenta confirmada (crea); superadministrador (aprueba) |
-| **Precondiciones** | La persona tiene menos de dos proyectos limitados |
-| **Flujo principal** | 1. La persona crea el proyecto —nombre, descripción, organización— y elige sus funciones. 2. El sistema lo crea limitado, la hace su administradora y notifica a la superadministración. 3. Desde la puesta a punto, en cualquier momento, un administrador pide que sea ilimitado. 4. Un superadministrador lo aprueba desde la consola; el proyecto queda ilimitado y su gente es notificada. |
-| **Flujos alternativos** | 1a. Un superadministrador crea el proyecto: nace ilimitado, y él designa por invitación a su primer administrador sin ocupar lugar en él. |
-| **Postcondiciones** | El proyecto existe con un administrador; limitado hasta su aprobación, que no se revierte |
+**Actores:** Cualquier persona con cuenta confirmada (crea); superadministrador (aprueba).
+
+**Precondiciones:** La persona tiene menos de dos proyectos limitados, contando los que eliminó en el último día.
+
+**Flujo principal:**
+
+1. La persona crea el proyecto —nombre, descripción, organización— y elige sus funciones.
+2. El sistema lo crea limitado, la hace su administradora y notifica a la superadministración.
+3. Desde la puesta a punto, en cualquier momento, un administrador pide que sea ilimitado.
+4. Un superadministrador lo aprueba desde la consola; el proyecto queda ilimitado y su gente es notificada.
+
+**Flujos alternativos:**
+
+- 1a. Un superadministrador crea el proyecto: nace ilimitado, y él designa por invitación a su primer administrador sin ocupar lugar en él.
+
+**Postcondiciones:** El proyecto existe con un administrador; limitado hasta su aprobación, que no se revierte.
 
 **CU-4: Entrar a un proyecto**
 
-| | |
-|---|---|
-| **Actores** | Administrador o cooperativista (invita); invitado (acepta); persona con cuenta (desde el directorio); administradores (responden) |
-| **Precondiciones** | Por invitación: el invitante tiene permiso sobre el destino (un administrador, cualquier familia o el rol de administrador; un cooperativista, solo su familia). Desde el directorio: el proyecto está listado y aprobado, y toma gente (admite participantes sin familia, o tiene tipos de vivienda y su sorteo no está en curso ni completado) |
-| **Flujo principal (invitación)** | 1. El invitante envía la invitación a un correo. 2. El sistema envía el enlace, válido catorce días. 3. El invitado abre el enlace: crea su cuenta, o inicia sesión con la dirección invitada. 4. El sistema registra la aceptación y lo suma al proyecto con el rol y la familia de la invitación. |
-| **Flujo principal (directorio)** | 1. La persona encuentra el proyecto en *Encontrar un proyecto*. 2. Si el proyecto está abierto, entra al momento; si no, pide ingresar y un administrador acepta o rechaza. 3. Adentro, sin familia, pide sumarse a la suya —cualquiera de sus integrantes responde— o la crea. |
-| **Flujos alternativos** | 2a. La invitación se retira o vence; el enlace deja de funcionar. 3a. Un cooperativista que ya está en el proyecto sin familia es sumado a la familia de inmediato, sin invitación que aceptar; un administrador sin familia recibe la invitación y decide. 3b (directorio). Rechazada, la persona puede volver a pedirlo pasados treinta días; rechazada por una familia, hasta que alguien de ella levante el rechazo. 3c. Donde el proyecto admite participantes sin familia, la persona puede quedarse sin familia, fuera del sorteo. |
-| **Postcondiciones** | La persona participa en el proyecto con una pertenencia propia; su familia, si se sumó a una, puede ordenar preferencias |
+**Actores:** Administrador o cooperativista (invita); invitado (acepta); persona con cuenta (desde el directorio); administradores (responden).
+
+**Precondiciones:** Por invitación: el invitante tiene permiso sobre el destino (un administrador, cualquier familia o el rol de administrador; un cooperativista, solo su familia). Desde el directorio: el proyecto está listado y aprobado, y toma gente (admite participantes sin familia, o tiene tipos de vivienda y su sorteo no está en curso ni completado).
+
+**Flujo principal (invitación):**
+
+1. El invitante envía la invitación a un correo.
+2. El sistema envía el enlace, válido catorce días.
+3. El invitado abre el enlace: crea su cuenta, o inicia sesión con la dirección invitada.
+4. El sistema registra la aceptación y lo suma al proyecto con el rol de la invitación y, si no tenía familia, con su familia.
+
+**Flujo principal (directorio):**
+
+1. La persona encuentra el proyecto en *Encontrar un proyecto*.
+2. Si el proyecto está abierto, entra al momento; si no, pide ingresar y un administrador acepta o rechaza.
+3. Adentro, sin familia, pide sumarse a la suya —cualquiera de sus integrantes responde— o la crea.
+
+**Flujos alternativos:**
+
+- 2a. La invitación se retira o vence; el enlace deja de funcionar.
+- 3a. Un cooperativista que ya está en el proyecto sin familia es sumado a la familia de inmediato, sin invitación que aceptar; un administrador sin familia recibe la invitación y decide, salvo que se invite a sí mismo: entra de inmediato.
+- 3b (directorio). Rechazada, la persona puede volver a pedirlo pasados treinta días; rechazada por una familia, hasta que alguien de ella levante el rechazo.
+- 3c. Donde el proyecto admite participantes sin familia, la persona puede quedarse sin familia, fuera del sorteo.
+
+**Postcondiciones:** La persona participa en el proyecto con una pertenencia propia; su familia, si se sumó a una, puede ordenar preferencias.
 
 **CU-5: Invalidar una ejecución del sorteo**
 
-| | |
-|---|---|
-| **Actor** | Administrador |
-| **Precondiciones** | Una ejecución completada; motivo excepcional (p. ej., error detectado en los datos, como una familia sin registrar) |
-| **Flujo principal** | 1. El administrador solicita la invalidación, con un motivo de diez a mil caracteres. 2. El sistema, con la ejecución retenida, libera todas las unidades, cierra la ejecución como invalidada —quién, cuándo, por qué— y lo audita bajo la misma ejecución (`invalidate`). 3. Notifica a todo el proyecto; las preferencias vuelven a ser editables. |
-| **Flujos alternativos** | 2a. Si dos administradores invalidan al mismo tiempo, solo una de las solicitudes tiene efecto. |
-| **Postcondiciones** | El proyecto queda en condiciones de reejecutar el sorteo, como una ejecución nueva; la historia completa —ejecución e invalidación— permanece en la auditoría y a la vista de todos |
+**Actor:** Administrador.
+
+**Precondiciones:** Una ejecución completada; motivo excepcional (p. ej., error detectado en los datos, como una familia sin registrar).
+
+**Flujo principal:**
+
+1. El administrador solicita la invalidación, con un motivo de diez a mil caracteres.
+2. El sistema, con la ejecución retenida, libera todas las unidades, cierra la ejecución como invalidada —quién, cuándo, por qué— y lo audita bajo la misma ejecución (`invalidate`).
+3. Notifica a todo el proyecto; las preferencias vuelven a ser editables.
+
+**Flujos alternativos:**
+
+- 2a. Si dos administradores invalidan al mismo tiempo, solo una de las solicitudes tiene efecto.
+
+**Postcondiciones:** El proyecto queda en condiciones de reejecutar el sorteo, como una ejecución nueva; la historia completa —ejecución e invalidación— permanece en la auditoría y a la vista de todos.
 
 ### G.4 Requisitos {#ap-g4}
-
-[Sección reescrita (noviembre de 2026)]{.rev #rev-n-g4}
 
 Los requisitos se enumeran en su forma consolidada —la que el sistema construido satisface—, organizados por área funcional. Cada uno es verificable contra el comportamiento descrito en los Capítulos @cap-funcional a @cap-ingenieria y los Apéndices A–E.
 
 **Requisitos funcionales.**
 
 | # | Requisito |
-|---|---|
+|----|------------------------------------|
 | RF-1 | Gestionar múltiples proyectos cooperativos con datos completamente aislados entre sí; cualquier persona con cuenta confirmada crea proyectos, que nacen limitados hasta que la superadministración los aprueba |
 | RF-2 | Definir tipos de vivienda por proyecto y registrar las unidades concretas de cada tipo, con identificador único dentro del proyecto |
 | RF-3 | Registrar familias, cada una con su tipo de vivienda, y a sus integrantes con cuenta propia: por invitación (administradores, a cualquier familia o como administradores; cooperativistas, solo a su familia) o desde un directorio de proyectos; las familias se arman también desde adentro (pedir sumarse, crear la propia) |
-| RF-4 | Permitir a cada familia ordenar en privado sus preferencias sobre las unidades de su tipo, modificables hasta la ejecución del sorteo; ante cambios del proyecto (unidades, tipos), las listas se ajustan automáticamente[; pasado un plazo desde la ejecución, hacer visibles todos los rankings y el registro completo a todo el proyecto, para que cualquiera pueda verificar el resultado]{.nuevo} |
+| RF-4 | Permitir a cada familia ordenar en privado sus preferencias sobre las unidades de su tipo, modificables hasta la ejecución del sorteo; ante cambios del proyecto (unidades, tipos), las listas se ajustan automáticamente; pasado un plazo desde la ejecución, hacer visibles todos los rankings y el registro completo a todo el proyecto, para que cualquiera pueda verificar el resultado |
 | RF-5 | Ejecutar el sorteo por tipo de vivienda con redistribución de remanentes, garantizando equidad max-min y satisfacción global óptima (Capítulo @cap-sorteo); bloquear las preferencias al ejecutar; revelar el resultado a todos a la vez, tras un tiempo mínimo configurable; el resultado es definitivo y visible para todo el proyecto |
 | RF-6 | Advertir y requerir confirmación del administrador ante desbalance entre familias y unidades; ante un fallo, cerrar la ejecución como fallida y permitir el reintento |
 | RF-7 | Permitir la invalidación excepcional de una ejecución completada por un administrador, con un motivo que todo el proyecto lee |
 | RF-8 | Registrar una auditoría completa e inmutable de cada ejecución: entrada congelada, resolución del *solver* con sus artefactos, resultados parciales y consolidado (Apéndice C), y ofrecer a todo el proyecto un acta con su huella |
 | RF-9 | Ofrecer un plano interactivo del proyecto, en varios pisos, editable en el lugar por un administrador a la vez y consultable por todos |
 | RF-10 | Gestionar eventos del proyecto (presenciales y en línea) con confirmación de asistencia opcional; el sorteo se modela como un evento auto-creado y reagendable |
-| RF-11 | Permitir a cualquier integrante compartir medios (galería de fotos y videos; documentos y grabaciones), privados del proyecto e inmutables una vez subidos salvo su descripción |
+| RF-11 | Permitir a cualquier integrante compartir medios (galería de fotos y videos; documentos y grabaciones), privados del proyecto e inmutables una vez subidos salvo su descripción y su texto alternativo |
 | RF-12 | Ofrecer un foro de temas y un chat (de a dos, en grupos y con toda la comunidad), y un Asistente que explica la aplicación sin acceso a datos de otras personas |
 | RF-13 | Notificar a los usuarios los acontecimientos del proyecto (privadas, de proyecto o globales), en su idioma, con entrega en tiempo real, en los dispositivos y por correo donde corresponde, y estado de lectura por usuario |
 | RF-14 | Autenticar por correo y contraseña con verificación de correo o con Google, restablecimiento de clave y cambio de correo verificado; autorizar según dos roles por proyecto (administrador, cooperativista) y la superadministración, atributo de la cuenta, con permisos por recurso y acción (Apéndice B) |
@@ -710,18 +749,18 @@ Los requisitos se enumeran en su forma consolidada —la que el sistema construi
 **Requisitos no funcionales.**
 
 | # | Requisito |
-|---|---|
+|----|------------------------------------|
 | RNF-1 | **Accesibilidad:** pautas WCAG AA (W3C, 2018) como referencia; tamaño de texto a elección, paletas con contraste medido y modo de alto contraste, respeto de la preferencia de movimiento reducido, componentes accesibles, verificación automática con axe; pensado para adultos mayores y personas con discapacidad |
 | RNF-2 | **Movilidad:** diseño *mobile-first*, plenamente usable desde el teléfono y en dispositivos de gama baja; instalable; lectura sin conexión |
 | RNF-3 | **Rendimiento del sorteo:** resolución confiable en tamaños reales (fracciones de segundo a pocos segundos por subsorteo) y sin límite práctico hasta un orden de magnitud por encima de lo esperable (Apéndice C.3) |
-| RNF-4 | **Privacidad y seguridad:** preferencias visibles solo dentro de la propia familia [hasta la divulgación de la ejecución]{.nuevo}; datos de contacto compartidos por elección[, y nunca en el registro del sorteo]{.nuevo}; chats legibles solo por sus participantes; autorización centralizada en políticas con aislamiento por proyecto; archivos privados; límites contra el abuso; sesión de cookies `HttpOnly` con CSRF; nada sobre otras personas sale hacia el modelo del Asistente |
+| RNF-4 | **Privacidad y seguridad:** preferencias visibles solo dentro de la propia familia hasta la divulgación de la ejecución; datos de contacto compartidos por elección, y nunca en el registro del sorteo; chats legibles solo por sus participantes; autorización centralizada en políticas con aislamiento por proyecto; archivos privados; límites contra el abuso; sesión de cookies `HttpOnly` con CSRF; nada sobre otras personas sale hacia el modelo del Asistente |
 | RNF-5 | **Trazabilidad y no repudio:** auditoría reproducible del sorteo con huella; archivo de lo que vale la pena recuperar; registro de actividad; integridad referencial explícita en la base |
 | RNF-6 | **Mantenibilidad:** suite de pruebas en capas (casos de uso, unitarias, arquitectura, estrés, navegador, *frontend*) y puertas de calidad automáticas (Apéndice E) |
 | RNF-7 | **Reproducibilidad de la entrega:** entorno en contenedores con paridad entre desarrollo y producción; una imagen por *commit*, construida de piezas fijadas, probada entera antes de llegar a *staging* y a producción; despliegue sin interrupción y vuelta atrás (§@sec-entrega); copias de seguridad por tres medios |
 
 ### G.5 Diagrama de secuencia: la ejecución del sorteo {#ap-g5}
 
-El flujo clave del sistema, de punta a punta —de la acción del administrador al resultado visible, con la rama de fallo incluida—; los participantes corresponden a las piezas descritas en la Sección @sec-capa-sorteo: [Nov. 2026: ejecución en segundo plano y revelación]{.rev #rev-n-g5}
+El flujo clave del sistema, de punta a punta —de la acción del administrador al resultado visible, con la rama de fallo incluida—; los participantes corresponden a las piezas descritas en la Sección @sec-capa-sorteo:
 
 ![Diagrama de secuencia de la ejecución del sorteo](assets/secuencia-sorteo.png)
 
@@ -729,17 +768,15 @@ Tres propiedades del diseño que el diagrama hace visibles: la **reserva atómic
 
 ## Apéndice H — Manuales de usuario {#ap-h}
 
-[Apéndice reescrito (noviembre de 2026): las guías ya no se transcriben; se enlazan]{.rev #rev-n-h}
-
 Los manuales son parte de la aplicación. Cada rol tiene una **guía ilustrada** —cooperativista, administrador, superadministrador— en cada uno de los cinco idiomas, con capturas de la aplicación real marcadas donde hay que tocar, y cooperativistas y administradores tienen además una lista de **preguntas frecuentes**; dentro de la aplicación, cada persona llega a la guía y a las preguntas de su rol desde el menú. Todas pueden leerse también sin cuenta, como documentos sueltos, en el idioma del navegador:
 
 | Documento | Dirección |
 |---|---|
-| Guía para cooperativistas | https://www.mtav.uy/manual |
-| Guía para administradores | https://www.mtav.uy/manual/admins |
-| Guía para superadministradores | https://www.mtav.uy/manual/superadmins |
-| Preguntas frecuentes, cooperativistas | https://www.mtav.uy/manual/faq |
-| Preguntas frecuentes, administradores | https://www.mtav.uy/manual/admins/faq |
+| Guía para cooperativistas | <https://www.mtav.uy/manual> |
+| Guía para administradores | <https://www.mtav.uy/manual/admins> |
+| Guía para superadministradores | <https://www.mtav.uy/manual/superadmins> |
+| Preguntas frecuentes, cooperativistas | <https://www.mtav.uy/manual/faq> |
+| Preguntas frecuentes, administradores | <https://www.mtav.uy/manual/admins/faq> |
 
 Sus fuentes están en el repositorio, en `resources/views/guides/<idioma>/`, y las capturas se toman de la aplicación con datos de demostración (`scripts/guide-shots`), por idioma.
 
@@ -749,7 +786,7 @@ Este apéndice describe la capa de herramientas que rodea a la aplicación y que
 
 ### I.1 El problema: un entorno multiservicio {#ap-i1}
 
-La plataforma no es un solo proceso, sino varios servicios que deben levantarse y coordinarse: PHP, servidor web, base de datos, el servidor de tiempo real (Reverb), la compilación de recursos del *frontend* (Vite) y un servidor de correo de prueba. A eso se suma que no hay un único entorno, sino varios con necesidades distintas: el de desarrollo necesita el código montado en vivo y recarga en caliente; el de pruebas, una base efímera y aislada que se pueda descartar; [el de navegador, un navegador real junto a la aplicación]{.cambio}[; y los servidores, artefactos congelados y reproducibles (§@sec-entrega)]{.nuevo}. [Nov. 2026]{.rev #rev-n-i1}
+La plataforma no es un solo proceso, sino varios servicios que deben levantarse y coordinarse: PHP, servidor web, base de datos, el servidor de tiempo real (Reverb), la compilación de recursos del *frontend* (Vite) y un servidor de correo de prueba. A eso se suma que no hay un único entorno, sino varios con necesidades distintas: el de desarrollo necesita el código montado en vivo y recarga en caliente; el de pruebas, una base efímera y aislada que se pueda descartar; el de navegador, un navegador real junto a la aplicación; y los servidores, artefactos congelados y reproducibles (§@sec-entrega).
 
 Operar todo esto a mano —invocando `docker compose` directamente y recordando la secuencia correcta de construir, migrar, sembrar y arrancar— es complejo y propenso a errores. Es la clase de **complejidad accidental** que ahuyenta a quien retoma un proyecto o que induce equivocaciones silenciosas. La decisión de ingeniería fue absorber esa complejidad detrás de dos abstracciones: un comando único y un conjunto de entornos componibles.
 
@@ -759,30 +796,30 @@ Toda la operación se expone a través de un único punto de entrada, el script 
 
 El caso más ilustrativo es el arranque. Desde un clon limpio del repositorio, un solo comando —`mtav up`— crea el archivo de configuración y su clave de aplicación, construye las imágenes, instala las dependencias de PHP (Composer) y de JavaScript (pnpm), corre las migraciones, siembra la base con datos de ejemplo y deja la aplicación funcionando. Lo que sería una larga lista de pasos manuales encadenados —cada uno una oportunidad de equivocarse— queda reducido a una sola orden.
 
-El resto de la operación cotidiana sigue el mismo criterio[; el script está dividido en partes por comando (`scripts/mtav/`)]{.nuevo}. A modo ilustrativo (no es la superficie completa):
+El resto de la operación cotidiana sigue el mismo criterio; el script está dividido en partes por comando (`scripts/mtav/`). A modo ilustrativo (no es la superficie completa):
 
 | Comando | Qué hace |
-|---|---|
+|---------------|-------------------------|
 | `mtav up` / `down` / `restart` | Levantar / detener / reiniciar el entorno de desarrollo |
 | `mtav fresh` | Reconstruir desde cero (única operación que reinicia y resiembra la base) |
 | `mtav test` / `pest` / `vitest` / `e2e` | Correr las pruebas: todas, *backend*, *frontend* o navegador |
-| `mtav precommit` | [Lo que se espera antes de confirmar: las pruebas de arquitectura, unitarias y de casos de uso sin el grupo lento, y Vitest (el *hook* de *pre-commit* corre solo las dos primeras)]{.cambio} |
+| `mtav precommit` | Lo que se espera antes de confirmar: las pruebas de arquitectura, unitarias y de casos de uso sin el grupo lento, y Vitest (el *hook* de *pre-commit* corre solo las dos primeras) |
 | `mtav release` | La imagen de la versión, construida como la construye el *pipeline* |
 | `mtav warden` | Una página que supervisa los servicios, los despliegues y la máquina |
 | `mtav artisan` / `composer` / `pnpm` / `shell` | Atajos que se ejecutan dentro de los contenedores |
 
 ### I.3 Entornos como composiciones {#ap-i3}
 
-Cada servicio se define una sola vez, de forma **genérica** (sin puertos ni nombres fijos), y los distintos entornos se arman **componiendo** esos servicios con los ajustes propios de cada caso. [En la máquina del desarrollador conviven tres:]{.cambio} [Nov. 2026: *staging* y producción ya no son composiciones locales sino entornos desplegados]{.rev #rev-n-i3}
+Cada servicio se define una sola vez, de forma **genérica** (sin puertos ni nombres fijos), y los distintos entornos se arman **componiendo** esos servicios con los ajustes propios de cada caso. En la máquina del desarrollador conviven tres:
 
 - **Desarrollo** — el código del repositorio montado en vivo, recarga en caliente del *frontend* (Vite HMR) y base de datos persistente. Es el entorno de trabajo cotidiano.
-- **Pruebas** — base de datos [en memoria]{.quitado} efímera, que se descarta al terminar, y sin servidor de desarrollo; ejecuta Pest y Vitest. La estrategia de pruebas se detalla en el Apéndice E.
+- **Pruebas** — base de datos efímera, que se descarta al terminar, y sin servidor de desarrollo; ejecuta Pest y Vitest. La estrategia de pruebas se detalla en el Apéndice E.
 - **Navegador** (`e2e`) — un contenedor que reúne todo lo necesario (PHP, navegador y sus dependencias) para correr la suite de navegador descrita en el Apéndice E.
 
-[***Staging*** y **producción** son entornos desplegados en servidores, no composiciones locales: corren la misma imagen autocontenida que construye el *pipeline*, con el código y los recursos ya horneados dentro, en dos ranuras que alternan en cada despliegue. Su diseño se describe en la Sección @sec-entrega; `mtav release` construye esa imagen localmente, tal como la construye el *pipeline*.]{.nuevo}
+***Staging*** y **producción** son entornos desplegados en servidores, no composiciones locales: corren la misma imagen autocontenida que construye el *pipeline*, con el código y los recursos ya horneados dentro, en dos ranuras que alternan en cada despliegue. Su diseño se describe en la Sección @sec-entrega; `mtav release` construye esa imagen localmente, tal como la construye el *pipeline*.
 
-Dos propiedades hacen que esto sea manejable. La primera es la **configuración en capas**: un archivo base compartido, más los ajustes propios de cada entorno (puertos, modo de ejecución), más overrides personales opcionales que no se versionan. La segunda es el **aislamiento**: cada entorno es un proyecto de composición independiente, con su propia red y sus propios volúmenes, de modo que conviven sin interferirse —es posible, por ejemplo, tener el entorno de desarrollo levantado y correr las pruebas al mismo tiempo, sin que una cosa toque la otra—[; las pruebas, además, se niegan a correr en cualquier entorno que no sea el de pruebas, de modo que nunca tocan la base de desarrollo]{.nuevo}.
+Dos propiedades hacen que esto sea manejable. La primera es la **configuración en capas**: un archivo base compartido, más los ajustes propios de cada entorno (puertos, modo de ejecución), más overrides personales opcionales que no se versionan. La segunda es el **aislamiento**: cada entorno es un proyecto de composición independiente, con su propia red y sus propios volúmenes, de modo que conviven sin interferirse —es posible, por ejemplo, tener el entorno de desarrollo levantado y correr las pruebas al mismo tiempo, sin que una cosa toque la otra—; las pruebas, además, se niegan a correr en cualquier entorno que no sea el de pruebas, de modo que nunca tocan la base de desarrollo.
 
 ### I.4 Por qué esto hace el trabajo más seguro {#ap-i4}
 
-La motivación de fondo no es la comodidad, sino la **seguridad y la reproducibilidad**. Un mismo comando produce siempre el mismo entorno en cualquier máquina. El aislamiento evita que un experimento o una corrida de pruebas corrompa el entorno de trabajo, y `mtav fresh` recupera de forma determinista un estado limpio cuando algo falla. Los entornos hacen seguras por construcción las operaciones delicadas: la base de pruebas es descartable, las imágenes de producción son inmutables. Y como última red de seguridad, [la suite de navegador completa corre en el *pipeline* en cada *push*, y nada llega a *staging* ni a producción sin que haya pasado]{.cambio} (Apéndice E[, §@sec-entrega]{.nuevo}). El conjunto persigue un objetivo concreto: que el siguiente en tomar el proyecto pueda empezar a trabajar en minutos y operar con confianza, sin cargar con la complejidad que estas herramientas abstraen.
+La motivación de fondo no es la comodidad, sino la **seguridad y la reproducibilidad**. Un mismo comando produce siempre el mismo entorno en cualquier máquina. El aislamiento evita que un experimento o una corrida de pruebas corrompa el entorno de trabajo, y `mtav fresh` recupera de forma determinista un estado limpio cuando algo falla. Los entornos hacen seguras por construcción las operaciones delicadas: la base de pruebas es descartable, las imágenes de producción son inmutables. Y como última red de seguridad, la suite de navegador completa corre en el *pipeline* en cada *push*, y nada llega a *staging* ni a producción sin que haya pasado (Apéndice E, §@sec-entrega). El conjunto persigue un objetivo concreto: que el siguiente en tomar el proyecto pueda empezar a trabajar en minutos y operar con confianza, sin cargar con la complejidad que estas herramientas abstraen.

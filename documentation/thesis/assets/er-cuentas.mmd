@@ -1,0 +1,9 @@
+erDiagram
+    USER ||--o{ MEMBERSHIP : "pertenece (por proyecto)"
+    PROJECT ||--o{ MEMBERSHIP : tiene
+    FAMILY |o--o{ MEMBERSHIP : "integrantes (family_id)"
+    PROJECT ||--o{ FAMILY : tiene
+    PROJECT ||--o{ INVITATION : "envía"
+    PROJECT ||--o{ JOIN_REQUEST : recibe
+    FAMILY ||--o{ FAMILY_JOIN_REQUEST : recibe
+    USER ||--o{ PUSH_SUBSCRIPTION : dispositivos

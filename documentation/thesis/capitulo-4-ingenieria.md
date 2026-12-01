@@ -4,8 +4,7 @@
 
 # Ingeniería del sistema {#cap-ingenieria}
 
-_Este capítulo profundiza en las decisiones de ingeniería que sostienen la aplicación: con qué tecnologías está construida y por qué (§@sec-stack); cómo está organizada (§@sec-arquitectura); cómo se mantiene el sorteo como una pieza independiente (§@sec-capa-sorteo); cómo se resuelven la autorización y el aislamiento entre cooperativas (§@sec-autorizacion) y cómo los datos cruzan del *backend* al *frontend* (§@sec-recursos)[; cómo la misma aplicación se entrega en variantes (§@sec-variantes); cómo está construido el Asistente (§@sec-asistente); cómo se prueba (§@sec-pruebas), cómo llega cada versión a los servidores (§@sec-entrega) y qué registros guarda la plataforma (§@sec-registros)]{.nuevo}; y, al cierre, los principios de diseño que atraviesan todo lo anterior (§@sec-patrones). Los Capítulos @cap-intro y @cap-funcional se dirigen a cualquier lector; este se dirige a quien quiera entender cómo está construida la aplicación. El detalle de referencia (el esquema de datos, los modelos matemáticos, los diagramas) se remite a los apéndices._
-
+_Este capítulo profundiza en las decisiones de ingeniería que sostienen la aplicación: con qué tecnologías está construida y por qué (§@sec-stack); cómo está organizada (§@sec-arquitectura); cómo se mantiene el sorteo como una pieza independiente (§@sec-capa-sorteo); cómo se resuelven la autorización y el aislamiento entre cooperativas (§@sec-autorizacion) y cómo los datos cruzan del *backend* al *frontend* (§@sec-recursos); cómo la misma aplicación se entrega en variantes (§@sec-variantes); cómo está construido el Asistente (§@sec-asistente); cómo se prueba (§@sec-pruebas), cómo llega cada versión a los servidores (§@sec-entrega) y qué registros guarda la plataforma (§@sec-registros); y, al cierre, los principios de diseño que atraviesan todo lo anterior (§@sec-patrones). Los Capítulos @cap-intro y @cap-funcional se dirigen a cualquier lector; este se dirige a quien quiera entender cómo está construida la aplicación. El detalle de referencia (el esquema de datos, los modelos matemáticos, los diagramas) se remite a los apéndices._
 
 ## El stack tecnológico {#sec-stack}
 
@@ -13,13 +12,9 @@ Esta sección presenta las tecnologías sobre las que está construida la plataf
 
 ### Panorama general {#sec-panorama}
 
-[Sección reescrita (noviembre de 2026): el frontend pasó de Vue a React y Mantine, y las versiones y bibliotecas son las de la reescritura; los criterios de elección (#18) se mantienen]{.rev #rev-n-stack}
-
 MTAV en línea es un **monolito**: un único proyecto que contiene el *backend*, en PHP con Laravel, y el *frontend*, en React con TypeScript, unidos por Inertia.js sin una API intermedia. Los datos viven en MariaDB; las actualizaciones en tiempo real salen de un servidor WebSocket propio, Reverb; y todo —en desarrollo y en producción— corre en contenedores de Docker. Las piezas se presentan a continuación en ese orden.
 
-::: nuevo
-La elección de cada pieza respondió a tres criterios generales. Primero, que fuera **software libre**: sin costos de licencia, de modo que MTAV pueda desplegarse y difundirse sin ataduras. Segundo, que fuera una tecnología **madura y con una comunidad amplia**: documentación abundante, soporte sostenido en el tiempo y un ecosistema de paquetes que resuelve los problemas habituales, lo que además facilita que otra persona pueda retomar el proyecto. Tercero, que fuera una herramienta que el autor ya **conocía en profundidad**, para concentrar el esfuerzo en el dominio —el sorteo, las preferencias, los roles— y no en el aprendizaje de la tecnología. [#18: criterios generales de elección del stack]{.rev #rev-18}
-:::
+La elección de cada pieza respondió a tres criterios generales. Primero, que fuera **software libre**: sin costos de licencia, de modo que MTAV pueda desplegarse y difundirse sin ataduras. Segundo, que fuera una tecnología **madura y con una comunidad amplia**: documentación abundante, soporte sostenido en el tiempo y un ecosistema de paquetes que resuelve los problemas habituales, lo que además facilita que otra persona pueda retomar el proyecto. Tercero, que fuera una herramienta que el autor ya **conocía en profundidad**, para concentrar el esfuerzo en el dominio —el sorteo, las preferencias, los roles— y no en el aprendizaje de la tecnología.
 
 **Laravel 13 (PHP 8.5).**[^laravel] Laravel (s.f.) es un *framework* maduro y de alta productividad que reduce al mínimo el trabajo repetitivo de infraestructura: trae resueltos, listos para usar, casi todos los problemas transversales que MTAV necesita —ruteo, un ORM (Eloquent) para hablar con la base de datos, autenticación, autorización basada en políticas, migraciones de esquema, validación, colas de trabajos en segundo plano y difusión de eventos en tiempo real—, evitando así reimplementar cimientos que ya son estándar de la industria. Su principio de "convención sobre configuración" y su amplio ecosistema hacen, además, que el código resulte predecible para cualquier desarrollador que lo retome.
 
@@ -70,8 +65,6 @@ Las pruebas y la calidad se tratan en la Sección @sec-pruebas; la entrega conti
 
 ## Arquitectura de la aplicación {#sec-arquitectura}
 
-[Sección reescrita (noviembre de 2026): el frontend es React; áreas de la aplicación, colas y actualizaciones en vivo, sistema de diseño]{.rev #rev-n-arquitectura}
-
 Como se vio en la Sección @sec-stack, MTAV en línea es un **monolito *full-stack***: *backend* y *frontend* en un único proyecto, unidos por Inertia.js, sin una API intermedia y con el servidor como única fuente de verdad. Esta sección describe cómo está organizado ese monolito: las capas del *backend*, las áreas de la aplicación, cómo viajan las listas, cómo una acción se separa de sus efectos, y el sistema de diseño del *frontend*.
 
 **Capas.** El *backend* se organiza en capas con responsabilidades separadas: la capa HTTP (controladores, *form requests* de validación y políticas de autorización), una capa de **servicios** que concentra la lógica de dominio (por ejemplo, `LotteryService` para el sorteo, `FamilyService` para las familias, `ChatService` para el chat), y los modelos Eloquent que median el acceso a la base de datos. Los controladores son delgados: reciben la petición, delegan en un servicio y devuelven una respuesta.
@@ -88,22 +81,17 @@ Como se vio en la Sección @sec-stack, MTAV en línea es un **monolito *full-sta
 
 **Diseño atómico.** El *frontend* tiene un sistema de diseño propio (`resources/js/design`): el tema de cada paleta, los *tokens* (colores, espaciados, radios) de los que todo componente toma su aspecto, y los componentes compartidos —paneles, cifras, estados, avatares— de los que se componen las páginas, de modo que ninguna página contenga componentes propios. Un **laboratorio de interfaz**, en la consola, muestra cada componente en cada uno de sus estados y en cada tema, para revisarlos en un solo lugar.
 
-
 ## El sorteo como capa independiente {#sec-capa-sorteo}
 
 El módulo del sorteo está diseñado como una **capa casi portátil**, deliberadamente desacoplada del resto de la aplicación. Tres decisiones lo hacen posible.
 
 Primero, el sorteo se resuelve detrás de una interfaz de **estrategia** (`SolverInterface`): los distintos *solvers* —el basado en GLPK para producción, y otros auxiliares (aleatorio y de prueba)— son intercambiables y se seleccionan por configuración. El motor del sorteo depende de la interfaz, no de un *solver* concreto, de modo que el algoritmo puede sustituirse sin tocar el resto del sistema. La ventaja es triple: **facilidad de prueba** (las pruebas usan *solvers* deterministas), **extensibilidad** (incorporar un nuevo enfoque, como la programación por restricciones propuesta por Fierro (2024; véase Rossi, van Beek y Walsh, 2006), es agregar un *solver*) y **claridad** (el algoritmo queda aislado).
 
-Segundo, el motor del sorteo (`LotteryOrchestrator`) opera sobre **datos crudos** (listas de identificadores), no sobre modelos Eloquent. El acoplamiento con el resto de la aplicación es mínimo: la lógica de asignación recibe [familias, unidades y preferencias]{.quitado}[participantes, ítems y rankings, agrupados]{.nuevo} como estructuras simples, y devuelve asignaciones, sin conocer la base de datos ni el *framework*. Esta independencia es lo que permitió, entre otras cosas, medir el algoritmo de forma aislada (§@sec-resultados). [Nov. 2026: el motor se generalizó y tiene dos anfitriones]{.rev #rev-n-capa-sorteo}
+Segundo, el motor del sorteo (`LotteryOrchestrator`) opera sobre **datos crudos** (listas de identificadores), no sobre modelos Eloquent. El acoplamiento con el resto de la aplicación es mínimo: la lógica de asignación recibe participantes, ítems y rankings, agrupados como estructuras simples, y devuelve asignaciones, sin conocer la base de datos ni el *framework*. Esta independencia es lo que permitió, entre otras cosas, medir el algoritmo de forma aislada (§@sec-resultados).
 
-::: nuevo
 Tercero, abstracción del dominio de MTAV: el motor (`app/Services/Lottery`) conoce solo dos conjuntos genéricos —**participantes**, que reciben, e **ítems**, que se reparten—, resueltos por **grupos**; que en MTAV los participantes sean familias, los ítems unidades y los grupos tipos de vivienda es una traducción que hace un **anfitrión** (`LotteryHost`): el servicio del sorteo de un proyecto, o el de un sorteo abierto (§@sec-variantes). El anfitrión determina de dónde proviene el manifiesto de una ejecución y qué se hace con su resultado; el ciclo de la ejecución —inicio, resolución en segundo plano, retención, publicación o fallo— es una sola pieza (`LotteryRuns`), y el registro de auditoría, el acta y su huella son una sola implementación para ambos (§@sec-auditoria).
-:::
 
 ## Autorización y alcance de proyecto {#sec-autorizacion}
-
-[Sección reescrita (noviembre de 2026): pertenencias por proyecto, el proyecto en la dirección, las habilidades personales, los límites y el registro abierto]{.rev #rev-n-autorizacion}
 
 MTAV atiende a muchas cooperativas desde una misma instalación, de modo que dos garantías son críticas: que cada usuario solo pueda hacer lo que su rol permite, y que los datos de una cooperativa nunca se filtren a otra. Ambas se aplican en **varias capas, de forma redundante y deliberada** (defensa en profundidad).
 
@@ -119,8 +107,6 @@ MTAV atiende a muchas cooperativas desde una misma instalación, de modo que dos
 
 ## Manejo de modelos y recursos {#sec-recursos}
 
-[Sección reescrita (noviembre de 2026)]{.rev #rev-n-recursos}
-
 Un punto de fricción habitual en las aplicaciones *full-stack* es cómo viajan los datos del *backend* al *frontend*: hay que decidir, para cada modelo, qué campos exponer y con qué forma, y en la dirección opuesta cómo se arman y validan los formularios. MTAV resuelve ambas cosas de la manera más simple de leer y de mantener por quien retome el proyecto: a mano, con una convención fija.
 
 **Recursos.** Lo que una página recibe del servidor pasa por una clase de **recurso** (`app/Http/Resources`: persona, familia, unidad, tipo de vivienda, evento, archivo, invitación, ejecución del sorteo, proyecto, plano, conversación, mensaje…), que decide qué se expone de cada modelo. La convención es que una relación se incluye solo si ya fue cargada y un conteo solo si ya fue contado, de modo que serializar no dispare consultas; los recursos de las entidades de un proyecto la siguen, mientras que los del plano y del chat cuentan con que el controlador cargó sus relaciones. Los datos sensibles se condicionan a quien pide, y los recursos que admiten acciones embeben los permisos del usuario en la clave `can` (§@sec-autorizacion). Los modelos que una página muestra anuncian sus cambios al canal del proyecto, y la página vuelve a pedir el recurso que cambió (§@sec-arquitectura). El detalle está en el Apéndice A.
@@ -129,8 +115,6 @@ Un punto de fricción habitual en las aplicaciones *full-stack* es cómo viajan 
 
 ## Variantes y módulos {#sec-variantes}
 
-[Sección nueva (noviembre de 2026)]{.rev #rev-n-variantes}
-
 El núcleo de la plataforma —personas que expresan preferencias y un sorteo que reparte entre ellas los ítems de un conjunto— sirve a más que una cooperativa de vivienda. Para no construir una aplicación distinta por cada uso, MTAV se diseñó para entregarse en **variantes**: una misma base de código y una misma imagen, de la que cada despliegue (*deployment*) elige qué partes ofrece. La variante completa es MTAV, y es la que rige cuando no se nombra otra. Las demás variantes se obtienen quitando partes de MTAV; ninguna agrega funciones que MTAV no tenga.
 
 Una variante es un archivo YAML que pertenece al despliegue, no al código. El repositorio incluye un ejemplo documentado, `variant.example.yaml`, con los valores de MTAV, y cada despliegue que difiere de MTAV tiene la suya en el repositorio, con el nombre de su entorno; viaja en la imagen de la versión, de modo que nada se escribe en el servidor. El archivo dice qué **módulos** existen en ese despliegue —cuentas, proyectos, consola, guía, sorteo abierto—, con qué **funciones** nace un proyecto y cuáles pueden cambiar sus administradores, cuál es su portada y qué dice su página de privacidad; lo que no dice conserva el valor de MTAV, y un archivo vacío, o ninguno, es MTAV. La aplicación lo lee al arrancar y se niega a arrancar si nombra un módulo, una función o una clave que no existe, diciendo cuál y dónde. Así, componer una variante nueva —por ejemplo, un despliegue con foro y galería pero sin chat ni eventos— es escribir un archivo, no código: las piezas las define el código una sola vez y la combinación, cada despliegue. Cada ruta de la aplicación declara a qué módulo pertenece, y una prueba recorre todas y rechaza la que no lo diga; solo quedan fuera de la regla las diez rutas que toda variante tiene (la portada, la página de privacidad, el cambio de idioma, el manifiesto de la aplicación, los archivos, la autenticación de los canales en tiempo real, las comprobaciones de salud y la respuesta a una dirección desconocida). Donde la variante no tiene el módulo, la ruta responde que no existe, en lugar de ocultarse, y no figura entre las que se envían al navegador. Si un proyecto tiene una función se decide en un único lugar, a partir de lo que la variante permite y de lo que el proyecto eligió, y todas las partes de la aplicación —las rutas, la navegación, la portada del proyecto, su configuración— consultan esa decisión.
@@ -138,8 +122,6 @@ Una variante es un archivo YAML que pertenece al despliegue, no al código. El r
 La primera variante distinta es **Open Lottery**, el extremo opuesto: no tiene el módulo de cuentas y nadie inicia sesión. Una persona crea un sorteo, da nombre a lo que se reparte ("habitaciones", "turnos") y obtiene un enlace para compartir. Quienes abren el enlace se suman con su nombre y ordenan los ítems; todos ven quién está y quién ya ordenó, nunca qué ordenó; y quien organiza ejecuta el sorteo. Después, cualquiera con el enlace lee el acta, con cada ranking, lo que recibió cada uno y su huella. La identidad de cada persona es un secreto guardado en su navegador, del que el servidor solo almacena un *hash*. Un sorteo se ejecuta una sola vez (si la ejecución falla, puede repetirse), y un sorteo sin actividad durante noventa días se elimina. Es una prueba de concepto, pensada para obligar a que nada en MTAV quede acoplado de un modo que impida quitarlo, y usa el mismo motor, el mismo ciclo de ejecución y el mismo registro de auditoría que el sorteo de un proyecto (§@sec-capa-sorteo).
 
 ## El Asistente {#sec-asistente}
-
-[Sección nueva (noviembre de 2026)]{.rev #rev-n-asistente}
 
 El Asistente (§@sec-foro-chat) es la única pieza de la plataforma que depende de un servicio externo —un modelo de lenguaje de Anthropic—, y su arquitectura está pensada para que esa dependencia sea pequeña, barata y, sobre todo, incapaz de filtrar información.
 
@@ -157,15 +139,11 @@ Un comando (`assistant:try`) pasa un conjunto de preguntas reales por el *prompt
 
 ## Pruebas y calidad {#sec-pruebas}
 
-[Sección nueva (noviembre de 2026)]{.rev #rev-n-pruebas}
-
 Toda regla que la aplicación mantiene tiene una prueba que la enuncia, y toda corrección llega con la prueba que la habría detectado. La suite está organizada en capas, cada una con una pregunta propia. Las pruebas de **casos de uso** ejercitan las reglas de negocio a través de HTTP y desde el punto de vista de quien actúa ("un administrador ejecuta el sorteo…"), construyendo en cada caso solo los datos que necesita. Las **unitarias** verifican los *solvers* del sorteo y GLPK sobre datos planos, con resultados exactos. Las de **arquitectura** convierten reglas sobre el código en pruebas ejecutables: cada idioma dice lo que dice el inglés, los modelos no conocen HTTP, cada ruta pertenece a un módulo. Las de **estrés** corren GLPK sobre instancias difíciles e incluyen la verificación de equivalencia entre la búsqueda binaria y la Fase 1 original (§@sec-bb-equivalencia). Las de **navegador** recorren la aplicación real, página por página y flujo por flujo, en teléfono y en escritorio, y pasan cada página por un verificador de accesibilidad. Y las del ***frontend*** prueban su lógica en aislamiento.
 
 La calidad no depende de la disciplina del momento. En la máquina del desarrollador, *hooks* de Git corren las pruebas rápidas antes de cada *commit* y el análisis de calidad antes de cada *push*. En la integración continua, cada *push* corre el conjunto completo —estilo, análisis estático, todas las suites, la construcción de la imagen—, y ni *staging* ni producción reciben una versión que no lo haya pasado (§@sec-entrega). Las herramientas, las capas y sus criterios se detallan en el Apéndice E.
 
 ## Entrega continua y despliegue en la nube {#sec-entrega}
-
-[Sección nueva (noviembre de 2026)]{.rev #rev-n-entrega}
 
 La entrega —cómo se construye una versión, cómo se prueba y cómo llega a cada entorno— está diseñada para que nadie tenga que entrar a un servidor, y para que lo que corre en producción sea lo mismo que se probó.
 
@@ -183,8 +161,6 @@ La entrega —cómo se construye una versión, cómo se prueba y cómo llega a c
 
 ## Registros, datos y privacidad {#sec-registros}
 
-[Sección nueva (noviembre de 2026)]{.rev #rev-n-registros}
-
 Una plataforma abierta a cualquiera debe poder dar cuenta de lo que pasa en ella, y decirles a las personas qué guarda de ellas. Tres piezas lo resuelven, y una página pública de privacidad —en cada idioma— dice lo mismo a las personas afectadas: cuando cambia lo que la plataforma registra, cambia también lo que la página declara.
 
 **El registro de actividad.** Cada cambio y cada ingreso se escribe en un registro para la superadministración: qué se creó, cambió o eliminó —proyectos, familias, tipos, unidades, pertenencias, invitaciones, eventos, archivos, temas del foro, ejecuciones del sorteo, cuentas—, por quién, en qué proyecto, desde dónde y con qué valores antes y después; y cada inicio de sesión, cierre, intento fallido y restablecimiento de contraseña. No se registra qué consulta o lee cada persona. Los datos personales se anotan por campo (que el teléfono cambió, no a cuál), las contraseñas y claves no se anotan nunca, y los nombres se guardan como eran, para que una entrada siga diciendo quién hizo algo después de que su cuenta no exista. Un fallo al escribir el registro no hace fallar la operación registrada. Los intentos fallidos de ingreso se borran a los noventa días; el resto permanece, con su dirección IP borrada a los noventa días.
@@ -194,8 +170,6 @@ Una plataforma abierta a cualquiera debe poder dar cuenta de lo que pasa en ella
 **Exportación y eliminación.** Los administradores descargan las personas, las familias y las unidades de su proyecto como planillas, y la traza completa de cada sorteo. Cualquier persona puede eliminar su propia cuenta desde su perfil: sale de todos sus proyectos, y lo que aportó —archivos, eventos, mensajes, actas— permanece sin su nombre. Un proyecto eliminado se archiva si tuvo historia —los superadministradores lo pueden restaurar o eliminar definitivamente— y se borra de inmediato si no.
 
 ## Principios y patrones de diseño {#sec-patrones}
-
-[Sección nueva (noviembre de 2026)]{.rev #rev-n-patrones}
 
 Las secciones anteriores describen piezas concretas de la aplicación. Esta sección las relee en términos de los principios de diseño que las atraviesan, con el lugar del código donde cada uno se ve aplicado.
 
