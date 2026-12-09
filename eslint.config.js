@@ -43,6 +43,8 @@ export default tseslint.config(
           'addEventListener',
           'fetch',
           'sessionStorage',
+          'MutationObserver',
+          'requestAnimationFrame',
           'location',
         ].map((name) => [name, 'readonly']),
       ),

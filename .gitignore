@@ -59,3 +59,4 @@ Homestead.yaml
 
 # The demo videos (demos/record.mjs)
 /storage/demos/
+/demos/scratch/
