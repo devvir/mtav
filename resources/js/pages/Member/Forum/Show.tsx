@@ -10,7 +10,7 @@ import { useProjectChanges } from '@/lib/realtime';
 import { route } from '@/lib/route';
 import { _ } from '@/lib/translations';
 import type { Paginated } from '@/types/models';
-import { router, useForm } from '@inertiajs/react';
+import { router, useForm, usePage } from '@inertiajs/react';
 import {
   ActionIcon,
   Alert,
@@ -161,11 +161,12 @@ export default function ForumShow({ topic, posts }: Props) {
   const reply = useForm({ body: '' });
   const [renaming, setRenaming] = useState(false);
 
-  // A post the address names (?post=12, from a notification): in view
+  // A post the address names (?post=12, from a notification, or the reply just sent): in view
+  const { url } = usePage();
   useEffect(() => {
-    const named = new URLSearchParams(window.location.search).get('post');
+    const named = new URLSearchParams(url.split('?')[1] ?? '').get('post');
     if (named) document.getElementById(`post-${named}`)?.scrollIntoView({ block: 'center' });
-  }, []);
+  }, [url]);
 
   const set = (change: Partial<Pick<TopicSummary, 'is_pinned' | 'is_closed'>>) =>
     !heldOffline() &&
@@ -254,6 +255,7 @@ export default function ForumShow({ topic, posts }: Props) {
             onSubmit={() =>
               !heldOffline() &&
               reply.post(route('forum.reply', { topic: topic.id }), {
+                preserveScroll: true,
                 onSuccess: () => reply.reset(),
               })
             }
