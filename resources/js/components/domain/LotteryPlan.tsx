@@ -2,7 +2,7 @@ import { FloorPlan } from '@/components/domain/FloorPlan';
 import { moved } from '@/components/domain/RankingList';
 import { _ } from '@/lib/translations';
 import type { Plan, Unit } from '@/types/models';
-import { Text } from '@mantine/core';
+import { Portal, Text } from '@mantine/core';
 import { useEffect, useState, type PointerEvent as ReactPointerEvent } from 'react';
 
 /** How far a press travels before it carries the unit (less is a click) */
@@ -127,10 +127,13 @@ export function LotteryPlan({
           ))}
         </div>
       ) : null}
+      {/* Under the body: a panel's transform would otherwise place it, not the window */}
       {carried ? (
-        <div className="rank-carried" style={{ left: carried.x, top: carried.y }} aria-hidden>
-          {carried.unit.identifier}
-        </div>
+        <Portal>
+          <div className="rank-carried" style={{ left: carried.x, top: carried.y }} aria-hidden>
+            {carried.unit.identifier}
+          </div>
+        </Portal>
       ) : null}
     </>
   );
