@@ -1,0 +1,30 @@
+#!/bin/bash
+# Records the demo videos: demos/record [flow…] (every flow in demos/flows/ when none is named).
+# Each flow's data is put back first (demos/flows/<flow>.reset.php, run in the app), then the flow
+# is recorded in the browser-suite image against the dev app (DEMO_APP_URL, http://localhost:8000
+# by default). The videos, MP4 at 1080p, go to storage/demos/.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# A flow is wanted when no flow is named, or when its name contains one of the names given
+wanted() {
+    [[ $# -eq 1 ]] && return 0
+    local name="$1" given
+    shift
+    for given in "$@"; do [[ "$name" == *"$given"* ]] && return 0; done
+    return 1
+}
+
+for reset in demos/flows/*.reset.php; do
+    name="$(basename "$reset" .reset.php)"
+    if wanted "$name" "$@"; then
+        echo "Resetting $name's data"
+        ./mtav artisan tinker --execute="require '$reset';"
+    fi
+done
+
+# Chrome draws on a virtual 1920×1080 display, which ffmpeg films
+docker run --rm --shm-size=1g --network host -e DEMO_APP_URL -e DEMO_PASSWORD -e DEMO_DEBUG \
+    -v "$PWD":/var/www/html -w /var/www/html --entrypoint sh mtav-e2e-e2e:latest -c \
+    'Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp > /dev/null 2>&1 & sleep 1; DISPLAY=:99 exec node demos/record.mjs "$@"' \
+    record "$@"
