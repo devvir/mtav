@@ -51,7 +51,8 @@ export default function FamiliesIndex({
 }) {
   const [reviving, setReviving] = useState<Ref | null>(null);
   const [looking, setLooking] = useState<ArchivedItem | null>(null);
-  const details = useDetailsInAddress('family');
+  // The family's details, and who asks to join it (shown to its own people)
+  const details = useDetailsInAddress('family', ['requests']);
   const project = usePage().props.project!;
   const own = project.family?.id;
   const canManage = project.can.manage;
@@ -60,8 +61,8 @@ export default function FamiliesIndex({
   const searching = Boolean(found && filters.q);
   const adding = useAddressedDialog('new', canManage);
   useProjectChanges({
-    families: ['families', 'family'],
-    people: ['families', 'family'],
+    families: ['families', 'family', 'requests'],
+    people: ['families', 'family', 'requests'],
     lottery_runs: ['families', 'family'],
   });
 
