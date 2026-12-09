@@ -42,6 +42,8 @@ export default tseslint.config(
           'getComputedStyle',
           'addEventListener',
           'fetch',
+          'sessionStorage',
+          'location',
         ].map((name) => [name, 'readonly']),
       ),
     },
