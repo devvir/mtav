@@ -118,40 +118,39 @@ const CURSOR = () => {
       true,
     );
     addEventListener('mouseup', () => cursor.classList.remove('down'), true);
-    // A link under the hand loses its address while it is there, so that the browser shows no
-    // address in the corner; it gets it back when left. A click the app does not take (its own
-    // links go by script) follows the address by hand
-    const restore = (link) => {
-      if (link?.dataset.demoHref === undefined) return;
-      link.setAttribute('href', link.dataset.demoHref);
-      delete link.dataset.demoHref;
-      if (link.dataset.demoRole !== undefined) link.removeAttribute('role');
-      delete link.dataset.demoRole;
+    // No link keeps its address on the page, so that the browser never shows one in the corner
+    // (whatever comes to be under the hand): it stays a link to whoever looks for one, the app's
+    // own links go by script, and a click the app does not take follows the address by hand
+    const strip = (link) => {
+      if (!link.hasAttribute('href')) return;
+      link.dataset.demoHref = link.getAttribute('href');
+      link.removeAttribute('href');
+      if (!link.hasAttribute('role')) link.setAttribute('role', 'link');
     };
+    document.querySelectorAll('a[href]').forEach(strip);
+    new MutationObserver((changes) => {
+      for (const change of changes) {
+        if (change.type === 'attributes') strip(change.target);
+        else
+          change.addedNodes.forEach((node) => {
+            if (node.nodeType !== 1) return;
+            if (node.matches('a[href]')) strip(node);
+            node.querySelectorAll?.('a[href]').forEach(strip);
+          });
+      }
+    }).observe(document.documentElement, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['href'],
+    });
+    // Nor does the page show the tooltip of a text cut short
     addEventListener(
       'mouseover',
       (e) => {
-        // Nor does it show the tooltip of a text cut short
         for (let el = e.target; el?.removeAttribute; el = el.parentElement) {
           if (el.hasAttribute('title')) el.removeAttribute('title');
         }
-        const link = e.target.closest?.('a[href]');
-        if (!link) return;
-        link.dataset.demoHref = link.getAttribute('href');
-        link.removeAttribute('href');
-        // Still a link to whoever looks for one
-        if (!link.hasAttribute('role')) {
-          link.setAttribute('role', 'link');
-          link.dataset.demoRole = '';
-        }
-      },
-      true,
-    );
-    addEventListener(
-      'mouseout',
-      (e) => {
-        const link = e.target.closest?.('a[data-demo-href]');
-        if (link && !link.contains(e.relatedTarget)) restore(link);
       },
       true,
     );
@@ -160,7 +159,6 @@ const CURSOR = () => {
       if (!link || e.defaultPrevented) return;
       e.preventDefault();
       const href = link.dataset.demoHref;
-      restore(link);
       if (link.target === '_blank') window.open(href);
       else location.assign(href);
     });
@@ -211,6 +209,7 @@ export class Window {
         profile: { password_manager_enabled: false },
         browser: { enable_spellchecking: false },
         spellcheck: { dictionaries: [], use_spelling_service: false },
+        translate: { enabled: false },
       }),
     );
     this.context = await chromium.launchPersistentContext(this.profile, {
@@ -278,6 +277,12 @@ export class Window {
       }
     } else await this.page.goto(url);
     await this.page.waitForLoadState('networkidle');
+    // Painted, not only loaded
+    await this.page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    );
+    // The hand nudged where it rests, so that the page notices it (and shows no tooltip there)
+    await this.page.mouse.move(this.at.x + 1, this.at.y);
     await this.page.mouse.move(this.at.x, this.at.y);
   }
 
@@ -320,6 +325,13 @@ export class Window {
       sessionStorage.removeItem('demo-kept');
       document.querySelectorAll('[data-demo-kept]').forEach((layer) => layer.remove());
     });
+  }
+
+  /** What `work` does, left out of the film: a page that reloads, say, shows only once loaded */
+  async cut(work) {
+    const from = this.demo.elapsed;
+    await work();
+    this.demo.fastStretches.push({ from, to: this.demo.elapsed, factor: Infinity });
   }
 
   async signOut() {
@@ -369,7 +381,15 @@ export class Window {
   /** Where an element's centre is, brought smoothly into view if it is not */
   async centre(locator) {
     await this.reveal(locator);
-    const box = await locator.boundingBox();
+    // Where it settles: a menu or a dialog still opening moves what is in it
+    let box = await locator.boundingBox();
+    for (let tries = 0; tries < 20; tries++) {
+      await sleep(60);
+      const now = await locator.boundingBox();
+      const still = Math.abs(now.x - box.x) < 0.5 && Math.abs(now.y - box.y) < 0.5;
+      box = now;
+      if (still) break;
+    }
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   }
 
@@ -381,9 +401,22 @@ export class Window {
   async click(locator, ms) {
     await this.hover(locator, ms);
     await sleep(180);
-    await this.page.mouse.down();
-    await sleep(90);
-    await this.page.mouse.up();
+    // Pressed where it is now (checked again: still there, and nothing over it)
+    const box = await locator.boundingBox();
+    const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    if (Math.hypot(at.x - this.at.x, at.y - this.at.y) > 2) await this.moveTo(at.x, at.y, 250);
+    try {
+      await locator.click({
+        delay: 90,
+        position: { x: box.width / 2, y: box.height / 2 },
+        timeout: 3000,
+      });
+    } catch {
+      // Something of its own over it (a drop zone over its text): pressed there all the same
+      await this.page.mouse.down();
+      await sleep(90);
+      await this.page.mouse.up();
+    }
     await sleep(350);
   }
 
@@ -403,9 +436,12 @@ export class Window {
 
   /** Files chosen in the system's picker that a click opens */
   async attach(locator, files) {
-    const chooser = this.page.waitForEvent('filechooser');
+    const chooser = this.page.waitForEvent('filechooser', { timeout: 3000 }).catch(() => null);
     await this.click(locator);
-    await (await chooser).setFiles(files);
+    const picker = await chooser;
+    // No picker opened (the click landed on the label, say): the files go to the page's file field
+    if (picker) await picker.setFiles(files);
+    else await this.page.locator('input[type="file"]').first().setInputFiles(files);
     await sleep(600);
   }
 
@@ -718,6 +754,7 @@ export class Demo {
 // The plain helpers act on the first window: a flow with one person reads `demo.click(…)`
 for (const name of [
   'go',
+  'cut',
   'as',
   'moveTo',
   'reveal',
