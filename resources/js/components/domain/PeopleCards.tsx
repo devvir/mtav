@@ -11,7 +11,8 @@ export function FamilyCard({ family, href, own }: { family: Family; href: string
     <Card
       component={Link}
       href={href}
-      only={['family']}
+      // With who asks to join it, which its own people answer from here
+      only={['family', 'requests']}
       preserveState
       preserveScroll
       p="md"
