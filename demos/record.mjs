@@ -3,7 +3,7 @@
  * against the app at DEMO_APP_URL (http://localhost:8000 by default). The MP4s go to storage/demos/.
  */
 import { readdirSync } from 'node:fs';
-import { Demo } from './lib.mjs';
+import { Demo, OUT } from './lib.mjs';
 
 const wanted = process.argv.slice(2);
 const flows = readdirSync(new URL('./flows/', import.meta.url))
@@ -20,8 +20,11 @@ for (const name of flows) {
     await flow(demo);
     console.log(`✓ ${await demo.done()} (${Math.round((Date.now() - started) / 1000)} s)`);
   } catch (error) {
+    // What the screen showed when it failed, next to the videos
+    const shot = `${OUT}/${name}.failed.png`;
+    await demo.main?.page.screenshot({ path: shot }).catch(() => {});
     await demo.abort();
-    console.error(`✗ ${name}: ${error.message}`);
+    console.error(`✗ ${name}: ${error.message} (see ${shot})`);
     process.exitCode = 1;
   }
 }

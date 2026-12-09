@@ -1,5 +1,15 @@
+import { artisan } from '../lib.mjs';
+
 /** A family orders the units of its type: by dragging, and with the arrows. */
 export default async function (demo) {
+  // María's family (Las Acacias) ranks its units in this order, A-005 last
+  artisan(`
+    $family = App\\Models\\User::firstWhere('email', 'member@example.com')->membershipIn(App\\Models\\Project::find(1))->family;
+    $order = ['A-006', 'A-106', 'A-004', 'A-003', 'A-103', 'A-104', 'A-105', 'A-204', 'A-205', 'A-206', 'A-203', 'A-005'];
+    $ids = App\\Models\\Unit::where('unit_type_id', $family->unit_type_id)->pluck('id', 'identifier');
+    app(App\\Services\\Lottery\\PreferencesService::class)->rank($family, array_map(fn ($u) => $ids[$u], $order));
+  `);
+
   const page = await demo.open('member@example.com', '/projects/1/lottery');
   await demo.record();
 
