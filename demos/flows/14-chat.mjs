@@ -15,13 +15,17 @@ export default async function (demo) {
     }
   `);
 
-  const maria = await demo.window('member@example.com', '/projects/1/chat', 'left');
-  const andres = await demo.window('admin@example.com', '/projects/1/chat', 'right');
+  const maria = await demo.window('member@example.com', '/projects/1/chat', 'left', {
+    text: 'MARÍA',
+    color: '0x2e8b57',
+  });
+  const andres = await demo.window('admin@example.com', '/projects/1/chat', 'right', {
+    text: 'ANDRÉS',
+    color: '0x2f6fb0',
+  });
   await demo.record();
 
   await demo.chapter('El chat', 'Mensajes entre la gente del proyecto, de a dos o en grupo.');
-  await maria.caption('María', 1600, { wait: false });
-  await andres.caption('Andrés', 1600);
 
   await maria.click(maria.page.getByRole('button', { name: /Andrés Silva/ }).first(), 900);
   await andres.click(andres.page.getByRole('button', { name: /María Pereira/ }).first(), 900);

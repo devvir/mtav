@@ -14,14 +14,27 @@ export const APP = process.env.DEMO_APP_URL ?? 'http://localhost:8000';
 export const OUT = 'storage/demos';
 const PASSWORD = process.env.DEMO_PASSWORD ?? 'password';
 
+// Above two windows side by side, a strip with who each one is (drawn on the film, not in the app)
+const STRIP = 54;
+
+/** How long a text takes to read and take in: a moment to notice it, and some per word */
+const readingTime = (text) =>
+  1600 +
+  String(text ?? '')
+    .replace(/<[^>]+>/g, '')
+    .split(/\s+/)
+    .filter(Boolean).length *
+    380;
+
 /**
  * Where a window sits on the screen, and its zoom: the whole screen at 150% (the app as on a
- * 1280×720 laptop), or one half, as on a phone (640×720 each, two people side by side)
+ * 1280×720 laptop), or one half, as on a phone (640×684 each, two people side by side, under
+ * the strip that says who each one is)
  */
 const LAYOUTS = {
-  full: { x: 0, width: 1920, scale: 1.5 },
-  left: { x: 0, width: 960, scale: 1.5 },
-  right: { x: 960, width: 960, scale: 1.5 },
+  full: { x: 0, y: 0, width: 1920, height: 1080, scale: 1.5 },
+  left: { x: 0, y: STRIP, width: 960, height: 1080 - STRIP, scale: 1.5 },
+  right: { x: 960, y: STRIP, width: 960, height: 1080 - STRIP, scale: 1.5 },
 };
 // What the page shows below the app's fixed header
 const HEADER = 70;
@@ -188,17 +201,21 @@ const timed = (Class) => {
 
 /** One browser window, one person signed in: their hand, their captions */
 export class Window {
-  constructor(demo, layout) {
+  constructor(demo, layout, label) {
     this.demo = demo;
     this.layout = LAYOUTS[layout];
+    // Who this window is, in the strip above it: { text, color }
+    this.label = label;
     this.width = this.layout.width / this.layout.scale;
-    this.height = 1080 / this.layout.scale;
+    this.height = this.layout.height / this.layout.scale;
+    // When the caption on screen will have been read: the next one waits for it
+    this.captionFreeAt = 0;
     this.at = { x: this.width * 0.62, y: this.height * 0.55 };
   }
 
   /** Chrome as an app window (the page alone, no tabs or address bar), signed in, on the page */
   async open(email, path) {
-    const { x, width, scale } = this.layout;
+    const { x, y, width, height, scale } = this.layout;
     this.profile = mkdtempSync(`${tmpdir()}/demo-`);
     // Chrome offers to save no password, and underlines no word as misspelt
     mkdirSync(`${this.profile}/Default`);
@@ -218,8 +235,8 @@ export class Window {
       locale: 'es-UY',
       args: [
         `--force-device-scale-factor=${scale}`,
-        `--window-size=${Math.round(width / scale)},${Math.round(1080 / scale)}`,
-        `--window-position=${Math.round(x / scale)},0`,
+        `--window-size=${Math.round(width / scale)},${Math.round(height / scale)}`,
+        `--window-position=${Math.round(x / scale)},${Math.round(y / scale)}`,
         '--app=data:text/html,',
         '--lang=es-UY',
         '--disable-features=Translate',
@@ -522,6 +539,10 @@ export class Window {
 
   /** A caption at the bottom of the window, for `ms`; the flow waits while it is read */
   async caption(text, ms = 2600, { wait = true } = {}) {
+    // Up long enough to be read, and never over the last one before it was
+    ms = Math.max(ms, readingTime(text));
+    await sleep(this.captionFreeAt - Date.now());
+    this.captionFreeAt = Date.now() + ms;
     const font = this.demo.font;
     const size = this.layout.width === 1920 ? 27 : 23;
     const html = `<div style="position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); width: max-content; max-width: 84%;
@@ -554,6 +575,7 @@ export class Window {
 
   /** A title card over the blurred page, in the app's colours */
   async chapter(title, description, ms = 3200, wait = true) {
+    ms = Math.max(ms, readingTime(`${title} ${description ?? ''}`) + 400);
     await this.overlay(this.chapterHtml(title, description), ms, wait);
   }
 
@@ -608,6 +630,8 @@ export class Demo {
    * `factor` times faster, a badge in the corner saying so
    */
   async fast(factor = 4) {
+    // What is being read stays at a reading pace: the fast stretch starts after it
+    await sleep(Math.max(0, ...this.windows.map((w) => w.captionFreeAt)) - Date.now());
     this.fastStretches.push({ from: this.elapsed, factor });
     await Promise.all(this.windows.map((w) => w.badge(badge(factor))));
   }
@@ -623,8 +647,8 @@ export class Demo {
    * A window signed in as the given account (null: nobody), on the given page, not yet
    * recording. The first one opened is the one the plain helpers (demo.click…) act on
    */
-  async window(email, path, layout = 'full') {
-    const window = new Window(this, layout);
+  async window(email, path, layout = 'full', label = null) {
+    const window = new Window(this, layout, label);
     this.windows.push(window);
     await window.open(email, path);
     return window;
@@ -740,8 +764,28 @@ export class Demo {
   }
 
   /** The film cut at each fast stretch, those pieces played faster, all joined again (ffmpeg's arguments) */
+  /**
+   * Who each window is, in the strip above two side by side, each half in its colour, and a
+   * line between them (ffmpeg's filters; none for one window alone)
+   */
+  decorations() {
+    const labelled = this.windows.filter((w) => w.label);
+    if (!labelled.length) return '';
+    const font = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf';
+    const say = (text) => text.replaceAll('\\', '\\\\').replaceAll("'", '').replaceAll(':', '\\:');
+    return [
+      `drawbox=x=0:y=0:w=1920:h=${STRIP}:color=0x1d1b1a:t=fill`,
+      ...labelled.map(
+        ({ label, layout }) =>
+          `drawtext=fontfile=${font}:text='${say(label.text)}':fontsize=25:fontcolor=white:box=1:boxcolor=${label.color}:boxborderw=9:x=${layout.x}+(${layout.width}-text_w)/2:y=(${STRIP}-text_h)/2`,
+      ),
+      `drawbox=x=956:y=0:w=8:h=1080:color=0x1d1b1a:t=fill`,
+    ].join(',');
+  }
+
   speeds() {
-    if (!this.fastStretches.length) return [];
+    const decorations = this.decorations();
+    if (!this.fastStretches.length) return decorations ? ['-vf', decorations] : [];
     const pieces = [];
     let at = 0;
     for (const { from, to, factor } of this.fastStretches.toSorted((a, b) => a.from - b.from)) {
@@ -756,7 +800,7 @@ export class Demo {
       ([from, to, factor], i) =>
         `[0:v]trim=start=${from}${to === undefined ? '' : `:end=${to}`},setpts=(PTS-STARTPTS)/${factor}[p${i}]`,
     );
-    const join = `${kept.map((_, i) => `[p${i}]`).join('')}concat=n=${kept.length}:v=1:a=0,fps=30[film]`;
+    const join = `${kept.map((_, i) => `[p${i}]`).join('')}concat=n=${kept.length}:v=1:a=0,fps=30${decorations ? `,${decorations}` : ''}[film]`;
     return ['-filter_complex', [...cut, join].join(';'), '-map', '[film]'];
   }
 

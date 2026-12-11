@@ -1,5 +1,9 @@
 import { artisan } from '../lib.mjs';
 
+// Who each half is, above it
+const ADMIN = { text: 'ADMINISTRACIÓN  ·  Andrés', color: '0x2f6fb0' };
+const FAMILY = { text: 'FAMILIA  ·  María', color: '0x2e8b57' };
+
 const MONTHS = [
   'enero',
   'febrero',
@@ -38,8 +42,8 @@ export default async function (demo) {
     app(App\\Services\\Lottery\\PreferencesService::class)->rank($family, array_map(fn ($u) => $ids[$u], $order));
   `);
 
-  const admin = await demo.window('admin@example.com', '/projects/1/lottery', 'left');
-  const family = await demo.window('member@example.com', '/projects/1/lottery', 'right');
+  const admin = await demo.window('admin@example.com', '/projects/1/lottery', 'left', ADMIN);
+  const family = await demo.window('member@example.com', '/projects/1/lottery', 'right', FAMILY);
   const tools = admin.page.getByRole('region', { name: 'Hacer el sorteo' });
   await admin.scrollTo(tools, 0);
   await demo.record();
@@ -49,8 +53,6 @@ export default async function (demo) {
     'La administración lo prepara, cada familia ordena sus viviendas, y llega el día.',
     3800,
   );
-  await admin.caption('Andrés, administrador', 2200, { wait: false });
-  await family.caption('María, en su casa', 2200);
 
   // The date
   await admin.caption('Andrés fija la fecha del sorteo.', 2600, { wait: false });
