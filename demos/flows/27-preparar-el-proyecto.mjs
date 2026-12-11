@@ -212,4 +212,10 @@ export default async function (demo) {
   await page.waitForURL(/\/manage/);
   await page.waitForLoadState('networkidle');
   await demo.caption('El proyecto está listo: las familias ya tienen su invitación.', 3200);
+
+  // Off camera, the project goes: a person may hold only so many projects not yet approved
+  artisan(`
+    App\\Models\\Project::withTrashed()->where('name', '${NAME}')->get()
+      ->each(fn ($p) => app(App\\Services\\ProjectService::class)->purge($p));
+  `);
 }

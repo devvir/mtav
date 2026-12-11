@@ -1,5 +1,9 @@
 import { artisan } from '../lib.mjs';
 
+// Who each half is, above it
+const ADMIN = { text: 'ADMINISTRACIÓN  ·  Andrés', color: '0x2f6fb0' };
+const FAMILY = { text: 'FAMILIA  ·  María', color: '0x2e8b57' };
+
 /** Las Acacias' state before its lottery, with its date set: now, or three weeks away */
 const before = (date) => `
   $project = App\\Models\\Project::find(1);
@@ -12,8 +16,8 @@ const before = (date) => `
 export default async function (demo) {
   artisan(before('now()->subMinutes(5)'));
 
-  const admin = await demo.window('admin@example.com', '/projects/1/lottery', 'left');
-  const family = await demo.window('member@example.com', '/projects/1/lottery', 'right');
+  const admin = await demo.window('admin@example.com', '/projects/1/lottery', 'left', ADMIN);
+  const family = await demo.window('member@example.com', '/projects/1/lottery', 'right', FAMILY);
   await admin.reveal(
     admin.page.getByRole('button', { name: 'Hacer el sorteo', exact: true }),
     'center',
@@ -25,8 +29,6 @@ export default async function (demo) {
     'El sorteo',
     'Llegó el día: Andrés hace el sorteo, y María lo sigue desde su casa.',
   );
-  await admin.caption('Andrés, administrador', 2000, { wait: false });
-  await family.caption('María, en su casa', 2000);
 
   await admin.click(admin.page.getByRole('button', { name: 'Hacer el sorteo', exact: true }));
   const confirm = admin.page.getByRole('dialog', { name: '¿Hacer el sorteo ahora?' });
