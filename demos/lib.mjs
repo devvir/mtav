@@ -303,6 +303,11 @@ export class Window {
    * that work ends on: what happens off camera, or a change of page
    */
   async cover(title, description, work, ms = 3200) {
+    await this.demo.cover(title, description, work, ms, [this]);
+  }
+
+  /** A title card up on this window, on this page and the next, until taken down */
+  async raiseCard(title, description) {
     await this.page.evaluate(
       (html) => {
         const layer = document.createElement('div');
@@ -315,12 +320,9 @@ export class Window {
       },
       this.chapterHtml(title, description),
     );
-    // The card read; what happens behind it (a page loading shows nothing at all) cut from the film
-    await sleep(Math.min(1800, ms));
-    const from = this.demo.elapsed;
-    await work();
-    this.demo.fastStretches.push({ from, to: this.demo.elapsed, factor: Infinity });
-    await sleep(ms - 1800);
+  }
+
+  async lowerCard() {
     await this.page.evaluate(() => {
       sessionStorage.removeItem('demo-kept');
       document.querySelectorAll('[data-demo-kept]').forEach((layer) => layer.remove());
@@ -684,6 +686,21 @@ export class Demo {
   /** A title card on every window at once */
   async chapter(title, description, ms = 3200) {
     await Promise.all(this.windows.map((w) => w.chapter(title, description, ms)));
+  }
+
+  /**
+   * A title card up for at least `ms` on the windows given (every one, by default), and for as
+   * long as `work` takes behind it, whatever pages that work ends on: what happens off camera,
+   * or a change of page. The card is read; the time behind it is cut from the film
+   */
+  async cover(title, description, work, ms = 3200, windows = this.windows) {
+    await Promise.all(windows.map((w) => w.raiseCard(title, description)));
+    await sleep(Math.min(1800, ms));
+    const from = this.elapsed;
+    await work();
+    this.fastStretches.push({ from, to: this.elapsed, factor: Infinity });
+    await sleep(ms - 1800);
+    await Promise.all(windows.map((w) => w.lowerCard()));
   }
 
   pause(ms) {
