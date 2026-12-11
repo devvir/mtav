@@ -91,6 +91,8 @@ export default function Lottery({
     units: ['ranking'],
     unit_types: ['ranking'],
     families: ['family', 'ranking'],
+    // Its date and description, set by an admin, and how far the setup is
+    events: ['lottery', 'setup'],
   });
 
   /** A new order, shown and saved; offline, neither (nothing shown that is not saved) */
