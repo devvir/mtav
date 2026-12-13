@@ -120,7 +120,7 @@ export default function Lottery({
           <InfoTip title={_('How the lottery works')} tour="lottery">
             <p>
               {_(
-                'Each family ranks the units of its type. The lottery first gives the family that would be worst off the best it can, then makes the whole project as happy as possible. Only ties are settled at random.',
+                'Each family ranks the units of its type. The method makes sure first that no family comes out too badly off, and then that the result is the best possible for everyone. Only ties are settled at random.',
               )}
             </p>
             <p>

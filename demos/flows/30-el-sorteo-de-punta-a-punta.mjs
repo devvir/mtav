@@ -129,7 +129,7 @@ export default async function (demo) {
       wait: false,
     },
   );
-  await admin.caption('Y el sorteo deja su registro.', 3800);
+  await admin.caption('Y queda registrado.', 3800);
 
   // The record, on the day
   await family.click(page.getByRole('link', { name: 'Verificar el resultado' }), 900);

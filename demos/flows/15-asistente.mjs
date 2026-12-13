@@ -19,13 +19,13 @@ export default async function (demo) {
 
   await demo.chapter(
     'El Asistente',
-    'Una ayuda en el chat que conoce la aplicación y el proyecto.',
+    'Una ayuda en el chat que explica la aplicación y el proyecto.',
   );
   await demo.click(page.getByRole('button', { name: /^Asistente/ }).first(), 900);
   await demo.pause(800);
   await demo.type(page.getByRole('textbox', { name: 'Mensaje' }), QUESTION, { delay: 45 });
   await demo.press('Enter');
-  await demo.caption('Responde con lo que sabe del proyecto: su sorteo, su fecha.', 3200, {
+  await demo.caption('Responde con los datos del proyecto, como la fecha del sorteo.', 3200, {
     wait: false,
   });
   // The answer, however long it takes

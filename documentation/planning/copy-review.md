@@ -52,12 +52,12 @@ Both were already there, and the rewrite kept their meaning.
 | Each family joins by email, with everyone in it. | Cada familia entra por correo, con toda su gente. | Landing page: text |
 | Each family joins by email, with everyone in it. Each person decides what others see of them. | Cada familia entra por correo, con toda su gente. Cada persona decide qué ven los demás de ella. | Landing page: text |
 | Each family ranks its units | Cada familia ordena sus viviendas | Landing page: text |
-| Each family ranks the units of its type. The lottery gives every family a unit as high in its ranking as possible. | Cada familia ordena las viviendas de su tipo. El sorteo le da a cada familia una vivienda lo más arriba posible en su orden. | Landing page: text |
+| Each family ranks the units of its type. Every family is assigned a unit as high in its ranking as possible. | Cada familia ordena las viviendas de su tipo. A cada familia se le asigna una vivienda lo más arriba posible en su orden. | Landing page: text |
 | Invited by your cooperative? Open the link in your email. | ¿Te invitó tu cooperativa? Abre el enlace que te llegó por correo. | Landing page: text |
 | Its admins describe it: unit types, units, the plan. | Sus administradores lo describen: tipos de vivienda, viviendas, el plano. | Landing page: text |
 | Most wanted first, together, until the lottery. | De la que más quieren a la que menos, entre todos, hasta el sorteo. | Landing page: text |
 | Photos | Fotos | Landing page: text |
-| The lottery gives out the units | El sorteo reparte las viviendas | Landing page: text |
+| The units are assigned | Se asignan las viviendas | Landing page: text |
 | The whole cooperative in one place: its families and their people, the units and the plan of the site, assemblies and work days, and a lottery that gives every family the best home it can. | Toda la cooperativa en un solo lugar: las familias y su gente, las viviendas y el plano del terreno, las asambleas y jornadas de trabajo, y un sorteo que le da a cada familia la mejor vivienda posible. | Landing page: text |
 | Invite the families | Inviten a las familias | Landing page: text; Setup checklist, admins: label |
 | Start the project | Crear el proyecto | Landing page: text; Start a project page |
@@ -74,7 +74,7 @@ Both were already there, and the rewrite kept their meaning.
 | What are you sharing out? | ¿Qué vas a repartir? | Open Lottery landing page: label |
 | What is this for? | ¿Para qué es? | Open Lottery landing page: label |
 | Which ones? | ¿Cuáles? | Open Lottery landing page: label |
-| Name what you are sharing out and send the link. Everyone says what they prefer, and the lottery gives each person the best it can. No sign-up. | Pon qué vas a repartir y manda el enlace. Cada uno dice qué prefiere y el sorteo le da a cada persona lo mejor que puede. Sin registrarse. | Open Lottery landing page: text |
+| Name what you are sharing out and send the link. Everyone says what they prefer, and each person is assigned the best option possible according to their ranking. No sign-up. | Pon qué vas a repartir y manda el enlace. Cada uno dice qué prefiere y a cada persona se le asigna la mejor opción posible según su orden. Sin registrarse. | Open Lottery landing page: text |
 | Share things out fairly | Reparte las cosas de forma justa | Open Lottery landing page: title |
 | you | tú | An open lottery's page: beside your own name, open lottery |
 | This order is fine | Este orden me sirve | An open lottery's page: button |
@@ -643,13 +643,13 @@ Both were already there, and the rewrite kept their meaning.
 | {unit} stays where it was | {unit} queda donde estaba | Lottery page: family's ranking list: read out by screen readers while moving a unit |
 | To move a unit, press Space, move it with the arrow keys, and press Space again to drop it. Escape cancels. | Para mover una vivienda, aprieta Espacio, muévela con las flechas y aprieta Espacio de nuevo para soltarla. Escape cancela. | Lottery page: family's ranking list: text |
 | Drag a unit, or use its arrows, to move it up or down. Anyone in your family can change the order: your family has one ranking. | Arrastra una vivienda, o usa sus flechas, para subirla o bajarla. Cualquiera de tu familia puede cambiar el orden: es uno solo para toda la familia. | Lottery page: guided tour, step text |
-| Each family ranks the units of its type. The lottery first gives the family that would be worst off the best it can, then makes the whole project as happy as possible. Only ties are settled at random. | Cada familia ordena las viviendas de su tipo. El sorteo primero cuida a la familia que quedaría peor, y le da lo mejor posible. Después busca la mayor conformidad de todo el proyecto. Solo los empates se resuelven al azar. | Lottery page: guided tour, step text |
+| Each family ranks the units of its type. The method makes sure first that no family comes out too badly off, and then that the result is the best possible for everyone. Only ties are settled at random. | Cada familia ordena las viviendas de su tipo. El método prioriza que ninguna familia salga demasiado desfavorecida, y luego que el resultado sea el mejor posible para el conjunto. Solo los empates se resuelven al azar. | Lottery page: guided tour, step text |
 | Every change is saved as you make it, until the lottery runs. | Cada cambio se guarda al momento, hasta que se haga el sorteo. | Lottery page: guided tour, step text |
 | Every family and the unit it received, yours marked. | Cada familia y la vivienda que recibió, con la tuya marcada. | Lottery page: guided tour, step text |
 | The units of your type stand out, each with its place in your ranking. Drag one from the plan onto your list to place it there. | Las viviendas de tu tipo se destacan, cada una con su lugar en tu orden. Arrastra una desde el plano hasta tu lista para ubicarla ahí. | Lottery page: guided tour, step text |
-| These are the units of your family's type, most wanted first. The lottery gives every family a unit as high in its ranking as possible. | Estas son las viviendas del tipo de tu familia, de la que más quieren a la que menos. El sorteo le da a cada familia una vivienda lo más arriba posible en su orden. | Lottery page: guided tour, step text |
+| These are the units of your family's type, most wanted first. Every family is assigned a unit as high in its ranking as possible. | Estas son las viviendas del tipo de tu familia, de la que más quieren a la que menos. A cada familia se le asigna una vivienda lo más arriba posible en su orden. | Lottery page: guided tour, step text |
 | When the lottery happens, whether it is running, and once it has, which unit each family received. | Cuándo es el sorteo, si se está haciendo y, una vez hecho, qué vivienda recibió cada familia. | Lottery page: guided tour, step text |
-| How it decides | Cómo decide | Lottery page: guided tour, step title |
+| How the units are assigned | Cómo se asignan las viviendas | Lottery page: guided tour, step title |
 | No need to save | No hace falta guardar | Lottery page: guided tour, step title |
 | On the plan | En el plano | Lottery page: guided tour, step title |
 | Reorder it | Cámbialo | Lottery page: guided tour, step title |

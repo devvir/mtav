@@ -120,7 +120,7 @@ export default function Welcome({ dialog, google, demo, locales }: Props) {
       icon: IconDice5,
       title: _('A fair lottery'),
       text: _(
-        'Each family ranks the units of its type. The lottery gives every family a unit as high in its ranking as possible.',
+        'Each family ranks the units of its type. Every family is assigned a unit as high in its ranking as possible.',
       ),
     },
     {
@@ -137,7 +137,7 @@ export default function Welcome({ dialog, google, demo, locales }: Props) {
     [_('Invite the families'), _('Each family joins by email, with everyone in it.')],
     [_('Each family ranks its units'), _('Most wanted first, together, until the lottery.')],
     [
-      _('The lottery gives out the units'),
+      _('The units are assigned'),
       _('As high in each ranking as possible; only ties are drawn at random.'),
     ],
   ];
