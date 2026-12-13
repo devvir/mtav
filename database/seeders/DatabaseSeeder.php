@@ -371,7 +371,7 @@ class DatabaseSeeder extends Seeder
                 ['type' => 'tour', 'label' => 'Ver cómo funciona', 'href' => route('lottery.show', $project, absolute: false), 'tour' => 'lottery'],
                 ['type' => 'reply', 'label' => '¿Cómo ordeno las viviendas?'],
             ]],
-        ], 'Cada familia ordena las viviendas de su tipo, y el sorteo busca que a la peor ubicada le toque lo mejor posible. Nadie gana ni pierde: solo los empates se resuelven al azar.');
+        ], 'Cada familia ordena las viviendas de su tipo. El método prioriza que ninguna familia salga demasiado desfavorecida, y luego que el resultado sea el mejor posible para el conjunto. Solo los empates se resuelven al azar.');
     }
 
     /** A small project in the directory, a few families in */
