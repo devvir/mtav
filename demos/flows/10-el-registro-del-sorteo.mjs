@@ -5,7 +5,7 @@ export default async function (demo) {
 
   await demo.chapter(
     'Verificar el sorteo',
-    'Cada sorteo deja un registro que cualquiera del proyecto puede revisar.',
+    'Cada sorteo queda registrado, y cualquier usuario puede revisarlo.',
   );
   await demo.caption('En Los Ceibos el sorteo ya se hizo: a María le tocó la S-103.', 3000);
   await demo.click(page.getByRole('link', { name: 'Verificar el resultado' }));

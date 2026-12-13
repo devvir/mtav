@@ -22,9 +22,9 @@ const lotteryIntro = (): TourStep[] => [
   },
   {
     target: 'lottery.status',
-    title: _('How it decides'),
+    title: _('How the units are assigned'),
     body: _(
-      'Each family ranks the units of its type. The lottery first gives the family that would be worst off the best it can, then makes the whole project as happy as possible. Only ties are settled at random.',
+      'Each family ranks the units of its type. The method makes sure first that no family comes out too badly off, and then that the result is the best possible for everyone. Only ties are settled at random.',
     ),
   },
 ];
@@ -72,7 +72,7 @@ const lotteryFamily = (): TourStep[] => [
     target: 'ranking.list',
     title: _('Your preferences'),
     body: _(
-      "These are the units of your family's type, most wanted first. The lottery gives every family a unit as high in its ranking as possible.",
+      "These are the units of your family's type, most wanted first. Every family is assigned a unit as high in its ranking as possible.",
     ),
   },
   {

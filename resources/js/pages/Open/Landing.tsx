@@ -40,7 +40,7 @@ export default function Landing() {
         <Title order={1}>{_('Share things out fairly')}</Title>
         <Text c="dimmed">
           {_(
-            'Name what you are sharing out and send the link. Everyone says what they prefer, and the lottery gives each person the best it can. No sign-up.',
+            'Name what you are sharing out and send the link. Everyone says what they prefer, and each person is assigned the best option possible according to their ranking. No sign-up.',
           )}
         </Text>
       </Stack>

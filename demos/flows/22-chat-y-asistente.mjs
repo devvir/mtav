@@ -41,7 +41,7 @@ export default async function (demo) {
 
   await demo.chapter(
     'El chat y el Asistente',
-    'Conversaciones de a dos o en grupo, y una ayuda que conoce la aplicación.',
+    'Conversaciones de a dos o en grupo, y una ayuda que explica la aplicación.',
   );
 
   // The panel, over any page

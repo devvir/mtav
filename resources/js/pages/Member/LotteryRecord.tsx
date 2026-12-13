@@ -213,14 +213,14 @@ export default function LotteryRecord({
           )}
 
           <Panel
-            title={_('How the lottery decides')}
+            title={_('How the units are assigned')}
             icon={IconScale}
             tone="info"
             style={{ marginBottom: 24 }}
           >
             <Text size="sm" c="dimmed">
               {_(
-                'Each family ranks the units of its type. The lottery first finds the best place it can give the family that ends up worst off, then, keeping that, the best places for everyone together. Where rankings tie, the order of the data decides. It is solved with GLPK, free software, on two models anyone may read and run again.',
+                'Each family ranks the units of its type. The method makes sure first that no family comes out too badly off, and then that the result is the best possible for everyone. Ties are settled by the order of the data, shuffled at random from the lottery’s identifier. The calculation is done with GLPK, free software, on two public models that can be read and run again.',
               )}{' '}
               <Anchor href={route('lottery.models')} size="sm">
                 {_('The models')}
