@@ -83,7 +83,10 @@ export default async function (demo) {
   await demo.click(page.getByRole('link', { name: 'Verificar el resultado' }));
   await page.waitForURL(/\/lottery\/runs\//);
   await page.waitForLoadState('networkidle');
-  await demo.caption('El registro del sorteo: anotado mientras se hacía, y nunca cambiado.', 3200);
+  await demo.caption(
+    'El registro del sorteo: toda la información usada para el sorteo, guardada al momento de ejecutarlo y no modificable.',
+    3800,
+  );
   await demo.scrollTo(page.getByRole('heading', { name: 'Cada familia', exact: true }), 1300);
   await demo.caption('Qué le tocó a cada familia, y en qué lugar de su orden estaba.', 3200);
   await demo.scrollTo(

@@ -705,13 +705,13 @@ Both were already there, and the rewrite kept their meaning.
 | The lottery was invalidated. Everyone in the project can read why. | Se invalidó el sorteo. Todos en el proyecto pueden leer por qué. | Message on the lottery page (lottery invalidated) |
 | The lottery date was set. | Se fijó la fecha del sorteo. | Message on the lottery page (lottery scheduled) |
 | The lottery is running. Results appear here in a moment. | El sorteo está en marcha. Los resultados aparecen acá en un momento. | Message on the lottery page (lottery started) |
-| What it decided, and from what: written as it ran, never changed. | Qué decidió y a partir de qué: anotado mientras se hacía, y nunca cambiado. | The lottery's record page: hint |
+| All the information used for the lottery, saved when it was run and impossible to change. | Toda la información que usamos para el sorteo, guardada al momento de ejecutarlo y no modificable. | The lottery's record page: hint |
 | Average place | Lugar promedio | The lottery's record page: label |
 | Worst place | Peor lugar | The lottery's record page: label |
 | 1 is a first choice | 1 es una primera opción | The lottery's record page: text |
-| Computed from everything the lottery read and decided. Note it down: if the record were ever changed, it would no longer match. | Calculada a partir de todo lo que el sorteo leyó y decidió. Anótala: si alguna vez se cambiara el registro, ya no coincidiría. | The lottery's record page: text |
+| Computed from the recorded rankings and result; it identifies and validates the lottery. | Se calcula a partir de las preferencias y del resultado registrados y sirve para identificar y validar el sorteo. | The lottery's record page: text |
 | Download the full record | Descargar el registro completo | The lottery's record page: text |
-| Each family’s place is where its unit stood in the ranking the family had when the lottery ran: 1 is its first choice. The lottery first made the worst place as good as it could, then the places as good as possible for everyone. | El lugar de cada familia es la posición que tenía su vivienda en su orden cuando se hizo el sorteo: 1 es su primera opción. El sorteo primero hizo el peor lugar lo mejor posible. Después, los lugares lo mejor posible para todos. | The lottery's record page: text |
+| Each family’s place is where its unit stood in the ranking the family had when the lottery ran: 1 is its first choice. The method makes sure first that no family comes out too badly off, and then that the result is the best possible for everyone. | El lugar de cada familia es la posición que tenía su vivienda en su orden cuando se hizo el sorteo: 1 es su primera opción. El método prioriza que ninguna familia salga demasiado desfavorecida, y luego que el resultado sea el mejor posible para el conjunto. | The lottery's record page: text |
 | Final | Definitivo | The lottery's record page: text |
 | run by {name} | hecho por {name} | The lottery's record page: text |
 | {place} of {count} | {place} de {count} | The lottery's record page: text |
