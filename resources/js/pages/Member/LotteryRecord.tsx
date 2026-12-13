@@ -64,12 +64,14 @@ export default function LotteryRecord({
     <>
       <PageHeader
         title={_('The lottery’s record')}
-        description={_('What it decided, and from what: written as it ran, never changed.')}
+        description={_(
+          'All the information used for the lottery, saved when it was run and impossible to change.',
+        )}
         back={{ href: route('lottery.show'), label: _('Lottery') }}
         help={
           <InfoTip title={_('Checking the result')}>
             {_(
-              'Each family’s place is where its unit stood in the ranking the family had when the lottery ran: 1 is its first choice. The lottery first made the worst place as good as it could, then the places as good as possible for everyone.',
+              'Each family’s place is where its unit stood in the ranking the family had when the lottery ran: 1 is its first choice. The method makes sure first that no family comes out too badly off, and then that the result is the best possible for everyone.',
             )}
           </InfoTip>
         }
@@ -229,7 +231,7 @@ export default function LotteryRecord({
           <Panel title={_('Fingerprint')} icon={IconFingerprint} tone="neutral">
             <Text size="sm" c="dimmed" mb="sm">
               {_(
-                'Computed from everything the lottery read and decided. Note it down: if the record were ever changed, it would no longer match.',
+                'Computed from the recorded rankings and result; it identifies and validates the lottery.',
               )}
             </Text>
             <Code block style={{ wordBreak: 'break-all', whiteSpace: 'normal' }}>
