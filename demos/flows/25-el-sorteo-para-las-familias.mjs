@@ -24,7 +24,7 @@ export default async function (demo) {
 
   await demo.chapter(
     'El sorteo, para las familias',
-    'Cada familia ordena las viviendas de su tipo; el sorteo le da una lo más arriba posible en su orden.',
+    'Cada familia ordena las viviendas de su tipo, y a cada una se le asigna una vivienda lo más arriba posible en su orden.',
   );
 
   // When
