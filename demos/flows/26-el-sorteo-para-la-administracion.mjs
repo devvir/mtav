@@ -23,7 +23,7 @@ export default async function (demo) {
 
   // Its date and description
   await demo.scrollTo(tools, 1200);
-  await demo.caption('La fecha del sorteo: desde ese momento se puede hacer.', 2800, {
+  await demo.caption('La fecha del sorteo: desde ese momento se puede ejecutar.', 2800, {
     wait: false,
   });
   await demo.click(tools.getByRole('button', { name: 'Fecha' }), 900);
@@ -78,7 +78,10 @@ export default async function (demo) {
   );
   await demo.click(reason.getByRole('button', { name: /^Invalidar/ }).last());
   await demo.pause(1800);
-  await demo.caption('Las viviendas vuelven a quedar libres, y se puede hacer de nuevo.', 3200);
+  await demo.caption(
+    'Las viviendas vuelven a quedar libres, y el sorteo se puede ejecutar de nuevo.',
+    3200,
+  );
 
   // Off camera, Las Acacias goes back to waiting for its lottery
   artisan(before('now()->addWeeks(3)->setTime(19, 0)'));
