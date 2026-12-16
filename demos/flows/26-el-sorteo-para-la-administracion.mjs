@@ -5,7 +5,7 @@ const before = (date) => `
   $project = App\\Models\\Project::find(1);
   $project->units()->update(['family_id' => null]);
   DB::table('lottery_runs')->where('project_id', 1)->delete();
-  $project->lottery->update(['start_date' => ${date}, 'description' => 'El sorteo de las 32 viviendas, en el salón comunal y transmitido para quien no pueda venir.']);
+  $project->lottery->update(['start_date' => ${date}, 'description' => 'El sorteo de las viviendas se realizará en el salón comunal.']);
 `;
 
 /** The lottery as its admins run it: its date and words, whether it is ready, running it, following it, undoing it. */
@@ -13,7 +13,7 @@ export default async function (demo) {
   artisan(before('now()->subMinutes(5)'));
 
   const page = await demo.open('admin@example.com', '/projects/1/lottery');
-  const tools = page.getByRole('region', { name: 'Hacer el sorteo' });
+  const tools = page.getByRole('region', { name: 'Ejecutar el sorteo' });
   await demo.record();
 
   await demo.chapter(
@@ -45,12 +45,12 @@ export default async function (demo) {
   );
 
   // Running it
-  await demo.click(tools.getByRole('button', { name: 'Hacer el sorteo', exact: true }));
-  const confirm = page.getByRole('dialog', { name: '¿Hacer el sorteo ahora?' });
-  await demo.caption('Es definitivo: se confirma escribiendo SORTEAR.', 2600, { wait: false });
+  await demo.click(tools.getByRole('button', { name: 'Ejecutar el sorteo', exact: true }));
+  const confirm = page.getByRole('dialog', { name: '¿Ejecutar el sorteo ahora?' });
+  await demo.caption('El administrador confirma la ejecución del sorteo.', 2600, { wait: false });
   await demo.type(confirm.getByRole('textbox'), 'SORTEAR', { delay: 120 });
-  await demo.click(confirm.getByRole('button', { name: 'Hacer el sorteo', exact: true }));
-  const anyway = page.getByRole('button', { name: 'Hacer el sorteo igual' });
+  await demo.click(confirm.getByRole('button', { name: 'Ejecutar el sorteo', exact: true }));
+  const anyway = page.getByRole('button', { name: 'Ejecutar el sorteo igual' });
   if (await anyway.isVisible({ timeout: 1500 }).catch(() => false)) await demo.click(anyway);
   await demo.caption('Todos lo siguen paso a paso, en el momento.', 3600, { wait: false });
   await page

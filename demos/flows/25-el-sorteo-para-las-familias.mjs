@@ -74,7 +74,7 @@ export default async function (demo) {
   // After the lottery
   await demo.as('member@example.com', '/projects/2/lottery', {
     title: 'Después del sorteo',
-    description: 'En Los Ceibos, el sorteo ya se hizo.',
+    description: 'En Los Ceibos, el sorteo ya se ejecutó.',
   });
   await demo.caption('La página muestra qué vivienda le tocó a su familia.', 2800);
   await demo.scrollTo(page.getByRole('heading', { name: 'Resultados' }), 1300);

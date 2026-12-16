@@ -190,7 +190,7 @@ export default async function (demo) {
   // The date
   await demo.click(nav.getByRole('link', { name: 'Sorteo' }), 900);
   await page.waitForURL(/\/lottery/);
-  const tools = page.getByRole('region', { name: 'Hacer el sorteo' });
+  const tools = page.getByRole('region', { name: 'Ejecutar el sorteo' });
   await demo.scrollTo(tools, 1100);
   await demo.caption('Por último, la fecha del sorteo.', 2400, { wait: false });
   await demo.click(tools.getByRole('button', { name: 'Fecha' }), 900);

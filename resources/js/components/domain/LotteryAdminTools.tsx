@@ -90,9 +90,7 @@ export function LotteryAdminTools({
   const run = async (options: string[] = []) => {
     const ok = await ask({
       title: _('Run the lottery now?'),
-      message: _(
-        'Every family receives a unit from its ranking. The result is final. Only an invalidation, with a reason everyone reads, can undo it.',
-      ),
+      message: _('Every family receives a unit from its ranking. The result is final.'),
       typeToConfirm: _('RUN'),
       confirmLabel: _('Run the lottery'),
     });
