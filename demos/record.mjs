@@ -19,6 +19,8 @@ for (const name of flows) {
     const { default: flow } = await import(`./flows/${name}.mjs`);
     await flow(demo);
     console.log(`✓ ${await demo.done()} (${Math.round((Date.now() - started) / 1000)} s)`);
+    // Captions the film shows too briefly to read, or for too long
+    for (const line of demo.captionReport()) console.log(line);
   } catch (error) {
     // What the screen showed when it failed, next to the videos
     const shot = `${OUT}/${name}.failed.png`;
