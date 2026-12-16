@@ -2,7 +2,7 @@
 
 return [
     'title'               => 'Sorteo',
-    'default_description' => 'El sorteo le da a cada familia una vivienda, según el orden de preferencias que eligió.',
+    'default_description' => 'Cada familia recibe una vivienda según su orden de preferencias.',
 
     'locked'      => 'El sorteo ya se hizo, o se está haciendo. Esto ya no puede cambiar.',
     'family_gone' => 'Familia eliminada n.º :id',

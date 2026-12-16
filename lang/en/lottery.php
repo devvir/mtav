@@ -2,7 +2,7 @@
 
 return [
     'title'               => 'Lottery',
-    'default_description' => 'The lottery gives each family a unit, from the rankings the families made.',
+    'default_description' => 'Every family receives a unit from its ranking.',
 
     'locked'      => 'The lottery already ran, or is running. This can no longer change.',
     'family_gone' => 'Deleted family #:id',

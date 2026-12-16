@@ -2,7 +2,7 @@
 
 return [
     'title'               => 'Sorteggio',
-    'default_description' => 'Il sorteggio dà un alloggio a ogni famiglia, in base agli ordini di preferenza scelti dalle famiglie.',
+    'default_description' => 'Ogni famiglia riceve un alloggio in base al proprio ordine di preferenza.',
 
     'locked'      => 'Il sorteggio è già stato fatto, o è in corso. Questo non si può più cambiare.',
     'family_gone' => 'Famiglia eliminata n. :id',
