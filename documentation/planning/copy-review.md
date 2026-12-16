@@ -633,7 +633,7 @@ Both were already there, and the rewrite kept their meaning.
 | :unit_type has :units units for :families families | :unit_type tiene :units viviendas para :families familias | Lottery page: admin, numbers differ |
 | :unit_type has :units units for :families families | :unit_type tiene :units viviendas para :families familias | Lottery page: admin, numbers differ |
 | The number of units and families differ: | La cantidad de viviendas y de familias no coincide: | Lottery page: admin, numbers differ |
-| The lottery gives each family a unit, from the rankings the families made. | El sorteo le da a cada familia una vivienda, según el orden de preferencias que eligió. | Lottery page: description until an admin writes one |
+| Every family receives a unit from its ranking. | Cada familia recibe una vivienda según su orden de preferencias. | Lottery page: description until an admin writes one |
 | Move {unit} down | Bajar {unit} | Lottery page: family's ranking list: read by screen readers |
 | Move {unit} up | Subir {unit} | Lottery page: family's ranking list: read by screen readers |
 | Move {unit}, number {position} | Mover {unit}, número {position} | Lottery page: family's ranking list: read out by screen readers |

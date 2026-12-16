@@ -2,7 +2,7 @@
 
 return [
     'title'               => 'Tirage',
-    'default_description' => 'Le tirage donne un logement à chaque famille, à partir des classements faits par les familles.',
+    'default_description' => 'Chaque famille reçoit un logement de son classement.',
 
     'locked'      => 'Le tirage a déjà eu lieu ou est en cours. Cela ne peut plus changer.',
     'family_gone' => 'Famille supprimée n° :id',

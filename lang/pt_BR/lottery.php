@@ -2,7 +2,7 @@
 
 return [
     'title'               => 'Sorteio',
-    'default_description' => 'O sorteio dá uma moradia a cada família, a partir da ordem de preferência de cada uma.',
+    'default_description' => 'Cada família recebe uma moradia da sua ordem de preferência.',
 
     'locked'      => 'O sorteio já foi feito, ou está sendo feito. Isto não pode mais mudar.',
     'family_gone' => 'Família excluída nº :id',
