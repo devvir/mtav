@@ -30,7 +30,7 @@ Both were already there, and the rewrite kept their meaning.
 | Everything the cooperative shares | Todo lo que la cooperativa comparte | Landing page: heading |
 | From the first assembly to the keys | De la primera asamblea a la entrega de llaves | Landing page: heading |
 | How it goes | Cómo funciona | Landing page: heading |
-| Ready when your cooperative is | Listos para cuando tu cooperativa quiera | Landing page: heading |
+| Ready when you are | Listos cuando tú lo estés | Landing page: heading |
 | or | o | Landing page: label |
 | Read the member guide | Leer la guía para cooperativistas | Landing page: link |
 | Privacy | Privacidad | Landing page: link; Public pages (privacy, guide without an account) |
