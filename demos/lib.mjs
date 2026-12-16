@@ -26,6 +26,9 @@ const readingTime = (text) =>
     .filter(Boolean).length *
     380;
 
+// The most a caption stays up, as a share of its reading time
+const LINGER = 1.3;
+
 /**
  * Where a window sits on the screen, and its zoom: the whole screen at 150% (the app as on a
  * 1280×720 laptop), or one half, as on a phone (640×684 each, two people side by side, under
@@ -325,6 +328,7 @@ export class Window {
 
   /** A title card up on this window, on this page and the next, until taken down */
   async raiseCard(title, description) {
+    this.demo.cards.push({ who: this, from: this.demo.elapsed });
     await this.page.evaluate(
       (html) => {
         const layer = document.createElement('div');
@@ -340,6 +344,8 @@ export class Window {
   }
 
   async lowerCard() {
+    const card = this.demo.cards.findLast((c) => c.who === this && c.to === undefined);
+    if (card) card.to = this.demo.elapsed;
     await this.page.evaluate(() => {
       sessionStorage.removeItem('demo-kept');
       document.querySelectorAll('[data-demo-kept]').forEach((layer) => layer.remove());
@@ -539,10 +545,21 @@ export class Window {
 
   /** A caption at the bottom of the window, for `ms`; the flow waits while it is read */
   async caption(text, ms = 2600, { wait = true } = {}) {
-    // Up long enough to be read, and never over the last one before it was
-    ms = Math.max(ms, readingTime(text));
+    // Up long enough to be read, not much longer (a short one asked to stay long would sit there),
+    // and never over the last one before it was
+    const read = readingTime(text);
+    ms = Math.min(Math.max(ms, read), Math.round(read * LINGER));
     await sleep(this.captionFreeAt - Date.now());
+    // Read in the film's time: in a fast stretch, up that many times longer while filming
+    ms = Math.round(ms * this.demo.pace());
     this.captionFreeAt = Date.now() + ms;
+    this.demo.captions.push({
+      who: this.label?.text,
+      text,
+      read,
+      from: this.demo.elapsed,
+      to: this.demo.elapsed + ms / 1000,
+    });
     const font = this.demo.font;
     const size = this.layout.width === 1920 ? 27 : 23;
     const html = `<div style="position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); width: max-content; max-width: 84%;
@@ -618,6 +635,50 @@ export class Demo {
     this.pending = [];
     // Stretches of the film to run fast, or (factor Infinity) to cut: { from, to, factor }, in seconds of film
     this.fastStretches = [];
+    // Every caption ({ who, text, read, from, to }, seconds of raw film) and title card held up, for the report on timing
+    this.captions = [];
+    this.cards = [];
+  }
+
+  /** How many times faster the film is playing right now (1: real time) */
+  pace() {
+    const last = this.fastStretches.at(-1);
+    return last && last.to === undefined && Number.isFinite(last.factor) ? last.factor : 1;
+  }
+
+  /** Seconds of the final film a stretch of raw film [from, to] becomes */
+  filmSeconds(from, to) {
+    let film = to - from;
+    for (const s of this.fastStretches) {
+      const a = Math.max(from, s.from),
+        b = Math.min(to, s.to ?? Infinity);
+      if (b > a) film -= (b - a) * (1 - (Number.isFinite(s.factor) ? 1 / s.factor : 0));
+    }
+    return film;
+  }
+
+  /** Captions on screen too briefly to read, or for too long, in the final film: printed after recording */
+  captionReport() {
+    const lines = [];
+    for (const c of this.captions) {
+      // Time a title card covers it is not time it is read
+      let hidden = 0;
+      for (const card of this.cards) {
+        const a = Math.max(c.from, card.from),
+          b = Math.min(c.to, card.to ?? Infinity);
+        if (b > a) hidden += this.filmSeconds(a, b);
+      }
+      const seen = this.filmSeconds(c.from, c.to) - hidden;
+      const read = c.read / 1000;
+      if (seen < read * 0.9 || seen > read * LINGER + 0.2)
+        lines.push(
+          `  ⚠ caption ${seen.toFixed(1)} s (reads in ${read.toFixed(1)} s)${c.who ? ` [${c.who}]` : ''}: ${c.text.replace(/<[^>]+>/g, '')}`,
+        );
+    }
+    lines.unshift(
+      `  captions: ${this.captions.length} checked, ${lines.length} off their reading time`,
+    );
+    return lines;
   }
 
   /** Seconds of film so far */

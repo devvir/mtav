@@ -18,7 +18,7 @@ export default async function (demo) {
 
   await demo.chapter(
     'El sorteo, para la administración',
-    'Prepararlo, hacerlo, y deshacerlo si algo salió mal.',
+    'Prepararlo, ejecutarlo, y deshacerlo si algo salió mal.',
   );
 
   // Its date and description

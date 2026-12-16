@@ -198,6 +198,7 @@ export default async function (demo) {
   const calendar = page.getByRole('dialog').filter({ has: page.getByRole('table') });
   const month = calendar.getByRole('button', {
     name: `${day.getDate()} ${MONTHS[day.getMonth()]} ${day.getFullYear()}`,
+    exact: true,
   });
   if (!(await month.isVisible().catch(() => false)))
     await demo.click(calendar.getByRole('button').nth(2), 600);
