@@ -227,20 +227,20 @@ describe('In a project without guests', function () {
         expect($this->person->fresh()->canAccess($this->project))->toBeFalse();
     });
 
-    it('closes to newcomers once the lottery decided', function () {
+    it('closes to newcomers once the lottery decided: the directory no longer lists it', function () {
         $this->project->update(['listed' => true, 'open_to_join' => true]);
         lotteryDecided($this->project);
 
         $seen = collect($this->as($this->person)->get(route('directory.index'))->inertiaProps('listing.data'))->firstWhere('id', $this->project->id);
-        expect($seen['standing'])->toBe('closed');
+        expect($seen)->toBeNull();
         expect($this->as($this->person)->post(route('directory.join', $this->project)))->toBeDenied();
     });
 
-    it('closes to newcomers while there are no unit types to choose from', function () {
+    it('closes to newcomers while there are no unit types to choose from: the directory does not list it', function () {
         $project = aProject(['listed' => true]);
 
         $seen = collect($this->as($this->person)->get(route('directory.index'))->inertiaProps('listing.data'))->firstWhere('id', $project->id);
-        expect($seen['standing'])->toBe('closed');
+        expect($seen)->toBeNull();
         expect($this->as($this->person)->post(route('directory.ask', $project)))->toBeDenied();
     });
 });

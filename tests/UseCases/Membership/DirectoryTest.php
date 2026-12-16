@@ -57,15 +57,18 @@ describe('The directory', function () {
         expect($queries())->toBe($few);
     });
 
-    it('says who takes newcomers, without being asked one by one', function (Closure $change, string $standing) {
+    it('lists only the projects someone new can enter', function (Closure $change, ?string $standing) {
         $change($this->project);
 
-        expect(standingIn($this, $this->person, $this->project))->toBe($standing);
+        $listed = collect($this->as($this->person)->get(route('directory.index'))->inertiaProps('listing.data'))
+            ->firstWhere('id', $this->project->id);
+
+        expect($listed['standing'] ?? null)->toBe($standing);
     })->with([
         'with unit types'      => [fn ($project) => null, 'can_ask'],
-        'no unit types'        => [fn ($project) => $project->unitTypes()->delete(), 'closed'],
-        'lottery running'      => [fn ($project) => aLotteryInProgress($project), 'closed'],
-        'lottery done'         => [fn ($project) => aLotteryInProgress($project)->update(['status' => App\Enums\LotteryRunStatus::COMPLETED]), 'closed'],
+        'no unit types'        => [fn ($project) => $project->unitTypes()->delete(), null],
+        'lottery running'      => [fn ($project) => aLotteryInProgress($project), null],
+        'lottery done'         => [fn ($project) => aLotteryInProgress($project)->update(['status' => App\Enums\LotteryRunStatus::COMPLETED]), null],
         'lottery done, guests' => [function ($project) {
             aLotteryInProgress($project)->update(['status' => App\Enums\LotteryRunStatus::COMPLETED]);
             $project->update(['allows_guests' => true]);

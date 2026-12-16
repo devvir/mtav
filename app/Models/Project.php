@@ -290,6 +290,13 @@ class Project extends Model
         $query->where('listed', true)->whereNotNull('approved_at');
     }
 
+    /** The projects someone new has a way into, as takesNewPeople() says of one */
+    public function scopeTakingNewPeople(Builder $query): void
+    {
+        $query->where(fn (Builder $q) => $q->where('allows_guests', true)
+            ->orWhere(fn (Builder $q) => $q->has('unitTypes')->doesntHave('activeLotteryRun')));
+    }
+
     public function isApproved(): bool
     {
         return (bool) $this->approved_at;
