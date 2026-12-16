@@ -60,7 +60,7 @@ locals {
   # on again, everything here is made again around that disk, and its environments are as they were.
   servers = {
     production = {
-      running = false # MTAV is not launched yet: www and the bare domain show that it is on its way
+      running = true
       type    = "t4g.small"
       disk    = 20
       data    = 4
