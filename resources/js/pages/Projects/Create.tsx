@@ -56,12 +56,7 @@ export default function ProjectsCreate({
       <div className="with-aside">
         <Card p="lg" data-tour="start.form">
           <Form onSubmit={() => form.post(route('projects.store'))}>
-            <TextInput
-              label={_('Name')}
-              withAsterisk
-              autoFocus
-              {...field(form, 'name')}
-            />
+            <TextInput label={_('Name')} withAsterisk autoFocus {...field(form, 'name')} />
             <Textarea
               label={_('Description')}
               withAsterisk
