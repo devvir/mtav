@@ -44,7 +44,7 @@ export default async function (demo) {
 
   const admin = await demo.window('admin@example.com', '/projects/1/lottery', 'left', ADMIN);
   const family = await demo.window('member@example.com', '/projects/1/lottery', 'right', FAMILY);
-  const tools = admin.page.getByRole('region', { name: 'Hacer el sorteo' });
+  const tools = admin.page.getByRole('region', { name: 'Ejecutar el sorteo' });
   await admin.scrollTo(tools, 0);
   await demo.record();
 
@@ -103,7 +103,7 @@ export default async function (demo) {
   // The day
   await demo.cover(
     'Llega el día',
-    'Andrés hace el sorteo, y cada familia lo sigue.',
+    'Andrés ejecuta el sorteo, y cada familia lo sigue.',
     async () => {
       artisan(before('now()->subMinutes(2)'));
       await Promise.all([admin.go('/projects/1/lottery'), family.go('/projects/1/lottery')]);
@@ -112,12 +112,12 @@ export default async function (demo) {
     3400,
   );
 
-  await admin.click(tools.getByRole('button', { name: 'Hacer el sorteo', exact: true }), 900);
-  const confirm = admin.page.getByRole('dialog', { name: '¿Hacer el sorteo ahora?' });
-  await admin.caption('Es definitivo: lo confirma escribiendo SORTEAR.', 2600, { wait: false });
+  await admin.click(tools.getByRole('button', { name: 'Ejecutar el sorteo', exact: true }), 900);
+  const confirm = admin.page.getByRole('dialog', { name: '¿Ejecutar el sorteo ahora?' });
+  await admin.caption('El administrador confirma la ejecución del sorteo.', 2600, { wait: false });
   await admin.type(confirm.getByRole('textbox'), 'SORTEAR', { delay: 120 });
-  await admin.click(confirm.getByRole('button', { name: 'Hacer el sorteo', exact: true }));
-  const anyway = admin.page.getByRole('button', { name: 'Hacer el sorteo igual' });
+  await admin.click(confirm.getByRole('button', { name: 'Ejecutar el sorteo', exact: true }));
+  const anyway = admin.page.getByRole('button', { name: 'Ejecutar el sorteo igual' });
   if (await anyway.isVisible({ timeout: 1500 }).catch(() => false)) await admin.click(anyway);
   await family.caption('Todos lo ven paso a paso, en el momento.', 4000, { wait: false });
   await page.getByText('Tu familia recibió').waitFor({ timeout: 60000 });

@@ -154,7 +154,7 @@ class DatabaseSeeder extends Seeder
         ]);
         $project->lottery->update([
             'start_date'  => now()->addWeeks(3)->setTime(19, 0),
-            'description' => 'El sorteo de las 32 viviendas, en el salón comunal y transmitido para quien no pueda venir.',
+            'description' => 'El sorteo de las viviendas se realizará en el salón comunal.',
         ]);
 
         $people = $project->members()->whereNotIn('users.id', [$admin->id, $member->id])->get();

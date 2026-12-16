@@ -89,7 +89,7 @@ Both were already there, and the rewrite kept their meaning.
 | Confirm what is unusual first. | Primero confirma lo que es fuera de lo común. | An open lottery's page: message |
 | It takes at least 2 people and 1 item. | Hacen falta al menos 2 personas y 1 opción. | An open lottery's page: message |
 | That name is already taken here. | Ese nombre ya está usado acá. | An open lottery's page: message |
-| The lottery can't run right now. Try again in a moment. | Ahora no se puede hacer el sorteo. Prueba de nuevo en un rato. | An open lottery's page: message |
+| The lottery can't run right now. Try again in a moment. | Ahora no se puede ejecutar el sorteo. Prueba de nuevo en un rato. | An open lottery's page: message |
 | This lottery cannot hold any more. | Este sorteo no admite más. | An open lottery's page: message |
 | This lottery has already run: nothing in it changes. | Este sorteo ya se hizo: no cambia nada. | An open lottery's page: message |
 | This lottery is full. | Este sorteo está completo. | An open lottery's page: message |
@@ -107,17 +107,17 @@ Both were already there, and the rewrite kept their meaning.
 | Leave this lottery | Salir de este sorteo | An open lottery's page: text |
 | Left over: {names} | Sobraron: {names} | An open lottery's page: text |
 | New ones were added since you ranked. Check their place. | Se agregaron nuevos desde que elegiste. Fíjate en qué lugar los quieres. | An open lottery's page: text |
-| Nobody sees your order until the lottery runs. | Nadie ve tu orden hasta que se haga el sorteo. | An open lottery's page: text |
+| Nobody sees your order until the lottery runs. | Nadie ve tu orden hasta que se ejecute el sorteo. | An open lottery's page: text |
 | Nobody yet. Send the link. | Nadie todavía. Manda el enlace. | An open lottery's page: text |
 | Not ranked yet: {names}. They take part in an order chosen at random. | Sin elegir todavía: {names}. Participan en un orden elegido al azar. | An open lottery's page: text |
 | Nothing to rank yet. | Todavía no hay nada para elegir. | An open lottery's page: text |
-| Rankings become visible to everyone when the lottery runs, so that anyone can check the result. | Las preferencias se vuelven visibles para todos cuando se hace el sorteo, para que cualquiera pueda comprobar el resultado. | An open lottery's page: text |
+| Rankings become visible to everyone when the lottery runs, so that anyone can check the result. | Las preferencias se vuelven visibles para todos cuando se ejecuta el sorteo, para que cualquiera pueda comprobar el resultado. | An open lottery's page: text |
 | See the whole record | Ver el registro completo | An open lottery's page: text |
-| The lottery can't run right now. Try again in a moment. | Ahora no se puede hacer el sorteo. Prueba de nuevo en un rato. | An open lottery's page: text |
+| The lottery can't run right now. Try again in a moment. | Ahora no se puede ejecutar el sorteo. Prueba de nuevo en un rato. | An open lottery's page: text |
 | The organizer took you out of this lottery. You can join again. | Quien organiza te sacó de este sorteo. Puedes volver a sumarte. | An open lottery's page: text |
 | {count} people will get nothing: there are too few to go round. | {count} personas se quedan sin nada: no alcanza para todos. | An open lottery's page: text |
 | {count} will be left over. | Van a sobrar {count}. | An open lottery's page: text |
-| Run the lottery | Hacer el sorteo | An open lottery's page: text; Setup checklist, admins: label; Lottery page: admin tools: button |
+| Run the lottery | Ejecutar el sorteo | An open lottery's page: text; Setup checklist, admins: label; Lottery page: admin tools: button |
 | Join in | Súmate | An open lottery's page: title |
 | Organizing | Organización | An open lottery's page: title |
 | The result | El resultado | An open lottery's page: title |
@@ -344,7 +344,7 @@ Both were already there, and the rewrite kept their meaning.
 | {units} in {types} | {units} en {types} | Setup page, admins: title |
 | {count} families | {count} familias | Setup page, admins: title; Units page: text; Lottery page: admin tools: text; Platform console: Projects: text |
 | {count} family | {count} familia | Setup page, admins: title; Units page: text; Lottery page: admin tools: text; Platform console: Projects: text |
-| Admins set up the project and run the lottery. | Los administradores ponen a punto el proyecto y hacen el sorteo. | Change role or family form, admins: hint |
+| Admins set up the project and run the lottery. | Los administradores ponen a punto el proyecto y ejecutan el sorteo. | Change role or family form, admins: hint |
 | Admin of the project | Administrador del proyecto | Change role or family form, admins: label; Platform console: UI Lab samples |
 | Their role and family in this project. | Su rol y su familia en este proyecto. | Change role or family form, admins: text |
 | As a guest | Como invitado | Change role or family form, admins: text; Invitations page, admins |
@@ -432,7 +432,7 @@ Both were already there, and the rewrite kept their meaning.
 | Waiting for an answer | Esperando respuesta | Join your family page: mark; Family invitations page: heading; Invitations page, admins: guided tour, step title |
 | Everyone in {project} takes part as a family. If yours is already here, ask to join it. If not, create it. | En {project} todos participan en familia. Si la tuya ya está, pide sumarte. Si no, créala. | Join your family page: text |
 | No families yet. | Todavía no hay familias. | Join your family page: text |
-| The lottery has run: families no longer change. | El sorteo ya se hizo: las familias ya no cambian. | Join your family page: text |
+| The lottery has run: families no longer change. | El sorteo ya se ejecutó: las familias ya no cambian. | Join your family page: text |
 | Waiting for the {family} family to answer. | Esperando la respuesta de la familia {family}. | Join your family page: text |
 | You are in the {family} family. Ask to join yours, or create it. You stay where you are until it is settled. | Estás en la familia {family}. Pide sumarte a la tuya, o créala. Sigues donde estás hasta que se resuelva. | Join your family page: text |
 | You stay in the project. | Sigues en el proyecto. | Join your family page: text |
@@ -449,7 +449,7 @@ Both were already there, and the rewrite kept their meaning.
 | Inviting your family | Invitar a tu familia | Family invitations page: title |
 | by {name} | por {name} | Invitations page, admins: added after a date (also Lottery page: admin tools) |
 | Decline the request of {name}? | ¿Rechazar el pedido de {name}? | Invitations page, admins: confirmation title |
-| Admins help set up the project and run the lottery. An admin can also be in a family. | Los administradores ayudan a poner a punto el proyecto y hacen el sorteo. También pueden estar en una familia. | Invitations page, admins: guided tour, step text |
+| Admins help set up the project and run the lottery. An admin can also be in a family. | Los administradores ayudan a poner a punto el proyecto y ejecutan el sorteo. También pueden estar en una familia. | Invitations page, admins: guided tour, step text |
 | Invitations not accepted yet. You can withdraw them; the link then stops working. | Invitaciones todavía sin aceptar. Si retiras una, su enlace deja de funcionar. | Invitations page, admins: guided tour, step text |
 | Members always belong to a family. Their family can then invite the rest of its people by itself. | Los integrantes siempre están en una familia. Después, la familia puede invitar por su cuenta al resto de su gente. | Invitations page, admins: guided tour, step text |
 | The person receives an email with a link, valid for two weeks. Without an account, they choose a password; with one, they join after signing in. | La persona recibe un correo con un enlace, válido por dos semanas. Si no tiene cuenta, elige una contraseña. Si la tiene, se suma después de entrar. | Invitations page, admins: guided tour, step text |
@@ -457,7 +457,7 @@ Both were already there, and the rewrite kept their meaning.
 | Into which family | En qué familia | Invitations page, admins: guided tour, step title |
 | Who to invite | A quién invitar | Invitations page, admins: guided tour, step title |
 | People join the project from the link they receive by email. | La gente se suma al proyecto con el enlace que recibe por correo. | Invitations page, admins: hint |
-| To help set up the project and run the lottery. | Para ayudar a poner a punto el proyecto y hacer el sorteo. | Invitations page, admins: hint |
+| To help set up the project and run the lottery. | Para ayudar a poner a punto el proyecto y ejecutar el sorteo. | Invitations page, admins: hint |
 | Invite people with an emailed link, valid for two weeks. Members can invite into their own family. Someone already in the project joins their family at once. If others can find the project, those asking to join appear here too. | Invita con un enlace por correo, válido por dos semanas. Los integrantes pueden invitar a su propia familia. Quien ya está en el proyecto se suma a su familia en el momento. Si otros pueden encontrar el proyecto, quienes piden sumarse también aparecen acá. | Invitations page, admins: text |
 | No pending invitations. | No hay invitaciones pendientes. | Invitations page, admins: text |
 | This project has room for {members} people, and {day} invitations a day. | Este proyecto tiene lugar para {members} personas, y {day} invitaciones por día. | Invitations page, admins: text |
@@ -603,10 +603,10 @@ Both were already there, and the rewrite kept their meaning.
 | Confirm before running the lottery. | Confirma antes de hacer el sorteo. | Lottery page: admin running it |
 | Invalidate | Invalidar | Lottery page: admin tools: button |
 | Invalidate the lottery? | ¿Invalidar el sorteo? | Lottery page: admin tools: confirmation title |
-| Run the lottery now? | ¿Hacer el sorteo ahora? | Lottery page: admin tools: confirmation title |
+| Run the lottery now? | ¿Ejecutar el sorteo ahora? | Lottery page: admin tools: confirmation title |
 | Every assignment is cleared and the lottery can run again. Everyone in the project will read who did it and why. | Se borran todas las asignaciones y el sorteo se puede volver a hacer. Todos en el proyecto van a leer quién lo hizo y por qué. | Lottery page: admin tools: dialog text |
-| Every family receives a unit from its ranking. The result is final. Only an invalidation, with a reason everyone reads, can undo it. | Cada familia recibe una vivienda según su orden de preferencias. El resultado es definitivo. Solo se puede deshacer invalidándolo, con un motivo que todos leen. | Lottery page: admin tools: dialog text |
-| Run anyway | Hacer el sorteo igual | Lottery page: admin tools: dialog text |
+| Every family receives a unit from its ranking. The result is final. | Cada familia recibe una vivienda según su orden de preferencias. El resultado es definitivo. | Lottery page: admin tools: dialog text |
+| Run anyway | Ejecutar el sorteo igual | Lottery page: admin tools: dialog text |
 | The earliest it can run | Desde cuándo se puede hacer | Lottery page: admin tools: hint beside the lottery date |
 | Why it is invalidated | Por qué se invalida | Lottery page: admin tools: label |
 | Not set | Sin fijar | Lottery page: admin tools: no lottery date yet |
@@ -619,11 +619,11 @@ Both were already there, and the rewrite kept their meaning.
 | It can run once its date arrives. | Se puede hacer cuando llegue su fecha. | Lottery page: admin tools: text |
 | Its record | Su registro | Lottery page: admin tools: text |
 | Lottery description and date | Descripción y fecha del sorteo | Lottery page: admin tools: text |
-| Once its date arrives, you run the lottery and every family receives a unit from its ranking, fairly and in one go. The result is final, and recorded. | Cuando llega la fecha, haces el sorteo y cada familia recibe una vivienda según su orden, de forma justa y de una sola vez. El resultado es definitivo y queda registrado. | Lottery page: admin tools: text |
+| Once its date arrives, you run the lottery and every family receives a unit from its ranking, fairly and in one go. The result is final, and recorded. | Cuando llega la fecha, ejecutas el sorteo y cada familia recibe una vivienda según su orden, de forma justa y de una sola vez. El resultado es definitivo y queda registrado. | Lottery page: admin tools: text |
 | Set its date first. | Primero fija su fecha. | Lottery page: admin tools: text |
 | Some types have more units than families (or fewer): you will be asked to confirm. | Algunos tipos tienen más viviendas que familias, o menos: te vamos a pedir que confirmes. | Lottery page: admin tools: text |
 | The lottery is done: every family has its unit. | El sorteo terminó: cada familia tiene su vivienda. | Lottery page: admin tools: text |
-| They stay as they were once the lottery ran. | Quedan fijas una vez hecho el sorteo. | Lottery page: admin tools: text |
+| They stay as they were once the lottery ran. | Quedan fijas una vez ejecutado el sorteo. | Lottery page: admin tools: text |
 | Running | En curso | Lottery page: admin tools: text; Platform console: Deployments |
 | Invalidated | Invalidado | Lottery page: admin tools: text; The lottery's record page |
 | Before running | Antes del sorteo | Lottery page: admin tools: title |
@@ -644,7 +644,7 @@ Both were already there, and the rewrite kept their meaning.
 | To move a unit, press Space, move it with the arrow keys, and press Space again to drop it. Escape cancels. | Para mover una vivienda, aprieta Espacio, muévela con las flechas y aprieta Espacio de nuevo para soltarla. Escape cancela. | Lottery page: family's ranking list: text |
 | Drag a unit, or use its arrows, to move it up or down. Anyone in your family can change the order: your family has one ranking. | Arrastra una vivienda, o usa sus flechas, para subirla o bajarla. Cualquiera de tu familia puede cambiar el orden: es uno solo para toda la familia. | Lottery page: guided tour, step text |
 | Each family ranks the units of its type. The method makes sure first that no family comes out too badly off, and then that the result is the best possible for everyone. Only ties are settled at random. | Cada familia ordena las viviendas de su tipo. El método prioriza que ninguna familia salga demasiado desfavorecida, y luego que el resultado sea el mejor posible para el conjunto. Solo los empates se resuelven al azar. | Lottery page: guided tour, step text |
-| Every change is saved as you make it, until the lottery runs. | Cada cambio se guarda al momento, hasta que se haga el sorteo. | Lottery page: guided tour, step text |
+| Every change is saved as you make it, until the lottery runs. | Cada cambio se guarda al momento, hasta que se ejecute el sorteo. | Lottery page: guided tour, step text |
 | Every family and the unit it received, yours marked. | Cada familia y la vivienda que recibió, con la tuya marcada. | Lottery page: guided tour, step text |
 | The units of your type stand out, each with its place in your ranking. Drag one from the plan onto your list to place it there. | Las viviendas de tu tipo se destacan, cada una con su lugar en tu orden. Arrastra una desde el plano hasta tu lista para ubicarla ahí. | Lottery page: guided tour, step text |
 | These are the units of your family's type, most wanted first. Every family is assigned a unit as high in its ranking as possible. | Estas son las viviendas del tipo de tu familia, de la que más quieren a la que menos. A cada familia se le asigna una vivienda lo más arriba posible en su orden. | Lottery page: guided tour, step text |
@@ -655,7 +655,7 @@ Both were already there, and the rewrite kept their meaning.
 | Reorder it | Cámbialo | Lottery page: guided tour, step title |
 | The results | Los resultados | Lottery page: guided tour, step title |
 | Where it stands | Cómo va | Lottery page: guided tour, step title |
-| Running the lottery | Hacer el sorteo | Lottery page: guided tour, step title; Lottery page: admin tools: read by screen readers |
+| Running the lottery | Ejecutar el sorteo | Lottery page: guided tour, step title; Lottery page: admin tools: read by screen readers |
 | Your preferences | Tus preferencias | Lottery page: guided tour, step title; Lottery page: the plan: read by screen readers |
 | Scheduled for {date} | Previsto para el {date} | Lottery page: heading |
 | The lottery is done | El sorteo terminó | Lottery page: heading |
@@ -670,7 +670,7 @@ Both were already there, and the rewrite kept their meaning.
 | Nobody has joined these families yet, only invited: {families}. | Estas familias todavía no tienen a nadie, solo invitaciones: {families}. | Lottery page: text |
 | Not scheduled yet | Todavía sin fecha | Lottery page: text |
 | Saving | Guardando | Lottery page: text |
-| The lottery can't run right now. We're looking into it. Try again later. | Ahora no se puede hacer el sorteo. Ya lo estamos revisando. Prueba más tarde. | Lottery page: text |
+| The lottery can't run right now. We're looking into it. Try again later. | Ahora no se puede ejecutar el sorteo. Ya lo estamos revisando. Prueba más tarde. | Lottery page: text |
 | The result is final. If a run is ever invalidated, everyone sees who did it and why. | El resultado es definitivo. Si alguna vez se invalida un sorteo, todos ven quién lo hizo y por qué. | Lottery page: text |
 | Until then, every family can change its ranking as often as it likes. | Hasta entonces, cada familia puede cambiar su orden de preferencias todas las veces que quiera. | Lottery page: text |
 | {name} invalidated a lottery run · {date} | {name} invalidó un sorteo · {date} | Lottery page: text |
@@ -692,10 +692,10 @@ Both were already there, and the rewrite kept their meaning.
 | For now this project has room for lotteries of up to :max families. Ask for unlimited to lift it. | Por ahora este proyecto tiene lugar para sorteos de hasta :max familias. Pide ilimitado para quitar el límite. | Lottery page: why it cannot run, admins |
 | Set the lottery's date before running it. | Fija la fecha del sorteo antes de hacerlo. | Lottery page: why it cannot run, admins |
 | The lottery already ran. | El sorteo ya se hizo. | Lottery page: why it cannot run, admins |
-| The lottery can't run right now. We're looking into it. Try again later. | Ahora no se puede hacer el sorteo. Ya lo estamos revisando. Prueba más tarde. | Lottery page: why it cannot run, admins |
+| The lottery can't run right now. We're looking into it. Try again later. | Ahora no se puede ejecutar el sorteo. Ya lo estamos revisando. Prueba más tarde. | Lottery page: why it cannot run, admins |
 | The lottery cannot run before its date. | El sorteo no se puede hacer antes de su fecha. | Lottery page: why it cannot run, admins |
 | Each type should have as many units as families. If not, you are asked to confirm: what is left over of each type goes into one last round among everyone left over. | Cada tipo debería tener tantas viviendas como familias. Si no, te pedimos que confirmes: lo que sobre de cada tipo pasa a una última ronda entre quienes hayan quedado sin vivienda. | Lottery page, admins: guided tour, step text |
-| From this date on, the lottery can run. Until then, families can change their rankings. Everyone reads the description at the top of this page. | Desde esta fecha se puede hacer el sorteo. Hasta entonces, las familias pueden cambiar su orden de preferencias. La descripción la leen todos, arriba en esta página. | Lottery page, admins: guided tour, step text |
+| From this date on, the lottery can run. Until then, families can change their rankings. Everyone reads the description at the top of this page. | Desde esta fecha se puede ejecutar el sorteo. Hasta entonces, las familias pueden cambiar su orden de preferencias. La descripción la leen todos, arriba en esta página. | Lottery page, admins: guided tour, step text |
 | Once its date arrives. Everyone sees it work, step by step. Then each family finds its unit on this page, and everyone is told. The result is final. | Cuando llega su fecha. Todos lo ven avanzar, paso a paso. Después cada familia encuentra su vivienda en esta página, y se avisa a todos. El resultado es definitivo. | Lottery page, admins: guided tour, step text |
 | Only in exceptional cases: invalidating clears every assignment and asks for a reason, which everyone in the project reads. | Solo en casos excepcionales: invalidar borra todas las asignaciones y pide un motivo, que todos en el proyecto leen. | Lottery page, admins: guided tour, step text |
 | Its date | Su fecha | Lottery page, admins: guided tour, step title |
@@ -711,7 +711,7 @@ Both were already there, and the rewrite kept their meaning.
 | 1 is a first choice | 1 es una primera opción | The lottery's record page: text |
 | Computed from the recorded rankings and result; it identifies and validates the lottery. | Se calcula a partir de las preferencias y del resultado registrados y sirve para identificar y validar el sorteo. | The lottery's record page: text |
 | Download the full record | Descargar el registro completo | The lottery's record page: text |
-| Each family’s place is where its unit stood in the ranking the family had when the lottery ran: 1 is its first choice. The method makes sure first that no family comes out too badly off, and then that the result is the best possible for everyone. | El lugar de cada familia es la posición que tenía su vivienda en su orden cuando se hizo el sorteo: 1 es su primera opción. El método prioriza que ninguna familia salga demasiado desfavorecida, y luego que el resultado sea el mejor posible para el conjunto. | The lottery's record page: text |
+| Each family’s place is where its unit stood in the ranking the family had when the lottery ran: 1 is its first choice. The method makes sure first that no family comes out too badly off, and then that the result is the best possible for everyone. | El lugar de cada familia es la posición que tenía su vivienda en su orden cuando se ejecutó el sorteo: 1 es su primera opción. El método prioriza que ninguna familia salga demasiado desfavorecida, y luego que el resultado sea el mejor posible para el conjunto. | The lottery's record page: text |
 | Final | Definitivo | The lottery's record page: text |
 | run by {name} | hecho por {name} | The lottery's record page: text |
 | {place} of {count} | {place} de {count} | The lottery's record page: text |
@@ -1462,7 +1462,7 @@ Both were already there, and the rewrite kept their meaning.
 | Drafts are visible to admins only, until published. An event can ask people whether they will go, and you see who goes. | Los borradores solo los ven los administradores, hasta que se publican. Un evento puede preguntar si la gente va a ir, y ves quiénes van. | Admin guide: text |
 | The lottery | El sorteo | Admin guide: heading |
 | Set its date in <em>Lottery</em>: families can change their rankings until then. Once the date arrives, check that each type has as many units as families, and run it. If the numbers differ you are asked to confirm, and some families or units are left over. The result is final and recorded step by step. | Fija su fecha en <em>Sorteo</em>: las familias pueden cambiar su orden hasta entonces. Cuando llega la fecha, revisa que cada tipo tenga tantas viviendas como familias, y hazlo. Si los números no coinciden te pedimos que confirmes, y sobran familias o viviendas. El resultado es definitivo y queda registrado paso a paso. | Admin guide: text |
-| Running the lottery | Hacer el sorteo | Admin guide: image text |
+| Running the lottery | Ejecutar el sorteo | Admin guide: image text |
 | Its date <strong>(1)</strong>, and running it <strong>(2)</strong>. | Su fecha <strong>(1)</strong>, y hacerlo <strong>(2)</strong>. | Admin guide: picture caption |
 | Only in exceptional cases (a family registered with the wrong type, a missing family…), invalidate the lottery: every assignment is cleared, and everyone in the project reads who did it and why. The lottery can then run again, and the earlier one stays on record. | Solo en casos excepcionales (una familia registrada con el tipo equivocado, una familia que faltaba…), invalida el sorteo: se borran todas las asignaciones, y todos en el proyecto leen quién lo hizo y por qué. Después se puede volver a hacer, y el anterior queda registrado. | Admin guide: text |
 | Deleting the project | Borrar el proyecto | Admin guide: heading |

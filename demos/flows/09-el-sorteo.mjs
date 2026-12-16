@@ -19,7 +19,7 @@ export default async function (demo) {
   const admin = await demo.window('admin@example.com', '/projects/1/lottery', 'left', ADMIN);
   const family = await demo.window('member@example.com', '/projects/1/lottery', 'right', FAMILY);
   await admin.reveal(
-    admin.page.getByRole('button', { name: 'Hacer el sorteo', exact: true }),
+    admin.page.getByRole('button', { name: 'Ejecutar el sorteo', exact: true }),
     'center',
     0,
   );
@@ -27,15 +27,15 @@ export default async function (demo) {
 
   await demo.chapter(
     'El sorteo',
-    'Llegó el día: Andrés hace el sorteo, y María lo sigue desde su casa.',
+    'Llegó el día: Andrés ejecuta el sorteo, y María lo sigue desde su casa.',
   );
 
-  await admin.click(admin.page.getByRole('button', { name: 'Hacer el sorteo', exact: true }));
-  const confirm = admin.page.getByRole('dialog', { name: '¿Hacer el sorteo ahora?' });
-  await admin.caption('Es definitivo: lo confirma escribiendo SORTEAR.', 2600, { wait: false });
+  await admin.click(admin.page.getByRole('button', { name: 'Ejecutar el sorteo', exact: true }));
+  const confirm = admin.page.getByRole('dialog', { name: '¿Ejecutar el sorteo ahora?' });
+  await admin.caption('El administrador confirma la ejecución del sorteo.', 2600, { wait: false });
   await admin.type(confirm.getByRole('textbox'), 'SORTEAR', { delay: 120 });
-  await admin.click(confirm.getByRole('button', { name: 'Hacer el sorteo', exact: true }));
-  const anyway = admin.page.getByRole('button', { name: 'Hacer el sorteo igual' });
+  await admin.click(confirm.getByRole('button', { name: 'Ejecutar el sorteo', exact: true }));
+  const anyway = admin.page.getByRole('button', { name: 'Ejecutar el sorteo igual' });
   if (await anyway.isVisible({ timeout: 1500 }).catch(() => false)) await admin.click(anyway);
 
   await family.caption('Todas las familias lo ven paso a paso, en el momento.', 4000, {

@@ -7,7 +7,7 @@ export default async function (demo) {
     'Verificar el sorteo',
     'Cada sorteo queda registrado, y cualquier usuario puede revisarlo.',
   );
-  await demo.caption('En Los Ceibos el sorteo ya se hizo: a María le tocó la S-103.', 3000);
+  await demo.caption('En Los Ceibos el sorteo ya se ejecutó: a María le tocó la S-103.', 3000);
   await demo.click(page.getByRole('link', { name: 'Verificar el resultado' }));
   await page.waitForURL(/\/lottery\/runs\//);
   await page.waitForLoadState('networkidle');
