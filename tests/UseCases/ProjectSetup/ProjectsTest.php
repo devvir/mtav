@@ -337,6 +337,8 @@ describe('Projects of the same name', function () {
     it('are told apart in the directory', function () {
         $this->one->update(['listed' => true]);
         $this->other->update(['listed' => true]);
+        aUnitType($this->one);
+        aUnitType($this->other);
 
         $listing = $this->as(aUser())->get(route('directory.index'))->inertiaProps('listing');
 

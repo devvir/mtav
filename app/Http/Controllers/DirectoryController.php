@@ -20,9 +20,10 @@ class DirectoryController extends Controller
     {
         $user = $request->user();
 
-        // What one asked stays in sight, even if the project stopped being listed since
+        // Only projects someone new can enter; what one asked stays in sight, even if the project
+        // stopped being listed, or taking anyone, since
         $projects = Project::query()
-            ->where(fn ($query) => $query->inDirectory()->orWhereHas(
+            ->where(fn ($query) => $query->where(fn ($listed) => $listed->inDirectory()->takingNewPeople())->orWhereHas(
                 'joinRequests',
                 fn ($asked) => $asked->pending()->where('user_id', $user->id),
             ))
