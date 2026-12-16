@@ -268,7 +268,6 @@ Both were already there, and the rewrite kept their meaning.
 | About the project | Sobre el proyecto | Start a project page: guided tour, step title |
 | Room for the project | Capacidad del proyecto | Start a project page: heading; Setup page, admins: guided tour, step title |
 | Federation or institution, if any | Federación o institución, si la hay | Start a project page: hint |
-| As its people call it | Como lo llama su gente | Start a project page: hint beside the project name |
 | Its first admin | Su primer administrador | Start a project page: label |
 | Organization | Organización | Start a project page: label |
 | Their email | Su correo | Start a project page: label; Invite a family member form; Family invitations page |
