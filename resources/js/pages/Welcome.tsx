@@ -242,7 +242,7 @@ export default function Welcome({ dialog, google, demo, locales }: Props) {
           <Photo photo="brazos" caption={captions.brazos} className="welcome-closing-photo" />
           <div>
             <Title order={2} className="welcome-heading">
-              {_('Ready when your cooperative is')}
+              {_('Ready when you are')}
             </Title>
             {ctas}
           </div>
