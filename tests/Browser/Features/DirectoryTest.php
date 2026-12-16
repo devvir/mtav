@@ -97,6 +97,7 @@ it('names the project each repeated button acts on', function () {
     $asked = aProject(['name' => 'Asked already', 'listed' => true]);
     aUnitType($asked);
     $mine = aProject(['name' => 'Mine', 'listed' => true]);
+    aUnitType($mine);
     $person = aUser();
     $mine->memberships()->create(['user_id' => $person->id]);
     $asked->joinRequests()->create(['user_id' => $person->id]);
