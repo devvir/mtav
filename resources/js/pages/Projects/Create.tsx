@@ -58,7 +58,6 @@ export default function ProjectsCreate({
           <Form onSubmit={() => form.post(route('projects.store'))}>
             <TextInput
               label={_('Name')}
-              description={_('As its people call it')}
               withAsterisk
               autoFocus
               {...field(form, 'name')}
