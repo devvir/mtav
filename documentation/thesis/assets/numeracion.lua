@@ -26,6 +26,9 @@
 -- identificador inexistente corta la exportación.
 
 local numbers = {}
+-- Con `-M colorear=true` (copia con los cambios en color) las ecuaciones
+-- salen en el estilo "EcuacionCambio" y su número en "CambioEcuacion".
+local colorear = false
 
 local function label(header, counters)
   if header.level == 1 then
@@ -84,12 +87,16 @@ local function number_document(doc)
         local n = counters[1] .. '.' .. equations
         if id then numbers[id] = '(' .. n .. ')' end
         content[#content + 1] = tab
-        content[#content + 1] = pandoc.Str('(' .. n .. ')')
+        local number = pandoc.Str('(' .. n .. ')')
+        if colorear then
+          number = pandoc.Span({ number }, pandoc.Attr('', {}, { ['custom-style'] = 'CambioEcuacion' }))
+        end
+        content[#content + 1] = number
       elseif id then
         error('ecuación etiquetada en un capítulo sin numerar: ' .. id)
       end
       return pandoc.Div({ pandoc.Para(content) },
-        pandoc.Attr('', {}, { ['custom-style'] = 'Ecuacion' }))
+        pandoc.Attr('', {}, { ['custom-style'] = colorear and 'EcuacionCambio' or 'Ecuacion' }))
     end,
   })
 end
@@ -108,6 +115,7 @@ local function resolve(cite)
 end
 
 function Pandoc(doc)
+  colorear = doc.meta.colorear ~= nil
   doc = number_document(doc)
   return doc:walk({ Cite = resolve })
 end

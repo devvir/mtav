@@ -8,13 +8,21 @@
 #   ./export-tesis.sh --upload     # genera y sube a Google Drive (requiere
 #                                  # rclone configurado; ver REMOTE/FOLDER abajo).
 #                                  # La primera subida crea el Google Doc; las
-#                                  # siguientes ACTUALIZAN el mismo doc (misma URL).
+#                                  # siguientes ACTUALIZAN el mismo doc (misma URL),
+#                                  # que se llama DOC_NAME (ver abajo).
+#   ./export-tesis.sh --cambios DIR salida.docx
+#                                  # exporta la copia con los cambios en color que
+#                                  # generó cambios-coloreados.py en DIR (fuentes,
+#                                  # leyenda y reference.docx con los colores).
 #
 set -euo pipefail
 
 # Destino en Google Drive para --upload (remote de rclone y carpeta).
 REMOTE="gdrive"
 FOLDER="MTAV-tesis"
+# Nombre del Google Doc del borrador (el que tiene la URL compartida con el tutor).
+# La subida lo actualiza en el lugar, cualquiera sea el nombre del .docx local.
+DOC_NAME="MTAV en Línea"
 
 # Ubicarse en la carpeta del script para que las rutas relativas funcionen
 # sin importar desde dónde se lo invoque.
@@ -33,14 +41,27 @@ FILES=(
 )
 
 UPLOAD=0
+CAMBIOS=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --upload) UPLOAD=1; shift ;;
+    --cambios) CAMBIOS="$2"; shift 2 ;;
     *) break ;;
   esac
 done
 
 OUT="${1:-../export/mtav-borrador.docx}"
+
+# Copia con los cambios en color: mismas fuentes tomadas de la carpeta generada,
+# con la leyenda adelante, su reference.docx y el filtro en modo colorear.
+REFERENCE=assets/reference.docx
+METADATA=()
+if [ -n "$CAMBIOS" ]; then
+  CAMBIOS="$(realpath "$CAMBIOS")"
+  FILES=("$CAMBIOS/00-leyenda.md" "${FILES[@]/#/$CAMBIOS/}")
+  REFERENCE="$CAMBIOS/reference.docx"
+  METADATA=(-M colorear=true)
+fi
 
 mkdir -p "$(dirname "$OUT")"
 
@@ -49,8 +70,8 @@ mkdir -p "$(dirname "$OUT")"
 #    numeracion.lua numera capítulos, secciones y subsecciones y resuelve las
 #    referencias (@sec-...).
 BODY="$(mktemp --suffix=.docx)"
-pandoc "${FILES[@]}" --toc --toc-depth=2 --reference-doc=assets/reference.docx \
-  --lua-filter=assets/numeracion.lua -o "$BODY"
+pandoc "${FILES[@]}" --toc --toc-depth=2 --reference-doc="$REFERENCE" \
+  --lua-filter=assets/numeracion.lua "${METADATA[@]}" -o "$BODY"
 
 # 2) Carátula: se antepone assets/caratula.docx (portada mantenida a mano; se
 #    edita directamente en LibreOffice/Word cuando haga falta). El índice de
@@ -181,6 +202,9 @@ if [ "$UPLOAD" = "1" ]; then
     echo "✗ rclone no está instalado. Instalar y configurar: rclone config (remote: $REMOTE)" >&2
     exit 1
   fi
-  rclone copy --drive-import-formats docx "$OUT" "$REMOTE:$FOLDER/"
-  echo "✓ Subido a Google Drive: $FOLDER/$(basename "${OUT%.docx}") (como Google Doc)"
+  # La copia con cambios en color se sube con el nombre de su archivo; el
+  # borrador, con el nombre del Doc (misma URL en cada subida).
+  if [ -n "$CAMBIOS" ]; then NAME="$(basename "${OUT%.docx}")"; else NAME="$DOC_NAME"; fi
+  rclone copyto --drive-import-formats docx "$OUT" "$REMOTE:$FOLDER/$NAME.docx"
+  echo "✓ Subido a Google Drive: $FOLDER/$NAME (como Google Doc)"
 fi

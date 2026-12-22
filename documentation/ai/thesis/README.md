@@ -58,6 +58,16 @@ margin ("(3.4)", paragraph style `Ecuacion` = centre tab + right tab) and resolv
 stops the export. Don't put `\text{…}` inside equations: Google Docs renders it in italics (it
 also italicizes `\min`; accepted). Explanations of an equation go in the prose around it.
 
+**Copy with the changes in color.** When the tutor gets a revision, he also gets a second Doc
+where every change is colored by kind (emphasis removed, equations, rewritten text with the old
+text struck through, new headings/"Anexo", added citations, bibliography), with a legend page
+after the TOC; justification is not marked. `documentation/thesis/cambios-coloreados.py
+<rev-before> <rev-after> <dir>` diffs the sources between two git revisions and writes colored
+sources, the legend and a `reference.docx` with the color styles into `<dir>`;
+`./export-tesis.sh --cambios <dir> "<name>.docx"` exports them (`numeracion.lua` colors the
+equations in that mode) and `--upload` creates a Doc named after the file. The clean Doc at the
+original URL is never replaced by the colored one.
+
 **Hierarchy and numbering.** Capítulo (`#`), sección (`##`), subsección (`###`). Headings carry no
 number: `assets/numeracion.lua` numbers them ("Capítulo 3 — …", "3.5", "3.5.2"). Every heading
 that is referenced has an id (`{#cap-sorteo}`, `{#sec-busqueda-binaria}`), and the text refers to it
