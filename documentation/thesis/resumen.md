@@ -19,4 +19,4 @@ El sistema incluye, entre otras funcionalidades: gestión de proyectos, familias
 
 La aplicación fue diseñada con accesibilidad como requisito de primer orden, pensada para perfiles de usuario que incluyen adultos mayores y personas con discapacidad, así como dispositivos de gama baja, y funciona en cinco idiomas.
 
-**Palabras clave:** asignación de viviendas, cooperativas de vivienda, programación lineal entera, GLPK, aplicación web, accesibilidad.
+Palabras clave: asignación de viviendas, cooperativas de vivienda, programación lineal entera, GLPK, aplicación web, accesibilidad.

@@ -92,14 +92,14 @@ for side in ('top', 'right', 'bottom', 'left'):
     pgMar.set(qn('w:' + side), '1440')
 
 # 3) Saltos de página: el índice queda solo en su hoja (salto antes del "Resumen")
-#    y cada apéndice arranca en hoja nueva (salto antes de cada "Apéndice X").
+#    y cada anexo arranca en hoja nueva (salto antes de cada "Anexo X").
 #    Se usa page-break-before sobre el propio encabezado (no párrafos vacíos), así
 #    no quedan líneas en blanco sueltas. Se filtra por estilo de encabezado para
 #    no confundir con los "#" que aparecen dentro de bloques de código.
 for p in master.paragraphs:
     style = p.style.name if p.style is not None else ""
     t = p.text.strip()
-    if style.startswith("Heading") and (t == "Resumen" or t.startswith("Apéndice")):
+    if style.startswith("Heading") and (t == "Resumen" or t.startswith("Anexo")):
         p.paragraph_format.page_break_before = True
 
 # 4) Ancho de las tablas: pandoc reparte las columnas sobre 5,5" (7920 twips),
@@ -136,6 +136,27 @@ for i, el in enumerate(children):
     if pStyle is not None and style_ids.get(pStyle.get(qn("w:val")), "").startswith("Heading"):
         continue
     el.addnext(OxmlElement("w:p"))
+
+# 6) El cuerpo va justificado (estilos de assets/reference.docx); dentro de las
+#    celdas de tabla el texto vuelve a alinearse a la izquierda, porque
+#    justificar columnas angostas abre huecos entre palabras.
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+for tbl in master.tables:
+    for row in tbl.rows:
+        for cell in row.cells:
+            for p in cell.paragraphs:
+                p.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
+
+# 7) La bibliografía queda alineada a la izquierda: justificar entradas con
+#    direcciones web largas abre huecos enormes entre palabras.
+in_bib = False
+for p in master.paragraphs:
+    style = p.style.name if p.style is not None else ""
+    if style.startswith("Heading 1") or style == "Heading1":
+        in_bib = p.text.strip() == "Bibliografía"
+        continue
+    if in_bib:
+        p.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
 
 master.save(out_path)
 PY

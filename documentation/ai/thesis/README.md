@@ -27,8 +27,8 @@ Structure:
 | `documentation/thesis/capitulo-3-el-sorteo.md` | Capítulo 3 — El sorteo. |
 | `documentation/thesis/capitulo-4-ingenieria.md` | Capítulo 4 — Ingeniería del sistema. |
 | `documentation/thesis/capitulo-5-conclusiones.md` | Capítulo 5 — Conclusiones y trabajo futuro. |
-| `documentation/thesis/bibliografia.md` | Bibliografía (top-level section; every entry is cited author-year somewhere in the text). |
-| `documentation/thesis/apendices.md` | Apéndices A–I (data model, authorization, GLPK models and audit record, plan format, tests, AI usage, analysis, guides, developer tooling). |
+| `documentation/thesis/bibliografia.md` | Bibliografía: one alphabetical APA list, no thematic groups; every entry is cited author-year somewhere in the text. |
+| `documentation/thesis/apendices.md` | Anexos A–I (data model, authorization, GLPK models and audit record, plan format, tests, AI usage, analysis, guides, developer tooling). |
 | `documentation/thesis/referencias/antecedentes-y-bibliografia.md` | Distilled Fierro facts + citation list → feeds §2 and Appendix L. |
 | `app/Services/Lottery/`, `app/Models/`, migrations, `docker/` | Code = source of truth for any factual claim about the app. |
 | `scripts/benchmark_analysis/`, `storage/benchmarks/` | Real benchmark data for §3.6 and Appendix C.3. |
@@ -40,13 +40,29 @@ Memory (`~/.claude/.../memory/`) holds the verified facts and working rules: `pr
 ## Format & export
 
 Write in Markdown. Export to `.docx` via **pandoc** (installed) for the tutor / Google Docs. Keep
-the `{=openxml}` page-break blocks before each chapter. Math uses LaTeX (`$...$`, `$$...$$`) → Word equations.
+the `{=openxml}` page-break blocks before each chapter.
+
+**Typography (the format Bedelía expects; EVA's guide and the FING LaTeX template, `book` + `apacite`).**
+Body text is justified (paragraph styles in `assets/reference.docx`; table cells and the
+bibliography are set back to left in the export script). No bold in running text; a paragraph or
+list item that opens with a label is written `Etiqueta: texto…` in plain type. Italics only for
+loanwords (*frontend*, *solver*, *staging*…), never for emphasis; UI labels and quoted rules go
+in quotes. Use cases in Anexo G are level-4 headings (`#### CU-1: …`). "Anexo", not "Apéndice";
+the export script's page breaks look for that word.
+
+**Equations.** Symbols in prose stay inline (`$S^\ast$`). Any relation with an operator is a
+displayed equation, alone in its paragraph, with an optional label after it:
+`$$\min\ z$$ {#eq-fase1-objetivo}`. `numeracion.lua` numbers them per chapter at the right
+margin ("(3.4)", paragraph style `Ecuacion` = centre tab + right tab) and resolves
+`la ecuación @eq-fase1-objetivo` → "la ecuación (3.4)"; a label in an unnumbered part (anexos)
+stops the export. Don't put `\text{…}` inside equations: Google Docs renders it in italics (it
+also italicizes `\min`; accepted). Explanations of an equation go in the prose around it.
 
 **Hierarchy and numbering.** Capítulo (`#`), sección (`##`), subsección (`###`). Headings carry no
 number: `assets/numeracion.lua` numbers them ("Capítulo 3 — …", "3.5", "3.5.2"). Every heading
 that is referenced has an id (`{#cap-sorteo}`, `{#sec-busqueda-binaria}`), and the text refers to it
 by id: `la Sección @sec-resultados`, `(§@sec-bb-monotonia)`; the filter writes the number and fails
-on an unknown id. Resumen, Bibliografía and Apéndices are `{.unnumbered}`. Appendix letters (A, A.1)
+on an unknown id. Resumen, Bibliografía and Anexos are `{.unnumbered}`. Anexo letters (A, A.1)
 are written by hand.
 
 ## Rules (full detail in memory `feedback_thesis_rules`)
