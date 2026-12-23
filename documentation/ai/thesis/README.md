@@ -44,7 +44,9 @@ the `{=openxml}` page-break blocks before each chapter.
 
 **Typography (the format Bedelía expects; EVA's guide and the FING LaTeX template, `book` + `apacite`).**
 Body text is justified (paragraph styles in `assets/reference.docx`; table cells and the
-bibliography are set back to left in the export script). No bold in running text; a paragraph or
+bibliography are set back to left in the export script). The merge keeps `assets/caratula.docx`'s
+definition of any style both files define (Normal, Body Text, Heading 4…): a style change for
+the body must be made in caratula.docx too, or it silently does nothing. No bold in running text; a paragraph or
 list item that opens with a label is written `Etiqueta: texto…` in plain type. Italics only for
 loanwords (*frontend*, *solver*, *staging*…), never for emphasis; UI labels and quoted rules go
 in quotes. Use cases in Anexo G are level-4 headings (`#### CU-1: …`). "Anexo", not "Apéndice";
