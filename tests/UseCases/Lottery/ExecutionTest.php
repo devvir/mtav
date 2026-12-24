@@ -365,6 +365,34 @@ describe('Its record', function () {
             ->and($page->inertiaProps('fingerprint'))->toMatch('/^[0-9a-f]{64}$/');
     });
 
+    it('reads each audit it shows once, and the platform\'s settings once, however often the page asks', function () {
+        [$families] = familiesRanking([[0, 1], [1, 0]]);
+        lotteryIsDue();
+        runLottery();
+        $run = $this->project->lotteryRuns()->sole();
+        $member = $families[0]->members()->first();
+        $this->as($member, $this->project);
+
+        DB::enableQueryLog();
+        $this->get(route('lottery.record', [$this->project, $run]))->assertOk();
+        $queries = collect(DB::getQueryLog())->pluck('query');
+
+        expect($queries->filter(fn ($query) => str_contains($query, 'from `lottery_audits`') && str_contains($query, '`type` = ?')))
+            ->toHaveCount(2) // what it read, what it decided
+            ->and($queries->filter(fn ($query) => str_contains($query, 'from `platform_settings`')))->toHaveCount(1);
+    });
+
+    it('reads a platform setting anew once it changes', function () {
+        PlatformSetting::put(PlatformSetting::DISCLOSURE_HOURS, 10);
+        expect(PlatformSetting::value(PlatformSetting::DISCLOSURE_HOURS))->toBe(10);
+
+        PlatformSetting::put(PlatformSetting::DISCLOSURE_HOURS, 20);
+        expect(PlatformSetting::value(PlatformSetting::DISCLOSURE_HOURS))->toBe(20);
+
+        PlatformSetting::find(PlatformSetting::DISCLOSURE_HOURS)->delete();
+        expect(PlatformSetting::value(PlatformSetting::DISCLOSURE_HOURS))->toBe(PlatformSetting::DEFAULTS[PlatformSetting::DISCLOSURE_HOURS]);
+    });
+
     it('keeps its fingerprint for as long as the record is untouched, and loses it if it is changed', function () {
         familiesRanking([[0, 1], [1, 0]]);
         lotteryIsDue();

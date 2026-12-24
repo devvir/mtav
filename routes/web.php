@@ -350,6 +350,7 @@ Route::middleware(['module:accounts', 'auth', 'verified'])->group(function () {
         Route::inertia('lab', 'Platform/Lab')->name('lab');
         Route::get('activity', [Platform\ActivityController::class, 'index'])->name('activity.index');
         Route::get('errors', [Platform\ErrorController::class, 'index'])->name('errors.index');
+        Route::get('errors/{error}/trace', [Platform\ErrorController::class, 'trace'])->name('errors.trace');
         Route::get('reports', [Platform\ReportController::class, 'index'])->name('reports.index');
         Route::delete('errors/{error}', [Platform\ErrorController::class, 'destroy'])->name('errors.destroy');
         Route::get('settings', [Platform\SettingsController::class, 'edit'])->name('settings.edit');

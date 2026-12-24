@@ -6,6 +6,8 @@ use App\Enums\NotificationTarget;
 use App\Enums\NotificationType;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * An in-app notification, addressed to one user (private), to everyone in a project,
@@ -57,29 +59,36 @@ class Notification extends Model
      */
     public function scopeFor(Builder $query, User $user): void
     {
-        $projectIds = Project::select('id')->whereIn('id', $user->memberships->pluck('project_id'));
-
         $query
+            ->joinSub(self::addressedTo($user), 'addressed', 'addressed.notification_id', '=', 'notifications.id')
             ->where(fn (Builder $q) => $q
-                ->where(fn (Builder $q) => $q
-                    ->where('target', NotificationTarget::PRIVATE)
-                    ->where('target_id', $user->id))
-                ->orWhere(fn (Builder $q) => $q
-                    ->where('target', NotificationTarget::PROJECT)
-                    ->whereIn('target_id', $projectIds)
-                    ->whereExists(fn ($joined) => $joined->from('memberships')
-                        ->where('memberships.user_id', $user->id)
-                        ->whereColumn('memberships.project_id', 'notifications.target_id')
-                        ->whereColumn('memberships.created_at', '<=', 'notifications.created_at')))
-                ->when($user->isSuperadmin(), fn (Builder $q) => $q
-                    ->orWhere('target', NotificationTarget::GLOBAL)))
-            ->where(fn (Builder $q) => $q
-                ->where('target', NotificationTarget::PRIVATE)
-                ->orWhereNull('triggered_by')
-                ->orWhere('triggered_by', '!=', $user->id))
-            ->where('created_at', '>=', $user->created_at)
+                ->where('notifications.target', NotificationTarget::PRIVATE)
+                ->orWhereNull('notifications.triggered_by')
+                ->orWhere('notifications.triggered_by', '!=', $user->id))
+            ->where('notifications.created_at', '>=', $user->created_at)
             ->withExists(['readers as read' => fn (Builder $q) => $q->whereKey($user->id)])
-            ->orderByDesc('id');
+            ->orderByDesc('notifications.id');
+    }
+
+    /**
+     * The ids of those addressed to them: to them alone, to a project they joined (from when they
+     * joined it), to every superadmin when they are one. One lookup on (target, target_id, id) for
+     * each way, so finding theirs reads theirs, never the whole table.
+     */
+    private static function addressedTo(User $user): QueryBuilder
+    {
+        $addressed = fn (NotificationTarget $target) => DB::table('notifications')
+            ->select('notifications.id as notification_id')
+            ->where('notifications.target', $target);
+
+        return $addressed(NotificationTarget::PRIVATE)->where('notifications.target_id', $user->id)
+            ->unionAll($addressed(NotificationTarget::PROJECT)
+                ->whereIn('notifications.target_id', Project::select('id')->whereIn('id', $user->memberships->pluck('project_id')))
+                ->whereExists(fn ($joined) => $joined->from('memberships')
+                    ->where('memberships.user_id', $user->id)
+                    ->whereColumn('memberships.project_id', 'notifications.target_id')
+                    ->whereColumn('memberships.created_at', '<=', 'notifications.created_at')))
+            ->when($user->isSuperadmin(), fn (QueryBuilder $union) => $union->unionAll($addressed(NotificationTarget::GLOBAL)));
     }
 
     public function scopeUnreadBy(Builder $query, User $user): void

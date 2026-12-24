@@ -119,28 +119,32 @@ class PushService
     }
 
     /**
-     * Everyone it is for (Notification::for decides), on a device, but whoever caused it: they
-     * see it in the bell, and their devices are not told what they just did
+     * Everyone it is for, on a device, but whoever caused it: they see it in the bell, and their
+     * devices are not told what they just did. Found in one query, by the rule of
+     * Notification::for: whoever it names, those in its project since before it (while the project
+     * is not archived), every superadmin; each only if their account is older than it.
      *
      * @return Collection<int, User>
      */
     private function recipients(Notification $notification): Collection
     {
         $id = $notification->target_id;
+        $sent = $notification->created_at;
 
-        // Who it could be for, by whom it is addressed to
         $addressed = match ($notification->target) {
             NotificationTarget::PRIVATE => User::whereKey($id),
-            NotificationTarget::PROJECT => User::whereHas('memberships', fn ($q) => $q->where('project_id', $id)),
-            NotificationTarget::GLOBAL  => User::where('is_superadmin', true),
+            NotificationTarget::PROJECT => User::whereHas('memberships', fn ($q) => $q
+                ->where('project_id', $id)
+                ->where('created_at', '<=', $sent)
+                ->whereHas('project')),
+            NotificationTarget::GLOBAL => User::where('is_superadmin', true),
         };
 
         return $addressed
+            ->where('users.created_at', '<=', $sent)
             ->when($notification->triggered_by, fn ($q, $trigger) => $q->whereKeyNot($trigger))
             ->whereHas('pushSubscriptions')
-            ->with('pushSubscriptions', 'memberships')
-            ->get()
-            ->filter(fn (User $user) => $notification->isFor($user))
-            ->values();
+            ->with('pushSubscriptions')
+            ->get();
     }
 }

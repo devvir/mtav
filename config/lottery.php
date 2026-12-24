@@ -20,6 +20,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | A Whole Run's Limit
+    |--------------------------------------------------------------------------
+    |
+    | Seconds a run may take, all its groups solved (the RunLottery job's timeout;
+    | the queue's retry_after is longer still). A solver keeps each group's solve
+    | short enough for every group to fit, however many the project has.
+    |
+    */
+
+    'run_seconds' => 600,
+
+    /*
+    |--------------------------------------------------------------------------
     | Lottery Solvers
     |--------------------------------------------------------------------------
     |

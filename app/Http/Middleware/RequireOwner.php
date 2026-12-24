@@ -31,8 +31,15 @@ class RequireOwner
 
     public function handle(Request $request, Closure $next): Response
     {
-        // A variant with no accounts has no owner to wait for
-        if (! Variant::has('accounts') || self::$owned || Cache::get(self::KNOWN) || $request->routeIs(...self::PUBLIC)) {
+        // A variant with no accounts has no owner to wait for. Known, the answer is kept in the
+        // browser's session too (read with every request anyway): its next requests ask nothing
+        if (! Variant::has('accounts') || self::$owned || $request->session()->get(self::KNOWN) || $request->routeIs(...self::PUBLIC)) {
+            return $next($request);
+        }
+
+        if (Cache::get(self::KNOWN)) {
+            $request->session()->put(self::KNOWN, true);
+
             return $next($request);
         }
 
@@ -43,6 +50,7 @@ class RequireOwner
 
         self::$owned = true;
         Cache::forever(self::KNOWN, true);
+        $request->session()->put(self::KNOWN, true);
 
         return $next($request);
     }

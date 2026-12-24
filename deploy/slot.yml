@@ -53,7 +53,8 @@ services:
 
   worker:
     <<: *app
-    command: ['php', 'artisan', 'queue:work', '--tries=3', '--max-time=3600', '--sleep=1']
+    # An idle worker asks the database for jobs every 3 s: soon enough for what waits on this queue
+    command: ['php', 'artisan', 'queue:work', '--tries=3', '--max-time=3600', '--sleep=3']
     # Stopped (a deploy), it finishes the job in hand first: a lottery run takes up to 600 s
     stop_grace_period: 11m
     # Nothing to probe: a worker that dies is restarted
@@ -70,7 +71,7 @@ services:
   # The Assistant's answers, each up to 120 s, behind no lottery run and holding up no message
   worker-assistant:
     <<: *app
-    command: ['php', 'artisan', 'queue:work', '--queue=assistant', '--tries=3', '--max-time=3600', '--sleep=1']
+    command: ['php', 'artisan', 'queue:work', '--queue=assistant', '--tries=3', '--max-time=3600', '--sleep=3']
     stop_grace_period: 2m
     healthcheck:
       disable: true

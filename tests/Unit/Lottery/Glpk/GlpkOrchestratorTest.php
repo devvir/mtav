@@ -10,6 +10,22 @@ beforeEach(function () {
 });
 
 describe('Glpk Orchestrator', function () {
+    test('keeps every group\'s solve within the run\'s own limit, however many groups there are', function () {
+        config()->set('lottery.solvers.glpk.config.timeout', 30);
+        config()->set('lottery.run_seconds', 600);
+        $glpk = app(App\Services\Lottery\Solvers\Glpk\Glpk::class);
+        $groups = fn (int $count) => mockManifest(1, array_fill_keys(range(1, $count), ['participants' => [], 'items' => []]));
+
+        // Each solve up to twice its timeout (the hybrid search), plus GLPK's failsafe
+        $worst = fn (int $count) => ($count + 1) * 2 * 1.2 * $glpk->timeoutFor($groups($count));
+
+        expect($glpk->timeoutFor($groups(3)))->toBe(30)
+            ->and($glpk->timeoutFor($groups(12)))->toBeLessThan(30)
+            ->and($worst(12))->toBeLessThanOrEqual(600 * 0.8)
+            ->and($worst(40))->toBeLessThanOrEqual(600 * 0.8)
+            ->and($glpk->timeoutFor($groups(1000)))->toBe(1);
+    });
+
     test('distributeItems with large spec calls HybridDistribution', function () {
         config()->set('lottery.solvers.glpk.config.glpk_phase1_max_size', 10);
         config()->set('lottery.solvers.glpk.config.timeout', 10);

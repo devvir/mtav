@@ -16,7 +16,7 @@ use Symfony\Component\Process\Exception\RuntimeException as ProcessException;
 class Glpsol
 {
     /** How much longer than GLPK's own limit it may run before it is stopped */
-    private const FAILSAFE = 1.2;
+    public const FAILSAFE = 1.2;
 
     public function __construct(private string $path)
     {
