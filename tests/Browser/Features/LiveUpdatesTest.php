@@ -156,7 +156,7 @@ it('stays live on a channel after a page that listened there goes', function () 
         targetId: $this->project->id,
     ));
 
-    $page->assertPresent('[aria-label="Notifications, 1 unread"]');
+    waitUntil($page, "document.querySelector('[aria-label=\"Notifications, 1 unread\"]')");
 });
 
 it('shows a person their own change made elsewhere, on their phone or in another tab', function () {

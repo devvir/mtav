@@ -1,53 +1,51 @@
 import type { HttpRequestConfig } from '@inertiajs/core';
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { reload, replaceProp, toast, refreshChat, requests, connector, publicChannel, page } =
-  vi.hoisted(() => {
-    const changes: ((status: string) => void)[] = [];
-    return {
-      reload: vi.fn(),
-      replaceProp: vi.fn(),
-      toast: vi.fn(),
-      refreshChat: vi.fn(),
-      requests: [] as ((config: HttpRequestConfig) => HttpRequestConfig)[],
-      publicChannel: { listen: vi.fn() },
-      page: {
-        props: { project: { id: 1 }, auth: { user: { id: 5 } }, locale: 'en' } as Record<
-          string,
-          unknown
-        >,
+const { reload, toast, refreshChat, requests, connector, publicChannel, page } = vi.hoisted(() => {
+  const changes: ((status: string) => void)[] = [];
+  return {
+    reload: vi.fn(),
+    toast: vi.fn(),
+    refreshChat: vi.fn(),
+    requests: [] as ((config: HttpRequestConfig) => HttpRequestConfig)[],
+    publicChannel: { listen: vi.fn() },
+    page: {
+      props: { project: { id: 1 }, auth: { user: { id: 5 } }, locale: 'en' } as Record<
+        string,
+        unknown
+      >,
+    },
+    /** The websocket's connection, as the test moves it */
+    connector: {
+      status: 'connecting',
+      socket: undefined as string | undefined,
+      connectionStatus() {
+        return this.status;
       },
-      /** The websocket's connection, as the test moves it */
-      connector: {
-        status: 'connecting',
-        socket: undefined as string | undefined,
-        connectionStatus() {
-          return this.status;
-        },
-        onConnectionChange: (change: (status: string) => void) => {
-          changes.push(change);
-          return () => undefined;
-        },
-        socketId() {
-          return this.socket;
-        },
-        becomes(status: string) {
-          this.status = status;
-          changes.forEach((change) => change(status));
-        },
-        reset() {
-          changes.length = 0;
-          this.status = 'connecting';
-          this.socket = undefined;
-        },
+      onConnectionChange: (change: (status: string) => void) => {
+        changes.push(change);
+        return () => undefined;
       },
-    };
-  });
+      socketId() {
+        return this.socket;
+      },
+      becomes(status: string) {
+        this.status = status;
+        changes.forEach((change) => change(status));
+      },
+      reset() {
+        changes.length = 0;
+        this.status = 'connecting';
+        this.socket = undefined;
+      },
+    },
+  };
+});
 
 const channel = { listen: vi.fn(), stopListening: vi.fn() };
 vi.mock('@inertiajs/react', () => ({
-  router: { reload, replaceProp },
+  router: { reload },
   usePage: () => page,
   http: {
     onRequest: (handler: (config: HttpRequestConfig) => HttpRequestConfig) =>
@@ -214,11 +212,24 @@ describe('notifications as they arrive', { timeout: 30_000 }, () => {
     expect(toast).toHaveBeenCalledWith(
       expect.objectContaining({ title: 'Terminó el sorteo', href: '/projects/1/lottery' }),
     );
-    expect(replaceProp).toHaveBeenCalledTimes(1);
-    const [name, add] = replaceProp.mock.calls[0]!;
-    expect(name).toBe('notifications.unread');
-    expect(add(3)).toBe(4);
     expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('counts what arrives over the count the server gave, until the server gives a newer one', async () => {
+    const { useLiveNotifications, useUnreadCount } = await load();
+    page.props.notifications = { unread: 3 };
+    renderHook(() => useLiveNotifications());
+    const count = renderHook(() => useUnreadCount());
+
+    act(() => handler('.notification')(sent()));
+    act(() => handler('.notification')(sent({ id: 8 })));
+    count.rerender();
+    expect(count.result.current).toBe(5);
+
+    // The server's newer count includes them
+    page.props = { ...page.props, notifications: { unread: 5 } };
+    count.rerender();
+    expect(count.result.current).toBe(5);
   });
 
   it('shows none of what the reader caused, unless addressed to them alone', async () => {
@@ -240,7 +251,6 @@ describe('notifications as they arrive', { timeout: 30_000 }, () => {
     vi.advanceTimersByTime(SPREAD_MS);
 
     expect(toast).not.toHaveBeenCalled();
-    expect(replaceProp).not.toHaveBeenCalled();
     expect(reload).toHaveBeenCalledWith({ only: ['notifications'] });
   });
 

@@ -1,5 +1,6 @@
 import { DateTime } from '@/components/feedback/DateTime';
 import { openNotification } from '@/lib/notifications';
+import { useUnreadCount } from '@/lib/realtime';
 import { route } from '@/lib/route';
 import { _ } from '@/lib/translations';
 import type { Notification } from '@/types/models';
@@ -25,11 +26,10 @@ import { useState } from 'react';
  * about; the whole list is one link away.
  */
 export function NotificationsMenu() {
-  const { notifications, recentNotifications } = usePage().props as {
-    notifications: { unread: number } | null;
+  const { recentNotifications } = usePage().props as {
     recentNotifications?: { data: Notification[] } | Notification[];
   };
-  const unread = notifications?.unread ?? 0;
+  const unread = useUnreadCount();
   const [opened, setOpened] = useState(false);
   const [loading, setLoading] = useState(false);
   const recent = Array.isArray(recentNotifications)

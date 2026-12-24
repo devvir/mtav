@@ -1,6 +1,7 @@
 import type { Notification } from '@/types/models';
 import { router, usePage } from '@inertiajs/react';
 import { useEffect, useEffectEvent } from 'react';
+import { createStore, useStore } from '../store';
 import { toast } from '../toasts';
 import { followProps } from './catchUp';
 import { listenOn, realtimeEnabled } from './connection';
@@ -40,6 +41,23 @@ export function inLanguage(sent: NotificationSent, locale: string): Notification
   };
 }
 
+/** The unread count as the server last gave it (null: signed out) */
+type UnreadCount = { unread: number } | null;
+
+/**
+ * What arrived since the server gave the count the page holds: counted here, not in the
+ * page's props, which a server answer landing at the same moment would overwrite. A newer
+ * count from the server includes them, so they count only on the count they arrived over.
+ */
+const arrived = createStore<{ over: UnreadCount; count: number }>({ over: null, count: 0 });
+
+/** How many are unread: the server's count, and what arrived live since */
+export function useUnreadCount(): number {
+  const notifications = usePage().props.notifications as UnreadCount;
+  const since = useStore(arrived);
+  return (notifications?.unread ?? 0) + (since.over === notifications ? since.count : 0);
+}
+
 const show = (notification: Notification) =>
   toast({
     tone: 'info',
@@ -60,6 +78,7 @@ export function useLiveNotifications() {
   const superadmin = Boolean(props.auth.user?.is_superadmin);
   const projectId = props.project?.id;
   const locale = props.locale;
+  const counted = props.notifications as UnreadCount;
 
   const onNotification = useEffectEvent((sent: NotificationSent) => {
     if (!userId || !isForReader(sent, userId)) return;
@@ -88,7 +107,9 @@ export function useLiveNotifications() {
       return;
     }
     show(inLanguage(sent, locale));
-    router.replaceProp('notifications.unread', (unread: unknown) => Number(unread ?? 0) + 1);
+    arrived.set(({ over, count }) =>
+      over === counted ? { over, count: count + 1 } : { over: counted, count: 1 },
+    );
   });
 
   useEffect(() => {
