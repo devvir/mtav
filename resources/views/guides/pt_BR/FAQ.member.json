@@ -9,7 +9,7 @@
     },
     {
       "question": "Quem vê a ordem de preferência da minha família?",
-      "answer": "Só a sua família, até o sorteio. Um tempo depois dele (dois dias, a menos que a equipe da plataforma defina outro), a ordem de cada família fica visível para todo o projeto, para que qualquer pessoa possa verificar o resultado; um sorteio anulado nunca as mostra."
+      "answer": "Só a sua família, até o sorteio. Um tempo depois dele (dois dias, a menos que a equipe da plataforma defina outro), a ordem de cada família fica visível para todo o projeto, para que qualquer pessoa possa verificar o resultado; um sorteio invalidado nunca as mostra."
     },
     {
       "question": "Preciso ordenar todas as moradias?",
@@ -25,7 +25,7 @@
     },
     {
       "question": "O resultado pode mudar?",
-      "answer": "É definitivo. Só em casos excepcionais um administrador pode anular um sorteio. Nesse caso, todos veem quem fez isso, quando e por quê, e o sorteio é feito de novo."
+      "answer": "É definitivo. Só em casos excepcionais um administrador pode invalidar um sorteio. Nesse caso, todos veem quem fez isso, quando e por quê, e o sorteio é feito de novo."
     },
     {
       "question": "Onde está o chat?",

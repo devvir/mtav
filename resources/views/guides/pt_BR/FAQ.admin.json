@@ -33,7 +33,7 @@
     },
     {
       "question": "Posso desfazer o sorteio?",
-      "answer": "Só anulando, com um motivo que todos no projeto leem. O sorteio continua registrado e pode ser feito de novo."
+      "answer": "Só invalidando, com um motivo que todos no projeto leem. O sorteio continua registrado e pode ser feito de novo."
     },
     {
       "question": "Quem vê os rascunhos?",
