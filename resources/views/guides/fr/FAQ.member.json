@@ -50,6 +50,10 @@
     {
       "question": "J’ai changé mon e-mail et rien ne s’est passé.",
       "answer": "Nous avons envoyé un lien de confirmation à la nouvelle adresse. Votre compte garde l’ancienne jusqu’à ce que vous l’ouvriez."
+    },
+    {
+      "question": "J’ai oublié mon mot de passe.",
+      "answer": "Sur la page de connexion, touchez Mot de passe oublié ? et saisissez votre e-mail : vous recevez un lien pour en choisir un nouveau, valable une heure. Le changer vous déconnecte de vos autres appareils."
     }
   ]
 }

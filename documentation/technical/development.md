@@ -20,7 +20,7 @@ demo data. Then:
 | The app | http://localhost:8000 (demo accounts: pick one on the sign-in page, or see `database/seeders`, password `password`) |
 | Mail it sends | http://localhost:8025 (Mailpit) |
 | Vite (hot reload) | port 5173 |
-| MySQL | port 3307 |
+| MariaDB (service `mysql`) | port 3307 |
 | Reverb (live updates) | port 8080 |
 
 Ports come from `docker/dev/.env`; personal overrides go in `docker/dev/.env.local`
@@ -49,7 +49,7 @@ assets). The e2e run builds the assets first and removes `public/build` when it 
 
 | Command | Does |
 |---|---|
-| `./mtav up` / `stop` / `down` / `restart` | start, stop, remove, cycle the dev environment |
+| `./mtav up` (or `dev`) / `stop` / `down` / `restart` | start, stop, remove, cycle the dev environment |
 | `./mtav status` / `logs [service]` | what runs, and where; follow logs |
 | `./mtav fresh` | everything rebuilt, database started over with demo data |
 | `./mtav update` / `rebuild [service]` | dependencies and images brought up to date |
@@ -61,6 +61,8 @@ assets). The e2e run builds the assets first and removes `public/build` when it 
 | `./mtav precommit [--pest …] [--vitest …]` | Pest and Vitest without the slow group |
 | `./mtav warden` | a page watching everything from above: [dev/warden](../../dev/warden/README.md) |
 | `./mtav release` | the release image, built as the pipeline builds it |
+| `./mtav stats` | every GLPK benchmark file analyzed ([scripts/benchmark_analysis](../../scripts/benchmark_analysis/README.md)) |
+| `./mtav artisan assistant:try [--only=…]` | the Assistant asked a fixed set of questions on the demo data, its answers shown: run it after changing its rules or a guide |
 | `./mtav compose <env> …` | raw Docker Compose against an environment |
 
 `pest`, `vitest` and `e2e` take their runner's own arguments. `test` and `precommit` run

@@ -108,6 +108,12 @@ run at once; Pest runs there in parallel, each process with its own database. Lo
 and the tests of what changed are enough; a `task/...` branch runs the whole pipeline without
 deploying anything, while work moves on.
 
+**The Assistant** answers through a language model, so no test judges its wording: tests check
+what it is given and what of its answer is kept (`tests/UseCases/Community/AssistantTest.php`).
+After changing its rules (`Prompt`) or a guide, `./mtav artisan assistant:try` asks it a fixed
+set of questions on the demo data, in and out of its scope, and shows the answers
+(`--only=sorteo` for some of them); it needs a brain configured (`config/assistant.php`).
+
 The pre-commit hook runs Arch and Unit (without the slow group) when PHP is staged, and
 Vitest when frontend code is, against a testing environment already up (it skips, with a
 warning, when none is). The pipeline runs everything on every push ([delivery.md](delivery.md)).

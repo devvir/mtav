@@ -5,7 +5,7 @@ project can check. This guide follows the code.
 
 ## Rankings
 
-Each family ranks the units of its type, most wanted first (`PreferencesService`). Any
+Each family ranks the units of its type, most wanted first (`Lottery/PreferencesService`). Any
 member of the family changes the one ranking it has; every change is saved at once, and
 noted in the activity log (`ranked`: who left it as what, and when), one person's saves
 within half an hour (`limits.ranking_change_minutes`) counting as one sitting.
@@ -49,7 +49,7 @@ written for each solve (`ModelGenerator`, `DataGenerator`):
 
 - **Phase 1** makes the worst-off participant as well off as possible: the best rank the
   worst-placed participant can get. Large instances use a binary search over that rank
-  (`HybridDistribution`), which finds the same answer as solving it directly.
+  (`Solvers/Glpk/TaskRunners/HybridDistribution`), which finds the same answer as solving it directly.
 - **Phase 2** keeps that bound and makes everyone as satisfied as possible together.
 - **Ties** (several equally good assignments) are drawn: the orchestrator shuffles the order
   participants and items reach the solver, seeded with the run's uuid
@@ -61,7 +61,7 @@ written for each solve (`ModelGenerator`, `DataGenerator`):
   served worst-off first, then the total, with equals separated by the draw. Leftovers of
   either kind go to the leftovers round.
 
-The solvers work on plain data (`LotteryManifest`, `LotterySpec`), never on models.
+The solvers work on plain data (`DataObjects/LotteryManifest`, `DataObjects/LotterySpec`), never on models.
 `config/lottery.php` names the solver (`glpk`; `random` and `test` exist for development)
 and GLPK's time limits.
 
@@ -92,3 +92,28 @@ who started it by name.
 Only exceptionally: an admin invalidates a completed run, giving a reason (10 to 1000 characters); sent twice at once, it happens once. Every unit is
 freed, the run becomes `invalidated` (who, when, why: shown to everyone in the project,
 and notified), and the lottery can run again, as a new run with its own record.
+
+## Open lotteries
+
+The `sorteo` variant (`variants/sorteo.yaml`, landing `Open/Landing`) offers only open
+lotteries: anyone creates one, without an account, shares its link (`/l/<slug>`, ten random
+characters), and whoever has it joins with a name and ranks what it distributes; its
+organizer runs it, once (`OpenLotteryService`, `OpenLotteryController`). The run, the
+solver and the record are the ones above: an open lottery is another `LotteryHost`, with one
+group, its people as participants and its items as items.
+
+- **Tables**: `open_lotteries` (name, what it distributes, the organizer's key),
+  `open_lottery_items`, `open_lottery_participants` (name, key, what the run gave them) and
+  `open_lottery_rankings`; its runs are `lottery_runs` rows with `open_lottery_id` instead
+  of a project.
+- **Who is who**: there are no accounts. Creating a lottery gives its organizer a secret, and
+  joining gives each person theirs; only their hashes are stored. A browser keeps them in
+  encrypted cookies scoped to the lottery's path (`OpenLotteryVisitor`), and the personal
+  links (`/l/<slug>/me/<key>`, `/l/<slug>/organize/<key>`) make another browser theirs.
+- **Limits** (`config/limits.php`, `open_lottery`): 50 participants and 100 items by default;
+  names of 80, 40 and 60 characters for the lottery, its items' kind and each item or person.
+- **Kept**: a lottery untouched for 90 days (`open_lottery.kept_days`) is deleted with
+  everything in it (`PurgeStaleOpenLotteries`). Its privacy page is
+  `resources/views/legal/<locale>/privacy.open-lottery.html`.
+- **Its record**: once run, `/l/<slug>/record.json` gives everyone with the link the people,
+  their rankings, what each received and the whole audit trail.

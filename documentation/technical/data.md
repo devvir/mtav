@@ -53,7 +53,7 @@ to what; and signing in, out, failing to, resetting a password. Never what peopl
 
 ## The error log
 
-Free and kept by the app itself (`ErrorLog`, `error_log`): each error the app reports,
+Free and kept by the app itself (`ErrorLog` writes it, `ErrorEntry` reads it, table `error_log`): each error the app reports,
 once per cause (its class and the app's own line that led to it; for a query, the query
 too), counted each time it comes back, with the address and the person when there was
 one. Secrets stay out: the address has no query string and no token or key, a failed
@@ -86,7 +86,7 @@ Three copies, by three means:
 - **Before every deploy**, the environment's database is dumped on its server
   (`/mtav/<environment>/backups/`, the last 20 kept).
 - **Every night** (06:00 UTC), each server sends the database and the uploaded files of
-  every environment with a release live to S3 (`mtav-backups`, from
+  every environment with a release live to S3 (the `mtav-backups-<account>` bucket, from
   `infra/aws/main/server/backups.sh`, through the gate: `backup <environment> database|files`),
   to `<server>/<environment>/<day>/` in a bucket the servers can write to but never read
   from or delete from (`infra/aws/main/backups.tf`). The bucket keeps every copy five

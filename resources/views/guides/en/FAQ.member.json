@@ -50,6 +50,10 @@
     {
       "question": "I changed my email and nothing happened.",
       "answer": "We sent a confirmation link to the new address. Your account keeps the old one until you open it."
+    },
+    {
+      "question": "I forgot my password.",
+      "answer": "On the sign-in page, tap Forgot your password? and type your email: a link to choose a new one reaches you, valid for an hour. Changing it signs you out on your other devices."
     }
   ]
 }

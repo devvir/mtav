@@ -50,6 +50,10 @@
     {
       "question": "Cambié mi correo y no pasó nada.",
       "answer": "Te mandamos un enlace de confirmación a la dirección nueva. Tu cuenta sigue con la anterior hasta que lo abras."
+    },
+    {
+      "question": "Olvidé mi contraseña.",
+      "answer": "En la entrada, toca ¿Olvidaste tu contraseña? y escribe tu correo: te llega un enlace para elegir una nueva, que vale una hora. Al cambiarla, se cierra tu sesión en los demás dispositivos."
     }
   ]
 }

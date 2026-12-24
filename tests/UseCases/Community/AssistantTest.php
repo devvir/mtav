@@ -752,6 +752,18 @@ it('knows what everyone sees of the road to the lottery, and no hour', function 
         ->toContain(now()->addWeek()->toDateString())->not->toContain(now()->addWeek()->toTimeString());
 });
 
+it('is told the app\'s own name, and reads the guides as words only', function () {
+    config(['app.name' => 'Cooperativa Digital']);
+    $brain = brainAnswering(['text' => 'Ok', 'actions' => []]);
+
+    askAssistant($this->admin, $this->project);
+
+    expect($brain->asked[0]['instructions'])->toContain('You are the Assistant of Cooperativa Digital')
+        ->toContain('the Cooperativa Digital team')
+        ->not->toContain('{app}')->not->toContain('MTAV')
+        ->not->toMatch('/\(\d+\)/')->not->toContain('<strong>');
+});
+
 describe('Outside any project', function () {
     beforeEach(function () {
         $this->outsider = aUser(['firstname' => 'Luz']);

@@ -121,8 +121,16 @@ while there are any, or invitations on their way to some.
 
 Forum, chat, the Assistant (only with the chat), gallery, files and events are on or off per
 project (`feature_choices`, `ProjectFeature`; `EnsureFeature` on their routes). Off, a feature
-is hidden and keeps what it holds. The lottery stays. Each variant of the app ([variants](../planning/variants.md)) decides which of these a
-project is even offered (see the plan).
+is hidden and keeps what it holds. The lottery stays. Each variant of the app (`variant.example.yaml`) decides which of these a
+project is even offered.
+
+**Adding a feature** a project can turn on or off: its case in `ProjectFeature`, its entry
+under `features:` in `variant.example.yaml` (and in each variant that offers it),
+`EnsureFeature` on its routes, its place in `Places` (the Assistant leads there only when it
+is on) and in the project's sidebar (`layouts/ProjectLayout.tsx`). **Adding a module** (a
+part of the app a variant may leave out entirely, `module:<name>`): every new route names
+the module it belongs to, or `tests/Arch/VariantsTest.php` refuses it; a variant lists its
+modules under `modules:`.
 
 **Archiving.** Removed events, files and forum topics are soft deleted (`Archivable`), and
 admins see and restore them from a switch on each page (`ArchiveService`). What nobody came to
@@ -255,3 +263,9 @@ its project, nor a blocked account, though both stay in it should they come back
   `resources/views/`. Other languages are written natively, never translated word for
   word. The language is the person's choice, else their browser's. Tests refuse a phrase
   missing from a language, and a phrase nothing says.
+- **Adding a language**: its line in `config/app.php` (`locales`, named in itself); every
+  phrase in `lang/<locale>.json`; every file of `lang/en/` in `lang/<locale>/`, with the same
+  keys and the same `:blanks`; the five files of `resources/views/guides/<locale>/` with their
+  pictures (`public/images/guide/<locale>/`, taken by `scripts/guide-shots`); the privacy
+  pages of `resources/views/legal/<locale>/`; and the date picker's locale
+  (`components/forms/DateTimeField.tsx`). `tests/Arch/LanguagesTest.php` checks each of them.

@@ -50,6 +50,10 @@
     {
       "question": "Mudei meu e-mail e nada aconteceu.",
       "answer": "Enviamos um link de confirmação para o novo endereço. Sua conta continua com o antigo até você abrir o link."
+    },
+    {
+      "question": "Esqueci minha senha.",
+      "answer": "Na página de entrada, toque em Esqueceu sua senha? e digite o seu e-mail: chega um link para escolher uma nova, válido por uma hora. Ao trocá-la, você sai da conta nos outros dispositivos."
     }
   ]
 }

@@ -171,30 +171,33 @@ Servers are reached only through Systems Manager: no SSH, anywhere.
    front of the servers (`cloudfront` in `main.tf`); without it, each name leads straight
    to its server.
 2. **Each environment**: `/mtav/<environment>/.env` on its server (written there through
-   Systems Manager), from `deploy/env.example`: its ports (as in `main.tf`), a new
-   `APP_KEY`, database password and Reverb keys. An environment
-   on demo data (dev, and staging) needs `MTAV_FRESH_ALLOWED=true` and `DEMO_PASSWORD`,
-   the demo accounts' password (`superadmin@example.com`, `admin@example.com`,
-   `member@example.com`, …). An environment without demo data needs its owner, its first
-   superadmin: `APP_OWNER`, as `'name:email:password hash'` (single quotes: a hash holds `$`; the
-   password itself is never written down), taken while it has
-   no account at all; until
-   then the site shows only that it is under construction. Where demo data is seeded,
-   its first account is the owner. Signing in with
-   Google needs `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, from a Google Cloud OAuth
-   client (Web application) whose authorised redirect URIs include
-   `<APP_URL>/auth/google/callback` (one client serves every environment, each with its
-   own URI); without them the option is not offered. Dev's `.env` is read by whatever
-   branch is deployed there, and any branch can use what it holds: it holds no
-   `GITHUB_DEPLOY_TOKEN` (which could start any workflow, production's too) and no secret
-   another environment shares (a mail password, an API key), only dev's own. Notifications on devices need
-   `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`, a pair of its own per environment
-   (`php artisan push:keys`). `CONTACT_EMAIL` is whom the privacy page tells people to
-   write to (else the owner). The
-   console's Deployments page needs `DEPLOYERS` (the superadmins who may deploy, by
-   email) and `GITHUB_DEPLOY_TOKEN` (a fine-grained token for this repository only:
-   Actions read and write; Deployments, Contents and Metadata read); without either,
-   the page is hidden.
+   Systems Manager), from `deploy/env.example`:
+   - its ports (as in `main.tf`), a new `APP_KEY`, database password and Reverb keys;
+   - on demo data (dev, and staging): `MTAV_FRESH_ALLOWED=true` and `DEMO_PASSWORD`, the
+     demo accounts' password (`superadmin@example.com`, `admin@example.com`,
+     `member@example.com`, …); the first demo account is the owner;
+   - without demo data: its owner, its first superadmin, as `APP_OWNER`
+     (`'name:email:password hash'`, in single quotes: a hash holds `$`; the password itself is
+     never written down), taken while it has no account at all; until then the site shows only
+     that it is under construction. Later superadmins are made from the shell with
+     `php artisan mtav:superadmin <email>` (`--revoke` takes the role away), or from the
+     console;
+   - signing in with Google: `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, from a Google Cloud
+     OAuth client (Web application) whose authorised redirect URIs include
+     `<APP_URL>/auth/google/callback` (one client serves every environment, each with its own
+     URI); without them the option is not offered;
+   - notifications on devices: `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`, a pair of its own per
+     environment (`php artisan push:keys`);
+   - `CONTACT_EMAIL`: whom the privacy page tells people to write to (else the owner);
+   - the console's Deployments page: `DEPLOYERS` (the superadmins who may deploy, by email) and
+     `GITHUB_DEPLOY_TOKEN` (a fine-grained token for this repository only: Actions read and
+     write; Deployments, Contents and Metadata read); without either, the page is hidden.
+
+   Dev's `.env` is read by whatever branch is deployed there, and any branch can use what it
+   holds: it holds no secret another environment shares (a mail password, an API key), only
+   dev's own. No environment where the demo accounts sign in without a password (dev,
+   staging) holds `GITHUB_DEPLOY_TOKEN`, which could start any workflow, production's too;
+   there the Deployments page stays hidden, and a demo account may never deploy anywhere.
 3. **The proxy in front** (written by the server's `mtav-front`): each name to its
    environment's ports, the websocket path (`/app`) to `MTAV_WS_PORT`, the rest to
    `MTAV_WEB_PORT`, with `X-Forwarded-For` and `X-Forwarded-Proto` set. The app ignores

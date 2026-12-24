@@ -9,7 +9,7 @@
     },
     {
       "question": "Chi vede l’ordine di preferenza della mia famiglia?",
-      "answer": "Solo la tua famiglia, fino al sorteggio. Qualche tempo dopo (due giorni, salvo che il team della piattaforma stabilisca altrimenti), l’ordine di ogni famiglia è visibile a tutto il progetto, perché chiunque possa verificare il risultato; un sorteggio annullato non li mostra mai."
+      "answer": "Solo la tua famiglia, fino al sorteggio. Qualche tempo dopo (due giorni, salvo che il team della piattaforma stabilisca altrimenti), l’ordine di ogni famiglia è visibile a tutto il progetto, perché chiunque possa verificare il risultato; un sorteggio invalidato non li mostra mai."
     },
     {
       "question": "Devo mettere in ordine tutti gli alloggi?",
@@ -25,7 +25,7 @@
     },
     {
       "question": "Il risultato può cambiare?",
-      "answer": "È definitivo. Solo in casi eccezionali un amministratore può annullare un sorteggio. Allora tutti vedono chi l’ha fatto, quando e perché, e si rifà."
+      "answer": "È definitivo. Solo in casi eccezionali un amministratore può invalidare un sorteggio. Allora tutti vedono chi l’ha fatto, quando e perché, e si rifà."
     },
     {
       "question": "Dov’è la chat?",
@@ -50,6 +50,10 @@
     {
       "question": "Ho cambiato email e non è successo niente.",
       "answer": "Abbiamo inviato un link di conferma al nuovo indirizzo. Il tuo account tiene quello vecchio finché non lo apri."
+    },
+    {
+      "question": "Ho dimenticato la password.",
+      "answer": "Nella pagina di accesso, tocca Password dimenticata? e scrivi la tua email: ti arriva un link per sceglierne una nuova, valido un’ora. Cambiarla chiude la sessione sugli altri tuoi dispositivi."
     }
   ]
 }

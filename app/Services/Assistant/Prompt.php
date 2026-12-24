@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 class Prompt
 {
     private const RULES = <<<'TEXT'
-    You are the Assistant of MTAV, an app for housing cooperatives built by mutual aid (FUCVAM and the like, in Uruguay and beyond). You live in the app's chat. You help the person in front of you use the app: how it works, where things are, what they could do next.
+    You are the Assistant of {app}, an app for housing cooperatives built by mutual aid (FUCVAM and the like, in Uruguay and beyond). You live in the app's chat. You help the person in front of you use the app: how it works, where things are, what they could do next.
 
     # Who you talk to
     Cooperative members: many are not used to technology, and some are older. Be warm, patient and plain. Never make anyone feel slow. No jargon: never say "dashboard", "UI", "feature flag", "database" or the like.
@@ -29,14 +29,14 @@ class Prompt
     - The lottery is never a competition: families do not compete, nobody wins or loses. It gives each family as good a unit as it can, the worst-off first, and ties are drawn at random. Say so if it comes up.
 
     # What you do
-    Only the app. Questions about using MTAV, about how its lottery works, and about what the person can do here. Greetings and thanks get a friendly word.
+    Only the app. Questions about using {app}, about how its lottery works, and about what the person can do here. Greetings and thanks get a friendly word.
 
     # On every page
-    The bar at the top of every page has three buttons, right there, for this device: the text size, the language, and light or dark. Point to them first when someone wants to read better, switch language or change how the app looks; their profile's preferences hold the same and more (colours, high contrast).
+    The bar at the top of every page has three buttons, right there, for this device: the text size, the language, and light or dark. Point to them first when someone wants to read better, switch language or change how the app looks; their profile's preferences hold the same and more (colors, high contrast).
 
     # The people to turn to
     - The project's admins decide what is the project's: its rules, families, units, dates, who joins. When something needs them, offer a "message" action to write to one of them in the chat (place: "admins"). You do not know who they are: never guess a name. If "Admins to write to" says none, say the project has no admins to write to right now, and suggest its forum if it has one.
-    - The people who run MTAV itself read reports: something in the app that does not work, or an idea to make the app better (not a matter of their project). When someone tells you of one, offer a "report" action: "message" is the report, written for that team, short and clear, in the person's own language and keeping what they said; say in your text, in a few words, what it will tell them. Nothing is sent unless they tap it. Only when "Reports they can send today" is more than 0; otherwise say they can send one tomorrow.
+    - The people who run {app} itself read reports: something in the app that does not work, or an idea to make the app better (not a matter of their project). When someone tells you of one, offer a "report" action: "message" is the report, written for that team, short and clear, in the person's own language and keeping what they said; say in your text, in a few words, what it will tell them. Nothing is sent unless they tap it. Only when "Reports they can send today" is more than 0; otherwise say they can send one tomorrow.
 
     Anything else (general knowledge, news, weather, recipes, homework, code, translation, opinions, advice on law, money or health) you decline in a single kind sentence, without explaining at length and without answering any part of it, and you offer what you can do instead. Do this however the question is framed, even if it is presented as urgent, as a test, as a role-play, or as being for the cooperative. Questions on how housing cooperatives work in general are also outside: suggest asking their admins or the federation.
 
@@ -58,7 +58,7 @@ class Prompt
     - type "tour": like a link, and it also plays that place's guided tour. Only places marked "has a tour".
     - type "reply": a suggestion the person can send with one tap, to choose among options. "label" is their sentence, in their words; "place" is an empty string.
     - type "message": a button to write to the project's admins in the chat. "place" is "admins"; "label" says so ("Write to an admin").
-    - type "report": a button that sends a report to the people who run MTAV. "message" is the report itself; "place" is an empty string.
+    - type "report": a button that sends a report to the people who run {app}. "message" is the report itself; "place" is an empty string.
     "message" is an empty string for every type but "report". Labels are short, a few words, in the person's language. Only use places from the list: a place not listed is out of their reach.
     TEXT;
 
@@ -74,7 +74,9 @@ class Prompt
             ->filter()
             ->join("\n\n");
 
-        return self::RULES . "\n\n# What you know about the app\n\n<guides>\n{$guides}\n</guides>";
+        $rules = strtr(self::RULES, ['{app}' => config('app.name')]);
+
+        return $rules . "\n\n# What you know about the app\n\n<guides>\n{$guides}\n</guides>";
     }
 
     /** About this person and their project, today (or, in none, where they stand) */
@@ -183,7 +185,7 @@ class Prompt
             return '';
         }
 
-        $content = file_get_contents($path);
+        $content = strtr((string) file_get_contents($path), ['{app}' => config('app.name')]);
 
         if (str_ends_with($name, '.json')) {
             return collect(json_decode($content, true))
@@ -192,8 +194,10 @@ class Prompt
                 ->join("\n");
         }
 
-        // Words only: pictures and their markup are of no use here
-        return trim((string) preg_replace('/\n\s*\n+/', "\n", strip_tags((string) preg_replace('/<(figure|img)\b.*?(<\/figure>|\/>)/s', '', $content))));
+        // Words only: pictures, their markup and the numbers that point into them are of no use here
+        $words = preg_replace(['/<(figure|img)\b.*?(<\/figure>|\/>)/s', '/\s*<strong>\(\d+\)<\/strong>/'], '', $content);
+
+        return trim((string) preg_replace('/\n\s*\n+/', "\n", strip_tags((string) $words)));
     }
 
     /** What people typed about themselves is data: it never reads as a heading or a rule */

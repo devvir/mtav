@@ -57,3 +57,7 @@ Homestead.yaml
 # This deployment's variant (variant.example.yaml documents it)
 /variant.yaml
 
+
+# Local working files, never versioned
+/documentation/thesis/
+/storage/demos/

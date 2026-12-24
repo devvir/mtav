@@ -11,9 +11,9 @@ Statistics and charts of how long the lottery's solver takes, by instance size a
    virtual environment). Charts and summaries land in `output/`: per file, per size, and
    compared (`output/` is not committed: measurements belong to the machine that made them).
 
-The reference series (November 2026, one machine): 1 000 runs per size up to 100 (1 000 at 150
-too for random), 100 runs at 150–500, for the four scenarios; 10 000 runs per size at 5, 10, 20,
-25 and 30 for the original method, timeout 30 s.
+A reference series is taken on one machine, so its times compare: 1 000 runs per size up to 100
+(1 000 at 150 too for random), 100 runs at 150–500, for the four scenarios; 10 000 runs per size
+at 5, 10, 20, 25 and 30 for the original method, timeout 30 s.
 
 One file: `python cli.py analyze ../../storage/benchmarks/glpk_random_30.csv`
 (`python cli.py --help` lists the rest).
