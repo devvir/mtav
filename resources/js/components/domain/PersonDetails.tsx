@@ -1,12 +1,14 @@
 import { DateTime } from '@/components/feedback/DateTime';
 import { MembershipForm } from '@/components/forms/MembershipForm';
 import { PersonAvatar } from '@/design';
-import { confirm } from '@/lib/dialogs';
 import { route } from '@/lib/route';
 import { toast } from '@/lib/toasts';
 import { _, _nodes } from '@/lib/translations';
+import { useEditing } from '@/lib/useEditing';
+import { useProject } from '@/lib/useProject';
+import { useRemoval } from '@/lib/useRemoval';
 import type { Person, Ref } from '@/types/models';
-import { Link, router, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { Anchor, Badge, Button, Divider, Group, Stack, Text, Tooltip } from '@mantine/core';
 import {
   IconId,
@@ -17,7 +19,6 @@ import {
   IconUserDown,
   IconUserMinus,
 } from '@tabler/icons-react';
-import { useState } from 'react';
 
 /**
  * Someone in the project: their family and role, about them, how to reach them. Their own
@@ -38,57 +39,60 @@ export function PersonDetails({
   families: Ref[] | null;
 }) {
   const { props } = usePage();
+  const project = useProject();
   const isMe = props.auth.user?.id === person.id;
   const isSuperadmin = props.auth.user?.is_superadmin ?? false;
-  const [editing, setEditing] = useState(false);
+  const { editing, edit, done } = useEditing();
+  const removal = useRemoval();
 
-  const remove = async () => {
-    const ok = await confirm({
-      title: _('Remove {name} from the project?', { name: person.name }),
-      message: _('Their account stays; they just stop taking part in this project.'),
-      confirmLabel: _('Remove'),
-      danger: true,
-    });
-    if (ok) router.delete(route('manage.people.destroy', person.id), { onError: showRefusal });
-  };
+  const remove = () =>
+    void removal.remove(
+      route('manage.people.destroy', person.id),
+      {
+        title: _('Remove {name} from the project?', { name: person.name }),
+        message: _('Their account stays; they just stop taking part in this project.'),
+        confirmLabel: _('Remove'),
+      },
+      { onError: showRefusal },
+    );
 
-  const leave = async () => {
-    const project = props.project!.name;
-    const ok = await confirm({
-      title: _('Leave {project}?', { project }),
-      message: _('You will stop seeing the project. Someone has to invite you again to come back.'),
-      confirmLabel: _('Leave the project'),
-      danger: true,
-    });
-    if (ok) router.delete(route('membership.leave'), { onError: showRefusal });
+  const leave = () => {
+    void removal.remove(
+      route('membership.leave'),
+      {
+        title: _('Leave {project}?', { project: project.name }),
+        message: _(
+          'You will stop seeing the project. Someone has to invite you again to come back.',
+        ),
+        confirmLabel: _('Leave the project'),
+      },
+      { onError: showRefusal },
+    );
   };
 
   // Giving the role up: they stay in their family, or as a guest; with neither, they leave
-  const renounce = async () => {
-    const project = props.project!;
+  const renounce = () => {
     const leaves = !person.family && !project.allows_guests;
-    const ok = await confirm({
-      title: _('Stop being an admin of {project}?', { project: project.name }),
-      message: person.family
-        ? _('You stay in the project, in the {family} family.', { family: person.family.name })
-        : leaves
-          ? _(
-              'You have no family here and the project takes no guests, so you would leave the project. Someone has to invite you again to come back.',
-            )
-          : _('You stay in the project, as a guest.'),
-      confirmLabel: leaves ? _('Leave the project') : _('Give the role up'),
-      danger: true,
-    });
-    if (ok)
-      router.delete(route('membership.renounce'), {
-        data: { leave: leaves },
-        onError: showRefusal,
-      });
+    void removal.remove(
+      route('membership.renounce'),
+      {
+        title: _('Stop being an admin of {project}?', { project: project.name }),
+        message: person.family
+          ? _('You stay in the project, in the {family} family.', { family: person.family.name })
+          : leaves
+            ? _(
+                'You have no family here and the project takes no guests, so you would leave the project. Someone has to invite you again to come back.',
+              )
+            : _('You stay in the project, as a guest.'),
+        confirmLabel: leaves ? _('Leave the project') : _('Give the role up'),
+      },
+      { data: { leave: leaves }, onError: showRefusal },
+    );
   };
 
   // Editing replaces the details in the same dialog (one dialog at a time)
   if (editing && families)
-    return <MembershipForm person={person} families={families} onDone={() => setEditing(false)} />;
+    return <MembershipForm person={person} families={families} onDone={done} />;
 
   return (
     <>
@@ -163,7 +167,7 @@ export function PersonDetails({
               {person.is_admin ? (
                 <Tooltip
                   label={_('You are the only admin: make someone else an admin first.')}
-                  disabled={props.project?.can.renounce}
+                  disabled={project.can.renounce}
                   events={{ hover: true, focus: true, touch: true }}
                   withinPortal
                 >
@@ -171,8 +175,8 @@ export function PersonDetails({
                     variant="subtle"
                     leftSection={<IconUserDown size={18} />}
                     onClick={renounce}
-                    data-disabled={!props.project?.can.renounce || undefined}
-                    aria-disabled={!props.project?.can.renounce || undefined}
+                    data-disabled={!project.can.renounce || undefined}
+                    aria-disabled={!project.can.renounce || undefined}
                   >
                     {_('Give the admin role up')}
                   </Button>
@@ -194,11 +198,7 @@ export function PersonDetails({
         <>
           <Divider my="lg" />
           <Group gap="sm" justify="flex-end">
-            <Button
-              variant="default"
-              leftSection={<IconUserCog size={18} />}
-              onClick={() => setEditing(true)}
-            >
+            <Button variant="default" leftSection={<IconUserCog size={18} />} onClick={edit}>
               {_('Change role or family')}
             </Button>
             {!isMe && (!person.is_admin || isSuperadmin) ? (

@@ -9,12 +9,13 @@ import { ShareFilesForm, type UploadLimits } from '@/components/forms/ShareFiles
 import { InfoTip } from '@/components/help/InfoTip';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { EmptyState } from '@/design';
-import { useAddressedDialog } from '@/lib/addressedDialog';
 import { megabytes } from '@/lib/app';
-import { useDetailsInAddress } from '@/lib/detailsInAddress';
 import { useProjectChanges } from '@/lib/realtime';
 import { route } from '@/lib/route';
 import { _ } from '@/lib/translations';
+import { useAddressedDialog } from '@/lib/useAddressedDialog';
+import { useDetailsInAddress } from '@/lib/useDetailsInAddress';
+import { useProject } from '@/lib/useProject';
 import type { Media, Paginated } from '@/types/models';
 import { usePage } from '@inertiajs/react';
 import { Button, Group, Modal, Progress, Text } from '@mantine/core';
@@ -51,7 +52,7 @@ export default function MediaIndex({
   carousel,
 }: Props) {
   const details = useDetailsInAddress('file', ['carousel']);
-  const features = usePage().props.project!.features;
+  const features = useProject().features;
   const canUpload = usePage().props.project?.can.upload;
   const sharing = useAddressedDialog('share', Boolean(upload));
   useProjectChanges({ media: ['media', 'storage', 'file', 'carousel'] });

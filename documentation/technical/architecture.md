@@ -26,8 +26,8 @@ three tabs that are pages of their own.
 
 Small things (a person, a family, a unit, an event, a file) open in a dialog over their
 list, with the item in the address (`?person=19`, `?family=`, `?unit=`, `?event=`,
-`?file=`; `lib/detailsInAddress.ts`): links open them, the back button closes them.
-Dialogs that add something open from the address too (`?new=1`; `lib/addressedDialog.ts`).
+`?file=`; `lib/useDetailsInAddress.ts`): links open them, the back button closes them.
+Dialogs that add something open from the address too (`?new=1`; `lib/useAddressedDialog.ts`).
 
 Sign-up answers the same whether or not the address has an account, and signs nobody in: an
 email either way (the link that confirms a new account, or, to an existing one, where to sign
@@ -241,8 +241,11 @@ its project, nor a blocked account, though both stay in it should they come back
 - **Live updates**: `useProjectChanges({ resource: [props] })` reloads what changed
   elsewhere (models announce changes with `BroadcastsProjectChanges`). Each request names
   the page's websocket connection (`X-Socket-ID`), and a change is announced to every page
-  but that one: the person's other tabs and devices follow too. A page back from a lost
-  connection reloads once, for what it missed.
+  but that one: the person's other tabs and devices follow too. Every live reload waits a
+  random moment, up to two seconds, and changes arriving meanwhile join it
+  (`lib/realtime/spread.ts`), so a change seen by many pages never reaches the server from all
+  of them at once. A page back from a lost connection reloads only the props it follows; after
+  a gap longer than a minute, or of unknown length, the whole page.
 - **Offline**: the service worker (`public/sw.js`) keeps each page as last loaded and
   answers with it when the server cannot be reached; the page says so and holds every
   change (`lib/offline.ts`). The app's own files are kept until a newer build no longer

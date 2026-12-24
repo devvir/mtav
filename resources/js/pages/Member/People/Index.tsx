@@ -4,14 +4,15 @@ import { PersonDetails } from '@/components/domain/PersonDetails';
 import { Pagination } from '@/components/feedback/Pagination';
 import { InfoTip } from '@/components/help/InfoTip';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { useDetailsInAddress } from '@/lib/detailsInAddress';
 import { setFilter } from '@/lib/listFilters';
 import { activeFilters, useLocalFilters } from '@/lib/localList';
 import { useProjectChanges } from '@/lib/realtime';
 import { route } from '@/lib/route';
 import { _ } from '@/lib/translations';
+import { useDetailsInAddress } from '@/lib/useDetailsInAddress';
+import { useProject } from '@/lib/useProject';
 import type { Paginated, Person, Ref } from '@/types/models';
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { Button, Group, Modal, NativeSelect, SimpleGrid, Text } from '@mantine/core';
 import { IconMail } from '@tabler/icons-react';
 
@@ -35,7 +36,7 @@ export default function PeopleIndex({
 }) {
   const details = useDetailsInAddress('person');
   useProjectChanges({ people: ['people', 'person'] });
-  const project = usePage().props.project!;
+  const project = useProject();
   const canManage = project.can.manage;
   const [local, setLocal] = useLocalFilters(filters);
   const narrow = <K extends keyof typeof filters>(key: K, value: (typeof filters)[K]) =>

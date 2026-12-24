@@ -1,8 +1,8 @@
 import { DateTime } from '@/components/feedback/DateTime';
 import { detailsQuery } from '@/lib/listFilters';
 import { route, routeIs } from '@/lib/route';
-import { useRsvp } from '@/lib/rsvp';
 import { _, languageTag } from '@/lib/translations';
+import { useRsvp } from '@/lib/useRsvp';
 import type { ProjectEvent } from '@/types/models';
 import { Link } from '@inertiajs/react';
 import { Anchor, Badge, Card, Group } from '@mantine/core';

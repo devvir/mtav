@@ -146,6 +146,13 @@ export const themeFor = (
   });
 
 /**
+ * Every colour's parts in a scheme, by name: Mantine's and the palette's, those the tokens
+ * name among them
+ */
+type Colours = Record<string, SchemeColours> &
+  Record<'brand' | 'accent' | 'green' | 'yellow' | 'red' | 'blue', SchemeColours>;
+
+/**
  * MTAV's tokens, as CSS variables, for light and dark: what every page is drawn with.
  * `--mtav-*` only; pages never name a colour. High contrast drops what is translucent or
  * glows, and draws lines and quiet text at full strength.
@@ -155,13 +162,13 @@ export const tokensFor = (palette: Palette, highContrast: boolean): CSSVariables
   const { dark: _greys, ...defaults } = DEFAULT_THEME.colors;
   const all = { ...defaults, brand: palette.brand, accent: palette.accent };
   const darkSurface = highContrast ? '#000000' : '#1a1715';
-  const colours = (scheme: 'light' | 'dark') =>
+  const colours = (scheme: 'light' | 'dark'): Colours =>
     Object.fromEntries(
       Object.entries(all).map(([name, tuple]) => [
         name,
         schemeColours(tuple, scheme, scheme === 'light' ? '#ffffff' : darkSurface),
       ]),
-    ) as Record<string, SchemeColours>;
+    ) as Colours;
   const light = colours('light');
   const dark = colours('dark');
   const variables = (set: Record<string, SchemeColours>) =>
@@ -189,16 +196,16 @@ export const tokensFor = (palette: Palette, highContrast: boolean): CSSVariables
       '--mtav-muted': highContrast ? '#14110f' : '#5e5751',
       '--mantine-color-dimmed': highContrast ? '#14110f' : '#5e5751',
       // The brand and the tones as text and lines: shades that read on their own tints
-      '--mtav-brand': light.brand!.text,
+      '--mtav-brand': light.brand.text,
       '--mtav-on-brand': '#ffffff',
-      '--mtav-brand-soft': light.brand!.light,
-      '--mtav-accent': light.accent!.text,
-      '--mtav-accent-soft': light.accent!.light,
-      '--mtav-positive': light.green!.text,
-      '--mtav-warning': light.yellow!.text,
-      '--mtav-negative': light.red!.text,
-      '--mantine-color-error': light.red!.text,
-      '--mtav-info': light.blue!.text,
+      '--mtav-brand-soft': light.brand.light,
+      '--mtav-accent': light.accent.text,
+      '--mtav-accent-soft': light.accent.light,
+      '--mtav-positive': light.green.text,
+      '--mtav-warning': light.yellow.text,
+      '--mtav-negative': light.red.text,
+      '--mantine-color-error': light.red.text,
+      '--mtav-info': light.blue.text,
       '--mtav-glow': highContrast
         ? 'none'
         : `radial-gradient(1100px 520px at 8% -10%, color-mix(in srgb, ${palette.accent[3]} 22%, transparent), transparent 70%), radial-gradient(900px 480px at 95% -14%, color-mix(in srgb, ${palette.brand[3]} 26%, transparent), transparent 70%)`,
@@ -222,16 +229,16 @@ export const tokensFor = (palette: Palette, highContrast: boolean): CSSVariables
       '--mtav-text': highContrast ? '#ffffff' : '#eeece9',
       '--mtav-muted': highContrast ? '#ffffff' : '#a39c94',
       '--mantine-color-dimmed': highContrast ? '#ffffff' : '#a39c94',
-      '--mtav-brand': dark.brand!.text,
+      '--mtav-brand': dark.brand.text,
       '--mtav-on-brand': '#ffffff',
-      '--mtav-brand-soft': dark.brand!.light,
-      '--mtav-accent': dark.accent!.text,
-      '--mtav-accent-soft': dark.accent!.light,
-      '--mtav-positive': dark.green!.text,
-      '--mtav-warning': dark.yellow!.text,
-      '--mtav-negative': dark.red!.text,
-      '--mantine-color-error': dark.red!.text,
-      '--mtav-info': dark.blue!.text,
+      '--mtav-brand-soft': dark.brand.light,
+      '--mtav-accent': dark.accent.text,
+      '--mtav-accent-soft': dark.accent.light,
+      '--mtav-positive': dark.green.text,
+      '--mtav-warning': dark.yellow.text,
+      '--mtav-negative': dark.red.text,
+      '--mantine-color-error': dark.red.text,
+      '--mtav-info': dark.blue.text,
       '--mtav-glow': highContrast
         ? 'none'
         : `radial-gradient(1100px 520px at 8% -10%, color-mix(in srgb, ${palette.accent[6]} 10%, transparent), transparent 70%), radial-gradient(900px 480px at 95% -14%, color-mix(in srgb, ${palette.brand[6]} 12%, transparent), transparent 70%)`,

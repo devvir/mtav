@@ -17,7 +17,7 @@ export const formatDate = (value: string, time = true) =>
   }).format(new Date(value));
 
 /** How far a moment is from now: "in 3 days", "yesterday" */
-export function formatRelative(value: string) {
+function formatRelative(value: string) {
   const seconds = (new Date(value).getTime() - Date.now()) / 1000;
   const [unit, size] = UNITS.find(([, span]) => Math.abs(seconds) >= span) ?? ['second', 1];
 

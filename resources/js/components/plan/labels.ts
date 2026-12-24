@@ -50,3 +50,29 @@ export function labelSpot(polygon: Point[], text: string, covers: Point[][]): Po
   const near = ([x, y]: Point) => Math.hypot(x - middle[0], y - middle[1]);
   return spots.sort((a, b) => near(a) - near(b)).find(clear) ?? null;
 }
+
+/** What a shape with nothing over it (or one being dragged) keeps its name clear of */
+export const NO_COVERS: Point[][] = [];
+
+/**
+ * The shapes drawn over each of a floor's shapes (listed bottom to top), by key: what its
+ * name keeps clear of. A shape whose covers are what they were keeps the same list (what
+ * spares redrawing it), so that only shapes something moved over or off place their names
+ * again.
+ */
+export function coversOf(
+  shown: { key: string; polygon: Point[] }[],
+  before: Map<string, Point[][]> = new Map(),
+): Map<string, Point[][]> {
+  const covers = new Map<string, Point[][]>();
+  shown.forEach(({ key }, index) => {
+    const over = shown.slice(index + 1).map((above) => above.polygon);
+    const kept = before.get(key);
+    const same =
+      kept !== undefined &&
+      kept.length === over.length &&
+      kept.every((polygon, at) => polygon === over[at]);
+    covers.set(key, same ? kept : over.length ? over : NO_COVERS);
+  });
+  return covers;
+}

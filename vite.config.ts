@@ -25,6 +25,26 @@ export default defineConfig(({ mode }) => {
       },
     },
 
+    // The libraries apart from the app, each in a chunk of its own: a deploy that changes
+    // only the app leaves them cached. The date pickers come only with the forms using them
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+              { name: 'mantine', test: /node_modules[\\/]@mantine[\\/](?!dates[\\/])/ },
+              { name: 'mantine-dates', test: /node_modules[\\/](@mantine[\\/]dates|dayjs)[\\/]/ },
+              {
+                name: 'inertia',
+                test: /node_modules[\\/](@inertiajs|pusher-js|laravel-echo|@laravel[\\/]echo-react)[\\/]/,
+              },
+            ],
+          },
+        },
+      },
+    },
+
     server: {
       host: '0.0.0.0',
       port: 5173,

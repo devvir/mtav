@@ -8,13 +8,13 @@ import { EventForm } from '@/components/forms/EventForm';
 import { InfoTip } from '@/components/help/InfoTip';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { EmptyState } from '@/design';
-import { useAddressedDialog } from '@/lib/addressedDialog';
-import { useDetailsInAddress } from '@/lib/detailsInAddress';
 import { useProjectChanges } from '@/lib/realtime';
 import { route } from '@/lib/route';
 import { _ } from '@/lib/translations';
+import { useAddressedDialog } from '@/lib/useAddressedDialog';
+import { useDetailsInAddress } from '@/lib/useDetailsInAddress';
+import { useProject } from '@/lib/useProject';
 import type { Paginated, ProjectEvent } from '@/types/models';
-import { usePage } from '@inertiajs/react';
 import { Button, Group, Modal, Stack } from '@mantine/core';
 import { IconCalendarOff, IconPlus } from '@tabler/icons-react';
 
@@ -29,7 +29,7 @@ interface Props {
 export default function EventsIndex({ events, filters, archive, event: shown }: Props) {
   const details = useDetailsInAddress('event');
   useProjectChanges({ events: ['events', 'event'] });
-  const canManage = usePage().props.project!.can.manage;
+  const canManage = useProject().can.manage;
   const creating = useAddressedDialog('new', canManage);
 
   return (

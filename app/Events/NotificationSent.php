@@ -20,8 +20,12 @@ class NotificationSent implements ShouldBroadcast
     use Dispatchable;
     use InteractsWithSockets;
 
+    /** Sent before and marked unread again (several of a kind told in one), rather than new */
+    public bool $again;
+
     public function __construct(public Notification $notification)
     {
+        $this->again = ! $notification->wasRecentlyCreated;
     }
 
     /**
@@ -48,9 +52,28 @@ class NotificationSent implements ShouldBroadcast
         return 'notification';
     }
 
+    /**
+     * What each open page needs to show it and count it, without asking the server: its words
+     * in every language (each reader shows their own) and who caused it (not shown to them,
+     * unless it was addressed to them alone).
+     *
+     * @return array<string, mixed>
+     */
     public function broadcastWith(): array
     {
-        // Only which one: each reader fetches it in their own language
-        return ['id' => $this->notification->id];
+        $notification = $this->notification;
+
+        return [
+            'id'         => $notification->id,
+            'type'       => $notification->type->value,
+            'target'     => $notification->target->value,
+            'by'         => $notification->triggered_by,
+            'again'      => $this->again,
+            'url'        => $notification->data['url'] ?? null,
+            'created_at' => $notification->created_at?->toJSON(),
+            'text'       => collect(array_keys(config('app.locales')))
+                ->mapWithKeys(fn (string $locale) => [$locale => $notification->text($locale)])
+                ->all(),
+        ];
     }
 }

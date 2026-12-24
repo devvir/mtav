@@ -16,12 +16,15 @@ const MAX_ZOOM = 8;
 /** How long the word on zooming stays */
 const HINT_MS = 1600;
 
-export const parseBox = (viewBox: string): Box => {
+const parseBox = (viewBox: string): Box => {
   const [x = 0, y = 0, w = 1, h = 1] = viewBox.split(' ').map(Number);
   return { x, y, w, h };
 };
 
-/** A box zoomed by `factor` around a point of the plan, kept within the whole */
+/**
+ * A box zoomed by `factor` around a point of the plan, kept within the whole (exported for its
+ * tests)
+ */
 export function zoomBox(view: Box, fit: Box, factor: number, [px, py]: [number, number]): Box {
   const w = Math.min(fit.w, Math.max(fit.w / MAX_ZOOM, view.w / factor));
   const scale = w / view.w;
@@ -31,7 +34,7 @@ export function zoomBox(view: Box, fit: Box, factor: number, [px, py]: [number, 
   );
 }
 
-/** A box moved so it never leaves the whole */
+/** A box moved so it never leaves the whole (exported for its tests) */
 export function keepWithin(view: Box, fit: Box): Box {
   return {
     ...view,

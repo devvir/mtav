@@ -7,8 +7,9 @@ import { matches } from '@/lib/localList';
 import { route } from '@/lib/route';
 import { toast } from '@/lib/toasts';
 import { _ } from '@/lib/translations';
+import { useProject } from '@/lib/useProject';
 import type { Ref } from '@/types/models';
-import { router, usePage } from '@inertiajs/react';
+import { router } from '@inertiajs/react';
 import { Alert, Badge, Button, Card, Group, Modal, SimpleGrid, Stack, Text } from '@mantine/core';
 import { useState } from 'react';
 
@@ -38,7 +39,7 @@ export default function OwnFamily({
   can_leave_family: boolean;
   locked: boolean;
 }) {
-  const project = usePage().props.project!;
+  const project = useProject();
   const [query, setQuery] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const waiting = families.find((family) => family.request && !family.request.declined_at);

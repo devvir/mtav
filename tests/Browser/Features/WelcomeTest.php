@@ -41,7 +41,7 @@ it('moves between signing in and signing up within the dialog', function () {
         ->click('[role="dialog"] >> text="Create an account"')
         ->assertPathIs('/register')
         ->assertPresent(inDialogField('firstname'))
-        ->click('[role="dialog"] [aria-label="Close"], [role="dialog"] .mantine-Modal-close')
+        ->click('[role="dialog"] [aria-label="Close"]')
         ->assertPathIs('/');
 });
 

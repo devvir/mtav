@@ -39,9 +39,11 @@ whoever receives it. Read state is per person.
 ## Live, on the open page
 
 `NotificationSent` is broadcast through Reverb on `users.{id}`, `projects.{id}` or
-`superadmins` (`routes/channels.php`, each checking access). It carries only which
-notification it is: the page fetches it in its reader's language and shows it as a
-toast, and the bell's count follows. A websocket server that is down never fails what
+`superadmins` (`routes/channels.php`, each checking access). It carries what the toast
+needs (the notification's id, its address, and its title and message in every language): the
+page shows it in its reader's language and adds one to the bell's count, which is counted
+exactly again when the bell opens. A notification sent again, and a project's notification
+reaching a superadmin, are looked up on the server instead. A websocket server that is down never fails what
 caused the notification.
 
 ## On devices, with the app closed

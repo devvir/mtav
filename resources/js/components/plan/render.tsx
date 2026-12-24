@@ -1,5 +1,5 @@
 import type { Point } from '@/types/models';
-import type { ReactNode, SVGProps } from 'react';
+import { memo, type ReactNode, type SVGProps } from 'react';
 import {
   Bays,
   CentreLine,
@@ -44,8 +44,10 @@ export function PlanGround({
 /**
  * One shape of the plan in its material. `fill` overrides the colour (a unit the reader
  * should notice); `color` is the one its admins chose, tinting units, buildings and others.
+ * Drawn again only when one of these changes (a shape keeps its `polygon` and `covers` lists
+ * while it stays put): dragging one shape redraws only that one.
  */
-export function PlanShape({
+export const PlanShape = memo(function PlanShape({
   id,
   seed,
   kind,
@@ -153,4 +155,4 @@ export function PlanShape({
       {children}
     </g>
   );
-}
+});

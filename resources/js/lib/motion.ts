@@ -1,5 +1,5 @@
 /** Whether the person asked their device for less motion */
-export const prefersStill = () =>
+const prefersStill = () =>
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

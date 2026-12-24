@@ -567,7 +567,7 @@ it('closes, saying who drew, when someone else holds the plan by then', function
 
     // Nothing keeps trying: the one message, and no more, a retry's wait later (run ahead on
     // the page's clock)
-    expect(runClock($page, 5500)->script('() => document.querySelectorAll(".mantine-Notification-root").length'))->toBeLessThan(2);
+    expect(runClock($page, 5500)->script('() => document.querySelectorAll("[data-toast]").length'))->toBeLessThan(2);
 });
 
 /** Whether a key pressed on an element was taken from the browser, by the editor */

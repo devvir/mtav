@@ -43,5 +43,5 @@ it('shows the calendar in Spanish, weeks from Monday', function () {
         ->assertSee(now()->locale('es')->translatedFormat('F Y'));
 
     // Weeks start on Monday ("lu", capitalized by the style)
-    expect(strtolower((string) $page->script("() => document.querySelector('th[class*=\"weekday\"]')?.textContent")))->toBe('lu');
+    expect(strtolower((string) $page->script("() => document.querySelector('[role=\"dialog\"] thead th')?.textContent")))->toBe('lu');
 });

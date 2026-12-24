@@ -85,8 +85,12 @@ RUN adduser -D -u 1000 mtav \
     && chown -R mtav:mtav storage bootstrap/cache /data/caddy /config/caddy /config/psysh
 USER mtav
 
+# The built assets are named after their content: browsers keep each for good, never asking
+# again (the manifest, outside assets/, is always asked for). The image's Caddyfile puts this
+# variable in its site block
 ENV SERVER_NAME=:8080 \
     SERVER_ROOT=/app/public \
+    CADDY_SERVER_EXTRA_DIRECTIVES='header /build/assets/* Cache-Control "public, max-age=31536000, immutable"' \
     APP_ENV=production \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr

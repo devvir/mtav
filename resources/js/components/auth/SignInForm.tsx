@@ -17,7 +17,7 @@ import {
 } from '@mantine/core';
 import { useState } from 'react';
 
-export type DemoRole = 'support' | 'admin' | 'member' | 'guest';
+type DemoRole = 'support' | 'admin' | 'member' | 'guest';
 export type DemoAccount = { id: number; name: string; email: string; roles: DemoRole[] };
 
 /** Signing in with an email and password */

@@ -1,5 +1,7 @@
 import { _, getLocale } from '@/lib/translations';
 import { DatesProvider, DateTimePicker, type DateTimePickerProps } from '@mantine/dates';
+// With the field, as the picker: only the forms with a date load either
+import '@mantine/dates/styles.css';
 import { IconCalendarEvent } from '@tabler/icons-react';
 import 'dayjs/locale/es';
 import 'dayjs/locale/fr';

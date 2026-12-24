@@ -1,10 +1,10 @@
 import { DateTime } from '@/components/feedback/DateTime';
 import { MediaForm } from '@/components/forms/MediaForm';
-import { confirm } from '@/lib/dialogs';
 import { route } from '@/lib/route';
 import { _ } from '@/lib/translations';
+import { useEditing } from '@/lib/useEditing';
+import { useRemoval } from '@/lib/useRemoval';
 import type { Media } from '@/types/models';
-import { router } from '@inertiajs/react';
 import { ActionIcon, Button, Card, Group, Text } from '@mantine/core';
 import {
   IconChevronLeft,
@@ -13,7 +13,7 @@ import {
   IconPencil,
   IconTrash,
 } from '@tabler/icons-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 /** A shared file: seen or played where the browser can, downloaded otherwise; its owner
  * edits its description, and the owner or an admin removes it. Given its neighbours,
@@ -34,7 +34,7 @@ export function MediaDetails({
   /** Where it is among those moved through: [3, 12] */
   position?: [number, number];
 }) {
-  const [editing, setEditing] = useState(false);
+  const { editing, edit, done } = useEditing();
   const swipe = useRef<{ x: number; y: number } | null>(null);
 
   // The keyboard's arrows, unless typing, or a player is being worked
@@ -59,18 +59,13 @@ export function MediaDetails({
       if (neighbour.category === 'image') new Image().src = neighbour.url;
     });
   }, [preload]);
-  const remove = async () => {
-    if (
-      await confirm({
-        title: _('Remove this file?'),
-        message: media.description,
-        confirmLabel: _('Remove'),
-        danger: true,
-      })
-    ) {
-      router.delete(route('media.destroy', media.id));
-    }
-  };
+  const removal = useRemoval();
+  const remove = () =>
+    void removal.remove(route('media.destroy', media.id), {
+      title: _('Remove this file?'),
+      message: media.description,
+      confirmLabel: _('Remove'),
+    });
   const download = (
     <Button
       variant="default"
@@ -84,7 +79,7 @@ export function MediaDetails({
   );
 
   // Editing replaces the details in the same dialog (one dialog at a time)
-  if (editing) return <MediaForm media={media} onDone={() => setEditing(false)} />;
+  if (editing) return <MediaForm media={media} onDone={done} />;
 
   return (
     <>
@@ -162,11 +157,7 @@ export function MediaDetails({
       <Group gap="sm" mt="lg">
         {download}
         {media.can.update ? (
-          <Button
-            variant="default"
-            leftSection={<IconPencil size={18} />}
-            onClick={() => setEditing(true)}
-          >
+          <Button variant="default" leftSection={<IconPencil size={18} />} onClick={edit}>
             {_('Edit')}
           </Button>
         ) : null}
