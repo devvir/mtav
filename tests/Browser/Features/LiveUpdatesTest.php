@@ -107,8 +107,8 @@ it('rings the bell the moment a notification is sent', function () {
         targetId: $this->project->id,
     );
 
-    $page->assertSee('New event: General assembly')
-        ->assertPresent('[aria-label="Notifications, 1 unread"]');
+    $page->assertSee('New event: General assembly');
+    waitUntil($page, "document.querySelector('[aria-label=\"Notifications, 1 unread\"]')");
 });
 
 it('does not ask whether to leave the plan when something arrives while it is unsaved', function () {

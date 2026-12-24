@@ -31,6 +31,7 @@ it('puts the lottery up front once it has a date, leading to it', function () {
 
 it('shows what was shared and what is coming up side by side', function () {
     $page = visit(route('projects.show', $this->project))->resize(1440, 900);
+    waitUntil($page, "document.querySelectorAll('.dashboard-pair > .ds-panel').length === 2");
 
     $tops = $page->script("() => [...document.querySelectorAll('.dashboard-pair > .ds-panel')].map((panel) => panel.getBoundingClientRect().top)");
     expect($tops)->toHaveCount(2)->and($tops[0])->toBe($tops[1]);
