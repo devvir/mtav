@@ -160,7 +160,7 @@ export default function Dashboard({
         help={
           <InfoTip title={_('The project at a glance')} tour="member.home">
             {_(
-              'Its figures, what was shared lately, the lottery and what is coming up, its people and its units.',
+              'The project’s figures, what was shared lately, the lottery and what is coming up, its people and its units.',
             )}
           </InfoTip>
         }
@@ -314,7 +314,7 @@ export default function Dashboard({
                 <div className="shared-empty">
                   <MonthBackdrop />
                   <div className="shared-empty-note">
-                    <p className="ds-empty-title">{_('No events coming up')}</p>
+                    <p className="ds-empty-title">{_('No upcoming events')}</p>
                     <p className="ds-caption ds-empty-text">
                       {_('Assemblies, work days and meetings show up here.')}
                     </p>

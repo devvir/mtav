@@ -91,7 +91,7 @@ export function AppearanceSettings() {
       </div>
       <div>
         <Text fw={650} mb="xs">
-          {_('Colours')}
+          {_('Colors')}
         </Text>
         <SimpleGrid cols={{ base: 2, sm: 4 }}>
           {PALETTES.map((item) => (

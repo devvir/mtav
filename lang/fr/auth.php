@@ -19,6 +19,6 @@ return [
     'throttle' => 'Trop de tentatives. Réessayez dans :seconds secondes.',
 
     'google_failed'     => 'La connexion avec Google n’a pas fonctionné. Réessayez, ou utilisez votre e-mail.',
-    'google_unverified' => 'Google n’a pas encore confirmé cet e-mail : il ne peut donc pas ouvrir de compte ici.',
+    'google_unverified' => 'Google n’a pas encore confirmé cet e-mail : il ne peut donc pas ouvrir de compte ici.',
 
 ];

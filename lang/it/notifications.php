@@ -14,8 +14,8 @@ return [
     'project_approved_message' => ':name ora è illimitato.',
 
     'member_joined_title'          => 'Qualcuno è entrato',
-    'member_joined_message'        => ':name è entrato nel progetto.',
-    'member_joined_family_message' => ':name è entrato nella famiglia :family.',
+    'member_joined_message'        => ':name fa ora parte del progetto.',
+    'member_joined_family_message' => ':name fa ora parte della famiglia :family.',
 
     'invitation_received_title'   => 'Ti invitano a un progetto',
     'invitation_received_message' => ':name ti invita a entrare in :project.',
@@ -47,8 +47,8 @@ return [
 
     'lottery_failed_message' => 'Guarda nella pagina del sorteggio cosa è successo. Si può rifare.',
 
-    'lottery_invalidated_title'   => 'Il sorteggio è stato annullato',
-    'lottery_invalidated_message' => ':name ha annullato il sorteggio: «:reason». Verrà rifatto.',
+    'lottery_invalidated_title'   => 'Il sorteggio è stato invalidato',
+    'lottery_invalidated_message' => ':name ha invalidato il sorteggio: «:reason». Verrà rifatto.',
 
     'forum_topic_title'        => 'Nuovo argomento nel forum',
     'forum_topic_message'      => ':name ha aperto «:title».',
@@ -61,5 +61,5 @@ return [
     'family_gone_title'        => 'Una famiglia non c’è più',
     'family_gone_message'      => 'La famiglia :family è rimasta senza nessuno, quindi la tua richiesta è chiusa. Cerca la tua, oppure creala.',
     'family_discarded_title'   => 'Una famiglia è rimasta vuota',
-    'family_discarded_message' => 'La famiglia :family non ha nessuno né inviti aperti, quindi è stata archiviata. Invita qualcuno per recuperarla.',
+    'family_discarded_message' => 'La famiglia :family non ha più nessuno, e nessun invito aperto, quindi è stata archiviata. Invita qualcuno per recuperarla.',
 ];

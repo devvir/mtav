@@ -294,7 +294,9 @@ export function LotteryAdminTools({
                     </Status>
                     <Text className="ds-caption">
                       <DateTime value={item.started_at} />
-                      {item.started_by ? ` · ${_('by {name}', { name: item.started_by })}` : null}
+                      {item.started_by
+                        ? ` · ${_('Started by {name}', { name: item.started_by })}`
+                        : null}
                     </Text>
                   </Group>
                   {item.failure ? (
@@ -315,7 +317,7 @@ export function LotteryAdminTools({
                       size="sm"
                       fw={650}
                     >
-                      {_('Its record')}
+                      {_('The run’s record')}
                     </Anchor>
                   ) : null}
                 </Stack>

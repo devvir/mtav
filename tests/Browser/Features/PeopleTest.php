@@ -220,7 +220,7 @@ it('lets a member leave the project', function () {
 
     visit(route('people.show', [$this->project, $member]))
         ->click('Leave the project')
-        ->click(inDialog('Leave'))
+        ->click(inDialog('Leave the project'))
         ->assertSee('You left Cooperativa Las Acacias.');
 
     expect(User::find($member->id)->canAccess($this->project))->toBeFalse();

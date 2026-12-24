@@ -34,7 +34,7 @@ const ACTIONS: Record<string, [() => string, Tone]> = {
   created: [() => _('Created'), 'positive'],
   updated: [() => _('Changed'), 'info'],
   deleted: [() => _('Deleted'), 'negative'],
-  ranked: [() => _('Ranked'), 'info'],
+  ranked: [() => _('Ranking changed'), 'info'],
   signed_in: [() => _('Signed in'), 'neutral'],
   signed_out: [() => _('Signed out'), 'neutral'],
   sign_in_failed: [() => _('Failed sign-in'), 'warning'],
@@ -165,7 +165,7 @@ export default function Activity({ activity, projects, filters }: Props) {
           })}
         </Card>
       ) : (
-        <EmptyState icon={IconHistory} title={_('Nothing yet')} />
+        <EmptyState icon={IconHistory} title={_('Nothing here yet')} />
       )}
       <Pagination page={activity} />
     </>

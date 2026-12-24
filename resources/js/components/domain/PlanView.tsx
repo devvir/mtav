@@ -162,7 +162,7 @@ export function PlanView({
                   item.unit
                     ? [
                         item.unit.identifier,
-                        rank ? _('number {position} in your ranking', { position: rank }) : null,
+                        rank ? _('Number {position} in your ranking', { position: rank }) : null,
                         item.unit.family?.name,
                       ]
                         .filter(Boolean)

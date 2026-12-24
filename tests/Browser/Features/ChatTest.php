@@ -113,7 +113,7 @@ it('starts a named group, takes back a message, pins the group and leaves it', f
     $page->click('.chat-list-item:has-text("Building committee")')
         ->click('[aria-label="Conversation options"]')
         ->click('[role="menuitem"]:has-text("Leave the group")')
-        ->click(inDialog('Leave'))
+        ->click(inDialog('Leave the conversation'))
         ->assertMissing('.chat-list-item:has-text("Building committee")')
         ->assertNoSmoke();
     expect($group->fresh()->includes($this->ana))->toBeFalse()

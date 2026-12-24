@@ -286,7 +286,7 @@ export default function Lottery(props: Props) {
               void remove('me', route('open.leave', { openLottery: lottery.slug }), {
                 title: _('Leave this lottery?'),
                 message: _('Your ranking goes with you.'),
-                confirmLabel: _('Leave'),
+                confirmLabel: _('Leave this lottery'),
               })
             }
           >
@@ -311,7 +311,7 @@ export default function Lottery(props: Props) {
           <List spacing="xs">
             {ready?.unranked.length ? (
               <List.Item>
-                {_('Not ranked yet: {names}. They take part in an order chosen at random.', {
+                {_('Have not ranked yet: {names}. They take part in an order chosen at random.', {
                   names: ready.unranked.join(', '),
                 })}
               </List.Item>
@@ -368,7 +368,7 @@ function Join({ slug }: { slug: string }) {
             onChange={(event) => form.setData('name', event.target.value)}
           />
           <Button type="submit" loading={form.processing}>
-            {_('Join')}
+            {_('Join the lottery')}
           </Button>
         </Group>
       </Form>

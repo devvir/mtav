@@ -96,7 +96,7 @@ export default function Welcome({ dialog, google, demo, locales }: Props) {
     mutualAid: _('Families building their homes, by mutual aid'),
     workDay: _('A work day on the site'),
     frayBentos: _('COVISIN Fray Bentos II, a housing cooperative'),
-    mesa4: _('Mesa 4, the 3 de Abril neighbourhood'),
+    mesa4: _('Mesa 4, the 3 de Abril neighborhood'),
     womensDay: _("FUCVAM, Women's Day (Photo: Gustavo Castagnello / FUCVAM, 2007)"),
     solidarityDay: _('FUCVAM, a solidarity work day (Photo: Gustavo Castagnello / FUCVAM, 2016)'),
     buildingSite: _('Building by mutual aid, on the site'),
@@ -133,7 +133,7 @@ export default function Welcome({ dialog, google, demo, locales }: Props) {
   ];
 
   const steps: [string, string][] = [
-    [_('Start the project'), _('Its admins describe it: unit types, units, the plan.')],
+    [_('Start the project'), _('The project’s admins describe it: unit types, units, the plan.')],
     [_('Invite the families'), _('Each family joins by email, with everyone in it.')],
     [_('Each family ranks its units'), _('Most wanted first, together, until the lottery.')],
     [

@@ -2,7 +2,7 @@ import { DateTime } from '@/components/feedback/DateTime';
 import { EmptyState } from '@/design';
 import { setFilter } from '@/lib/listFilters';
 import { route } from '@/lib/route';
-import { _ } from '@/lib/translations';
+import { _, _nodes } from '@/lib/translations';
 import { router } from '@inertiajs/react';
 import { Button, Card, Group, Switch, Text } from '@mantine/core';
 import { IconArchive } from '@tabler/icons-react';
@@ -60,7 +60,9 @@ export function ArchivedList({
               {item.title}
             </Text>
             <Text className="ds-caption">
-              {_('Archived')} <DateTime value={item.deleted_at} time={false} />
+              {_nodes('Archived on {date}', {
+                date: <DateTime value={item.deleted_at} time={false} />,
+              })}
             </Text>
           </div>
           {action ? (

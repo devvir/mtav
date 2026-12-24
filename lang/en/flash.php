@@ -14,7 +14,7 @@ return [
     'signed_up'               => 'We sent an email to :email. Open the link in it to go on.',
     'profile_updated'         => 'Your profile was saved.',
     'password_updated'        => 'Your password was changed.',
-    'password_confirmed'      => 'Confirmed. Now do it again.',
+    'password_confirmed'      => 'Confirmed. You can go on with what you were doing.',
     'avatar_updated'          => 'Your picture was changed.',
 
     /** Projects */
@@ -64,7 +64,7 @@ return [
     /** Community */
     'event_created'      => 'The event was created.',
     'event_updated'      => 'The event was saved.',
-    'event_deleted'      => 'The event was cancelled.',
+    'event_deleted'      => 'The event was canceled.',
     'rsvp_attending'     => 'Great, see you there.',
     'rsvp_not_attending' => 'Thanks for letting us know.',
     'media_uploaded'     => 'Your file is shared.|Your :count files are shared.',
@@ -95,7 +95,7 @@ return [
     'error_solved'            => 'Marked solved.',
     'conversation_left'       => 'You left the conversation.',
     'family_asked'            => 'You asked to join the :family family.',
-    'family_ask_cancelled'    => 'Your request was cancelled.',
+    'family_ask_cancelled'    => 'Your request was canceled.',
     'family_ask_accepted'     => ':name is in your family now.',
     'family_ask_declined'     => 'You declined :name.',
     'family_ask_undeclined'   => ':name can ask again.',

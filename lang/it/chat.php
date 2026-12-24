@@ -10,7 +10,7 @@ return [
     'report_limit'      => 'Hai già inviato tutte le segnalazioni possibili per oggi. Domani potrai inviarne un’altra.',
     'change_too_late'   => 'Ormai non puoi più cambiare questo messaggio: un messaggio si può modificare o eliminare solo nei :minutes minuti dopo l’invio.',
     'assistant_busy'    => 'Oggi ho ricevuto molte domande e non posso più rispondere. Riprova domani e ti aiuterò volentieri. Fino ad allora, nella guida trovi molte risposte.',
-    'assistant_trouble' => 'Scusa, ora non sono riuscito a rispondere. Riprova tra un momento.',
+    'assistant_trouble' => 'Scusa, ora non riesco a rispondere. Riprova tra un momento.',
     'assistant_resting' => 'Ora non posso rispondere. Riprova tra un po’ e ti aiuterò volentieri. Fino ad allora, nella guida trovi molte risposte.',
     'assistant_guide'   => 'Apri la guida',
 
