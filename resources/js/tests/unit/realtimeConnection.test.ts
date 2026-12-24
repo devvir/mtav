@@ -232,14 +232,14 @@ describe('notifications as they arrive', { timeout: 30_000 }, () => {
     expect(toast).toHaveBeenCalledTimes(1);
   });
 
-  it('asks for the count, a moment later, of one sent again: it may have been unread already', async () => {
+  it('asks for the count, a moment later, of one sent again, and shows no toast: the reader may never have had it', async () => {
     const { useLiveNotifications, SPREAD_MS } = await load();
     renderHook(() => useLiveNotifications());
 
     handler('.notification')(sent({ again: true }));
     vi.advanceTimersByTime(SPREAD_MS);
 
-    expect(toast).toHaveBeenCalledTimes(1);
+    expect(toast).not.toHaveBeenCalled();
     expect(replaceProp).not.toHaveBeenCalled();
     expect(reload).toHaveBeenCalledWith({ only: ['notifications'] });
   });

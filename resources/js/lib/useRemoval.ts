@@ -25,11 +25,14 @@ export function useRemoval() {
     router.delete(url, {
       ...visit,
       onHttpException: (response) => {
-        if (response.status !== 404) return undefined;
+        if (response.status !== 404) return visit.onHttpException?.(response);
         router.reload();
         return false;
       },
-      onFinish: () => setRemoving(null),
+      onFinish: (finished) => {
+        setRemoving(null);
+        visit.onFinish?.(finished);
+      },
     });
   };
 

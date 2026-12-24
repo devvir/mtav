@@ -81,10 +81,14 @@ export function useLiveNotifications() {
       return;
     }
 
+    // Sent again, it may be one this reader never had (they joined after it began), and it was
+    // unread already for some: only the server knows, so no toast, and the count is asked for
+    if (sent.again) {
+      reloadSoon(['notifications']);
+      return;
+    }
     show(inLanguage(sent, locale));
-    // Sent again, it was unread already for some: only the server knows the count then
-    if (sent.again) reloadSoon(['notifications']);
-    else router.replaceProp('notifications.unread', (unread: unknown) => Number(unread ?? 0) + 1);
+    router.replaceProp('notifications.unread', (unread: unknown) => Number(unread ?? 0) + 1);
   });
 
   useEffect(() => {

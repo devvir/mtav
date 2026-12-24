@@ -87,7 +87,7 @@ it('shows how much storage an unapproved project uses', function () {
 
     visit(route('media.index', $project))
         ->click('Share files')
-        ->assertSeeIn('[role="dialog"]', 'The project uses 0 MB of its 500 MB.');
+        ->assertSeeIn('[role="dialog"]', 'The project uses 0 MB of 500 MB.');
 });
 
 it('goes from one photo to the next with the arrows, the keyboard and back', function () {

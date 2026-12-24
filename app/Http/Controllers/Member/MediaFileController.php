@@ -29,7 +29,7 @@ class MediaFileController extends Controller
             ? 'inline'
             : 'attachment';
 
-        $headers = $this->askedEachTime($media->path);
+        $headers = $this->askedEachTime($media->path, $media->mime_type);
 
         if ($this->unchanged($request, $headers)) {
             return response()->noContent(304, $headers);
@@ -45,7 +45,7 @@ class MediaFileController extends Controller
     {
         abort_unless($media->thumbnail && $media->isOn(), 404);
 
-        $headers = $this->askedEachTime($media->thumbnail);
+        $headers = $this->askedEachTime($media->thumbnail, 'image/jpeg');
 
         if ($this->unchanged($request, $headers)) {
             return response()->noContent(304, $headers);
@@ -55,18 +55,20 @@ class MediaFileController extends Controller
     }
 
     /**
-     * Opened on its own, a file is sandboxed: whatever a PDF (or a viewer's flaw) would run gets
-     * an origin of its own, never the app's, while it still shows (PDFs in their frame too)
+     * Opened on its own, a file is sandboxed: whatever a viewer's flaw would run gets an origin of
+     * its own, never the app's. PDFs are the exception: Chrome's viewer refuses to show a sandboxed
+     * document, and only members of the project, and only PDFs that passed the upload's content
+     * check, ever reach this.
      *
      * @return array<string, string>
      */
-    private function askedEachTime(string $path): array
+    private function askedEachTime(string $path, string $type): array
     {
         return [
-            'Content-Security-Policy' => 'sandbox',
-            'X-Content-Type-Options'  => 'nosniff',
-            'Cache-Control'           => 'private, no-cache',
-            'ETag'                    => '"' . md5($path) . '"',
+            ...$type === 'application/pdf' ? [] : ['Content-Security-Policy' => 'sandbox'],
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control'          => 'private, no-cache',
+            'ETag'                   => '"' . md5($path) . '"',
         ];
     }
 

@@ -24,7 +24,7 @@ function confirmPassword(object $page): object
     return $page->assertSee('Confirm your password')
         ->fill('password', 'password')
         ->click('[type="submit"]')
-        ->assertSee('Confirmed. Now do it again.');
+        ->assertSee(__('flash.password_confirmed'));
 }
 
 it('invites a support account by an email not in use, and takes the role back', function () {

@@ -215,7 +215,7 @@ it('has a file asked for each time too, so a cache never hands it to someone it 
         ->assertNotFound();
 });
 
-it('shows a PDF or a recording where it opens, sandboxed: nothing in it runs as the app', function (string $path, string $type) {
+it('shows a PDF or a recording where it opens, sandboxed but for a PDF (Chrome shows no sandboxed PDF)', function (string $path, string $type, ?string $policy) {
     $media = Media::factory()->create(['project_id' => $this->project->id, 'path' => $path, 'mime_type' => $type, 'thumbnail' => 'projects/0/a.thumb.jpg']);
     Storage::disk(Media::DISK)->put($path, 'content');
     Storage::disk(Media::DISK)->put('projects/0/a.thumb.jpg', 'jpeg');
@@ -224,11 +224,11 @@ it('shows a PDF or a recording where it opens, sandboxed: nothing in it runs as 
     $file = $member->get(route('media.file', $media))->assertOk();
 
     expect($file->headers->get('Content-Disposition'))->toStartWith('inline')
-        ->and($file->headers->get('Content-Security-Policy'))->toBe('sandbox')
+        ->and($file->headers->get('Content-Security-Policy'))->toBe($policy)
         ->and($member->get(route('media.thumbnail', $media))->headers->get('Content-Security-Policy'))->toBe('sandbox');
 })->with([
-    'a PDF'       => ['projects/0/a.pdf', 'application/pdf'],
-    'a recording' => ['projects/0/a.mp3', 'audio/mpeg'],
+    'a PDF'       => ['projects/0/a.pdf', 'application/pdf', null],
+    'a recording' => ['projects/0/a.mp3', 'audio/mpeg', 'sandbox'],
 ]);
 
 it('limits the storage of an unapproved project', function () {

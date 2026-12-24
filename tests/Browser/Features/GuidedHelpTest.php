@@ -166,7 +166,7 @@ it('offers each page\'s tour from the (?) by its title', function (string $as, s
     'notifications'        => ['member', 'notifications.index', 'Notifications', 'Only what is new'],
     'profile'              => ['member', 'profile.edit', 'Your account', 'Three parts'],
     'your projects'        => ['member', 'projects.index', 'Your projects', 'Open one to go into it'],
-    'finding a project'    => ['member', 'directory.index', 'Find a project', 'Search by its name'],
+    'finding a project'    => ['member', 'directory.index', 'Find a project', 'Search by a project’s name'],
     'starting a project'   => ['member', 'projects.create', 'Starting a project', 'About the project'],
     'project settings'     => ['admin', 'manage.settings.edit', 'Project settings', 'What people see'],
     'inviting your family' => ['member', 'invitations.index', 'Inviting your family', 'Who to invite'],

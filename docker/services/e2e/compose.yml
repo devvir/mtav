@@ -21,5 +21,7 @@ services:
       VITE_FORCE_BUILD: ${VITE_FORCE_BUILD:-true}
       # Reverb runs inside this container (started by the mtav CLI)
       REVERB_HOST: 127.0.0.1
+      # The pages the browser opens are served from 127.0.0.1, on a port of their own
+      REVERB_ALLOWED_ORIGINS: 127.0.0.1
     volumes:
       - ../../..:/var/www/html
