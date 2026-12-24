@@ -92,7 +92,7 @@ export function NotificationsMenu() {
                 leftSection={<IconChecks size={16} />}
                 onClick={() =>
                   router.post(
-                    route('notifications.readAll'),
+                    route('notifications.read-all'),
                     {},
                     { preserveScroll: true, onSuccess: load },
                   )

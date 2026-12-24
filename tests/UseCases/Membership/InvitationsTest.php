@@ -115,6 +115,26 @@ describe('A member', function () {
 
         expect(Invitation::where('is_admin', true)->exists())->toBeFalse();
     });
+
+    it('revokes an invitation into their own family, whose link then stops working', function () {
+        invite($this, $this->member)->assertSessionHasNoErrors();
+        $link = invitationLink();
+
+        $this->as($this->member, $this->project)->delete(route('invitations.destroy', Invitation::sole()))->assertSessionHasNoErrors();
+
+        auth()->logout();
+        $this->get($link)->assertInertia(fn ($page) => $page->component('Auth/InvitationInvalid'));
+    });
+
+    it('cannot revoke an invitation into another family', function () {
+        $other = aFamily($this->project);
+        invite($this, $this->admin, ['family_id' => $other->id]);
+
+        $invitation = Invitation::sole();
+
+        expect($this->as($this->member, $this->project)->delete(route('invitations.destroy', $invitation)))->toBeDenied()
+            ->and(Invitation::whereKey($invitation->id)->exists())->toBeTrue();
+    });
 });
 
 describe('An invited person', function () {

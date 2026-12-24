@@ -74,3 +74,14 @@ it('writes to the owner where to sign in', function () {
 
     expect($html)->toContain('href="' . route('login') . '"')->toContain(__('emails.account_exists_forgot'));
 });
+
+it('sends the confirming link again to whoever asks for it, signed in and not confirmed yet', function () {
+    $ana = aUser(['email_verified_at' => null]);
+
+    $this->as($ana)->post(route('verification.send'))->assertSessionHas('success', __('flash.verification_sent'));
+    Notification::assertSentTo($ana, VerifyEmailNotification::class);
+
+    $confirmed = aUser();
+    $this->as($confirmed)->post(route('verification.send'));
+    Notification::assertNotSentTo($confirmed, VerifyEmailNotification::class);
+});

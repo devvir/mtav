@@ -38,15 +38,13 @@ class SteadyWorker extends Worker
     /** Laravel's worker, made steady: the same queues, events and the rest, its errors quiet about lost connections */
     public static function from(Worker $worker): self
     {
-        $steady = new self(
+        return new self(
             $worker->manager,
             $worker->events,
             new QuietAboutLostConnections($worker->exceptions),
             $worker->isDownForMaintenance,
             $worker->resetScope,
         );
-
-        return $steady;
     }
 
     public function daemon($connectionName, $queue, WorkerOptions $options)

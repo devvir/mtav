@@ -31,8 +31,8 @@ export function UnitTypeForm({ unitType, onDone }: { unitType?: UnitType; onDone
       plan_height: asSent(data.plan_height),
     }));
     const options = { preserveScroll: true, onSuccess: onDone };
-    if (unitType) form.put(route('manage.unit_types.update', unitType.id), options);
-    else form.post(route('manage.unit_types.store'), options);
+    if (unitType) form.put(route('manage.unit-types.update', unitType.id), options);
+    else form.post(route('manage.unit-types.store'), options);
   };
 
   return (

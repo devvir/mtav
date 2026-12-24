@@ -47,7 +47,7 @@ export default function NotificationsIndex({ notifications, filters }: Props) {
               variant="default"
               leftSection={<IconChecks size={18} />}
               onClick={() =>
-                router.post(route('notifications.readAll'), {}, { preserveScroll: true })
+                router.post(route('notifications.read-all'), {}, { preserveScroll: true })
               }
             >
               {_('Mark all as read')}

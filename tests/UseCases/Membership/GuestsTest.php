@@ -204,7 +204,7 @@ describe('In a project without guests', function () {
         $this->project->update(['listed' => true]);
         $this->as($this->person)->post(route('directory.ask', $this->project));
 
-        $this->as($this->admin, $this->project)->post(route('manage.join_requests.accept', App\Models\JoinRequest::sole()));
+        $this->as($this->admin, $this->project)->post(route('manage.join-requests.accept', App\Models\JoinRequest::sole()));
         $person = $this->person->fresh();
 
         expect($person->needsFamilyIn($this->project))->toBeTrue();

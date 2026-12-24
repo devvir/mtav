@@ -24,7 +24,7 @@ class EventResource extends JsonResource
             'location'     => $this->location,
             'start_date'   => $this->start_date,
             'end_date'     => $this->end_date,
-            'status'       => $this->status,
+            'status'       => $this->resource->status,
             'is_published' => $this->is_published,
             'allows_rsvp'  => $this->allows_rsvp,
             'creator'      => $this->whenLoaded('creator', fn () => $this->creator?->name),

@@ -34,7 +34,7 @@ export function UnitsByType({
         danger: true,
       })
     )
-      router.delete(route('manage.unit_types.destroy', type.id), { preserveScroll: true });
+      router.delete(route('manage.unit-types.destroy', type.id), { preserveScroll: true });
   };
 
   return (

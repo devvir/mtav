@@ -15,7 +15,7 @@ beforeEach(function () {
 
 describe('An admin', function () {
     it('creates a unit type in their project', function () {
-        $this->as($this->admin, $this->project)->post(route('manage.unit_types.store'), [
+        $this->as($this->admin, $this->project)->post(route('manage.unit-types.store'), [
             'name'        => '2 Bedrooms',
             'description' => 'Two bedroom apartment',
         ])->assertSessionHasNoErrors();
@@ -26,7 +26,7 @@ describe('An admin', function () {
     it('gives a type the size its new units start at on the plan', function () {
         $type = aUnitType($this->project);
 
-        $this->as($this->admin, $this->project)->put(route('manage.unit_types.update', $type), [
+        $this->as($this->admin, $this->project)->put(route('manage.unit-types.update', $type), [
             'name'        => $type->name,
             'plan_width'  => 40,
             'plan_height' => 25,
@@ -40,7 +40,7 @@ describe('An admin', function () {
     it('takes a size on the plan whole, or none', function () {
         $type = aUnitType($this->project);
 
-        $this->as($this->admin, $this->project)->put(route('manage.unit_types.update', $type), [
+        $this->as($this->admin, $this->project)->put(route('manage.unit-types.update', $type), [
             'name'       => $type->name,
             'plan_width' => 40,
         ])->assertSessionHasErrors('plan_height');
@@ -49,7 +49,7 @@ describe('An admin', function () {
     it('renames a unit type', function () {
         $type = aUnitType($this->project);
 
-        $this->as($this->admin, $this->project)->put(route('manage.unit_types.update', $type), [
+        $this->as($this->admin, $this->project)->put(route('manage.unit-types.update', $type), [
             'name'        => '3 Bedrooms',
             'description' => 'Three bedroom apartment',
         ])->assertSessionHasNoErrors();
@@ -60,7 +60,7 @@ describe('An admin', function () {
     it('deletes an unused unit type', function () {
         $type = aUnitType($this->project);
 
-        $this->as($this->admin, $this->project)->delete(route('manage.unit_types.destroy', $type));
+        $this->as($this->admin, $this->project)->delete(route('manage.unit-types.destroy', $type));
 
         expect(UnitType::find($type->id))->toBeNull();
     });
@@ -69,7 +69,7 @@ describe('An admin', function () {
         $type = aUnitType($this->project);
         aFamily($this->project, $type);
 
-        $this->as($this->admin, $this->project)->delete(route('manage.unit_types.destroy', $type));
+        $this->as($this->admin, $this->project)->delete(route('manage.unit-types.destroy', $type));
 
         expect(UnitType::find($type->id))->not->toBeNull();
     });
@@ -78,7 +78,7 @@ describe('An admin', function () {
         $type = aUnitType($this->project);
         aFamily($this->project, $type)->delete();
 
-        $this->as($this->admin, $this->project)->delete(route('manage.unit_types.destroy', $type))->assertRedirect();
+        $this->as($this->admin, $this->project)->delete(route('manage.unit-types.destroy', $type))->assertRedirect();
 
         expect($type->fresh())->not->toBeNull();
     });
@@ -87,7 +87,7 @@ describe('An admin', function () {
         $type = aUnitType($this->project);
         aUnit($type);
 
-        $this->as($this->admin, $this->project)->delete(route('manage.unit_types.destroy', $type));
+        $this->as($this->admin, $this->project)->delete(route('manage.unit-types.destroy', $type));
 
         expect(UnitType::find($type->id))->not->toBeNull();
     });
@@ -95,7 +95,7 @@ describe('An admin', function () {
     it('cannot reuse a unit type name within the same project', function () {
         aUnitType($this->project, ['name' => 'Studio']);
 
-        $this->as($this->admin, $this->project)->post(route('manage.unit_types.store'), [
+        $this->as($this->admin, $this->project)->post(route('manage.unit-types.store'), [
             'name'        => 'Studio',
             'description' => 'Another studio',
         ])->assertSessionHasErrors('name');
@@ -108,11 +108,11 @@ describe('An admin', function () {
         $type = aUnitType($otherProject, ['name' => 'Original']);
 
         $this->as($this->admin, $this->project)
-            ->put(route('manage.unit_types.update', $type), ['name' => 'Hijacked', 'description' => 'x'])
+            ->put(route('manage.unit-types.update', $type), ['name' => 'Hijacked', 'description' => 'x'])
             ->assertNotFound();
 
         $this->as($this->admin, $this->project)
-            ->delete(route('manage.unit_types.destroy', $type))
+            ->delete(route('manage.unit-types.destroy', $type))
             ->assertNotFound();
 
         expect($type->fresh())->name->toBe('Original');
@@ -135,15 +135,15 @@ describe('A member', function () {
     it('cannot create, change or delete unit types', function () {
         $type = aUnitType($this->project, ['name' => 'Original']);
 
-        expect($this->as($this->member, $this->project)->post(route('manage.unit_types.store'), [
+        expect($this->as($this->member, $this->project)->post(route('manage.unit-types.store'), [
             'name' => 'New', 'description' => 'New type',
         ]))->toBeDenied();
 
-        expect($this->as($this->member, $this->project)->put(route('manage.unit_types.update', $type), [
+        expect($this->as($this->member, $this->project)->put(route('manage.unit-types.update', $type), [
             'name' => 'Changed', 'description' => 'x',
         ]))->toBeDenied();
 
-        expect($this->as($this->member, $this->project)->delete(route('manage.unit_types.destroy', $type)))
+        expect($this->as($this->member, $this->project)->delete(route('manage.unit-types.destroy', $type)))
             ->toBeDenied();
 
         expect($this->project->unitTypes()->where('name', 'New')->exists())->toBeFalse()
@@ -157,8 +157,8 @@ describe('A unit type\'s name', function () {
         $other = aUnitType($this->project, ['name' => 'Loft']);
         $this->as($this->admin, $this->project);
 
-        $this->post(route('manage.unit_types.store'), ['name' => $given])->assertSessionHasErrors('name');
-        $this->put(route('manage.unit_types.update', $other), ['name' => $given])->assertSessionHasErrors('name');
+        $this->post(route('manage.unit-types.store'), ['name' => $given])->assertSessionHasErrors('name');
+        $this->put(route('manage.unit-types.update', $other), ['name' => $given])->assertSessionHasErrors('name');
         // Nor as a new type made while adding a unit
         $this->post(route('manage.units.store'), ['identifier' => 'A-1', 'new_unit_type' => ['name' => $given]])
             ->assertSessionHasErrors('new_unit_type.name');
@@ -171,9 +171,9 @@ it('takes a type\'s words of their longest, in characters of four bytes, and ref
     $long = fn (int $characters) => str_repeat('😀', $characters);
     $this->as($this->admin, $this->project);
 
-    $this->post(route('manage.unit_types.store'), ['name' => $long(81)])->assertSessionHasErrors('name');
-    $this->post(route('manage.unit_types.store'), ['name' => $long(80), 'description' => $long(501)])->assertSessionHasErrors('description');
-    $this->post(route('manage.unit_types.store'), ['name' => $long(80), 'description' => $long(500)])->assertSessionHasNoErrors();
+    $this->post(route('manage.unit-types.store'), ['name' => $long(81)])->assertSessionHasErrors('name');
+    $this->post(route('manage.unit-types.store'), ['name' => $long(80), 'description' => $long(501)])->assertSessionHasErrors('description');
+    $this->post(route('manage.unit-types.store'), ['name' => $long(80), 'description' => $long(500)])->assertSessionHasNoErrors();
 
     expect($this->project->unitTypes()->firstWhere('name', $long(80))?->description)->toBe($long(500));
 });

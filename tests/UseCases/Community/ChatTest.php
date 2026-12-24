@@ -142,7 +142,7 @@ describe('A group with no name of its own', function () {
     });
 
     it('stays so when people are added', function () {
-        ($this->update)(['people' => [$this->dora->id]])->assertOk();
+        ($this->update)(['people' => [$this->dora->id]])->assertNoContent();
 
         expect($this->group->fresh()->title)->toBeNull()
             ->and($this->group->participants()->count())->toBe(4);
@@ -151,7 +151,7 @@ describe('A group with no name of its own', function () {
     it('keeps the name it has when people are added', function () {
         $this->group->update(['title' => 'Roof']);
 
-        ($this->update)(['people' => [$this->dora->id]])->assertOk();
+        ($this->update)(['people' => [$this->dora->id]])->assertNoContent();
 
         expect($this->group->fresh()->title)->toBe('Roof');
     });
@@ -170,7 +170,7 @@ describe('A group with no name of its own', function () {
     it('loses its name when asked to, an empty one', function () {
         $this->group->update(['title' => 'Roof']);
 
-        ($this->update)(['title' => ''])->assertOk();
+        ($this->update)(['title' => ''])->assertNoContent();
 
         expect($this->group->fresh()->title)->toBeNull();
     });
@@ -208,7 +208,7 @@ it('tells everyone in the conversation that a message was taken back, on their o
     say($this, $this->ana, $conversation);
     Event::fake([MessageChanged::class]);
 
-    $this->as($this->ana, $this->project)->deleteJson(route('chat.messages.destroy', $conversation->messages()->sole()))->assertOk();
+    $this->as($this->ana, $this->project)->deleteJson(route('chat.messages.destroy', $conversation->messages()->sole()))->assertNoContent();
 
     Event::assertDispatched(MessageChanged::class, function (MessageChanged $event) use ($conversation) {
         expect(collect($event->broadcastOn())->map->name->sort()->values()->all())
@@ -357,7 +357,7 @@ describe('The window', function () {
     });
 
     it('writes and starts in JSON, the page staying as it is', function () {
-        $this->as($this->one, $this->windowed)->postJson(route('chat.send', $this->pair), ['body' => 'Hola'])->assertOk();
+        $this->as($this->one, $this->windowed)->postJson(route('chat.send', $this->pair), ['body' => 'Hola'])->assertNoContent();
         $started = $this->as($this->one, $this->windowed)->postJson(route('chat.store'), ['people' => [$this->two->id]])->assertOk();
 
         expect($started->json('conversation'))->toBe($this->pair->id);
@@ -446,12 +446,12 @@ describe('Pins', function () {
     $listed = fn ($test, $user) => collect($test->as($user, $test->pinning)->getJson(route('chat.panel'))->json('conversations'));
 
     it('are each person\'s own', function () use ($listed) {
-        $this->as($this->one, $this->pinning)->putJson(route('chat.pin', $this->pair), ['pinned' => true])->assertOk();
+        $this->as($this->one, $this->pinning)->putJson(route('chat.pin', $this->pair), ['pinned' => true])->assertNoContent();
 
         expect($listed($this, $this->one)->firstWhere('id', $this->pair->id)['pinned'])->toBeTrue()
             ->and($listed($this, $this->two)->firstWhere('id', $this->pair->id)['pinned'])->toBeFalse();
 
-        $this->as($this->one, $this->pinning)->putJson(route('chat.pin', $this->pair), ['pinned' => false])->assertOk();
+        $this->as($this->one, $this->pinning)->putJson(route('chat.pin', $this->pair), ['pinned' => false])->assertNoContent();
         expect($listed($this, $this->one)->firstWhere('id', $this->pair->id)['pinned'])->toBeFalse();
     });
 
@@ -459,7 +459,7 @@ describe('Pins', function () {
         $community = $listed($this, $this->one)->firstWhere('is_community', true);
         expect($community['pinned'])->toBeTrue();
 
-        $this->as($this->one, $this->pinning)->putJson(route('chat.pin', $community['id']), ['pinned' => false])->assertOk();
+        $this->as($this->one, $this->pinning)->putJson(route('chat.pin', $community['id']), ['pinned' => false])->assertNoContent();
         expect($listed($this, $this->one)->firstWhere('is_community', true)['pinned'])->toBeFalse();
     });
 

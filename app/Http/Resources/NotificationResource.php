@@ -18,7 +18,7 @@ class NotificationResource extends JsonResource
             'type' => $this->type->value,
             ...$this->text(),
             'url'        => $this->data['url'] ?? null,
-            'read'       => (bool) $this->read,
+            'read'       => (bool) $this->resource->read,
             'created_at' => $this->created_at,
         ];
     }

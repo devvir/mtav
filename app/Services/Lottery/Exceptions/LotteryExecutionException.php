@@ -14,13 +14,18 @@ class LotteryExecutionException extends RuntimeException
 
     protected array $userMessageParams = [];
 
-    public static function withUserMessage(string $key, array $params = [], string $message = ''): static
+    public static function withUserMessage(string $key, array $params = [], string $message = ''): self
     {
-        $exception = new static($message ?: $key);
-        $exception->userMessageKey = $key;
-        $exception->userMessageParams = $params;
+        return (new self($message ?: $key))->saying($key, $params);
+    }
 
-        return $exception;
+    /** What people are told: a translation key and its values */
+    protected function saying(string $key, array $params = []): static
+    {
+        $this->userMessageKey = $key;
+        $this->userMessageParams = $params;
+
+        return $this;
     }
 
     public function getUserMessageKey(): string

@@ -25,8 +25,6 @@ it('keeps business rules out of controllers')
         'App\Http\Controllers\Auth\PasswordResetLinkController',
         // A picture nothing can open, said on the form
         'App\Http\Controllers\Settings\AvatarController',
-        // GitHub refusing or not answering, said on the form
-        'App\Http\Controllers\Platform\DeploymentController',
         // A refused first-admin invitation, said on its field
         'App\Http\Controllers\ProjectController',
         // An account taking the address meanwhile, said on the form

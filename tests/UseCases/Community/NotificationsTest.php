@@ -83,7 +83,7 @@ it('marks every unread notification read, however many, past what one statement 
     $rows = array_fill(0, 22_000, ['type' => NotificationType::RESOURCE_CREATED->value, 'target' => NotificationTarget::PROJECT->value, 'target_id' => $this->project->id, 'data' => '{}', 'created_at' => $now, 'updated_at' => $now]);
     collect($rows)->chunk(2000)->each(fn ($some) => DB::table('notifications')->insert($some->all()));
 
-    $this->as($this->member, $this->project)->post(route('notifications.readAll'))->assertRedirect();
+    $this->as($this->member, $this->project)->post(route('notifications.read-all'))->assertRedirect();
 
     expect(Notification::for($this->member->fresh())->unreadBy($this->member)->count())->toBe(0);
 });
@@ -110,12 +110,25 @@ it('marks a notification about nothing in particular read, staying on the page',
     expect(Notification::for($this->member)->unreadBy($this->member)->count())->toBe(0);
 });
 
+it('marks a notification unread again, staying on the page', function () {
+    $notification = notify($this, route('events.index', $this->project));
+    $notification->markAsReadBy($this->member);
+
+    $this->as($this->member, $this->project)
+        ->from(route('notifications.index'))
+        ->delete(route('notifications.unread', $notification))
+        ->assertRedirect(route('notifications.index'));
+
+    expect(Notification::for($this->member)->unreadBy($this->member)->pluck('id')->all())->toBe([$notification->id]);
+});
+
 it('keeps notifications of other projects out of reach', function () {
     $notification = notify($this, route('events.index', $this->project));
 
     $outsider = aMemberOf(aFamily(aProject()));
 
-    expect($this->as($outsider)->post(route('notifications.read', $notification)))->toBeDenied();
+    expect($this->as($outsider)->post(route('notifications.read', $notification)))->toBeDenied()
+        ->and($this->as($outsider)->delete(route('notifications.unread', $notification)))->toBeDenied();
     expect($notification->readers()->count())->toBe(0);
 });
 

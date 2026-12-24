@@ -11,9 +11,6 @@ class ProjectRequest extends FormRequest
 {
     public function rules(): array
     {
-        /** @var Project|null $project */
-        $project = $this->route('project');
-
         return [
             'name'          => ['required', 'string', 'between:2,120'],
             'description'   => ['required', 'string', 'between:2,2000'],

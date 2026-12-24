@@ -92,7 +92,7 @@ describe('Its conversation', function () {
         expect($assistant)->title->toBe(__('chat.assistant'))->pinned->toBeTrue()->is_group->toBeFalse()
             ->and(assistantOf($this->member, $this->project)->participants()->pluck('users.id')->all())->toBe([$this->member->id]);
 
-        $this->as($this->member, $this->project)->putJson(route('chat.pin', $assistant['id']), ['pinned' => false])->assertOk();
+        $this->as($this->member, $this->project)->putJson(route('chat.pin', $assistant['id']), ['pinned' => false])->assertNoContent();
         expect(collect($this->as($this->member, $this->project)->getJson(route('chat.panel'))->json('conversations'))->firstWhere('is_assistant', true)['pinned'])->toBeFalse();
     });
 
@@ -322,8 +322,8 @@ describe('Writing to an admin, and reporting', function () {
         $send = fn (array $data = ['action' => 0]) => $this->as($this->member, $this->project)
             ->postJson(route('chat.report', [$this->project, $answer]), [...$data, 'body' => 'Something else entirely']);
 
-        $send()->assertOk();
-        $send()->assertOk();
+        $send()->assertNoContent();
+        $send()->assertNoContent();
 
         expect(Report::sole())->toMatchArray(['user_id' => $this->member->id, 'project_id' => $this->project->id, 'body' => 'The plan does not load on my phone'])
             ->and($answer->fresh()->extras['actions'][0]['sent'])->toBeTrue();
@@ -718,7 +718,7 @@ describe('Greeting someone new', function () {
 
         expect($welcome())->toBe(assistantOf($this->member, $this->project)->id);
 
-        $this->as($this->member, $this->project)->postJson(route('chat.welcomed'))->assertOk();
+        $this->as($this->member, $this->project)->postJson(route('chat.welcomed'))->assertNoContent();
         expect($welcome())->toBeNull();
     });
 
@@ -819,7 +819,7 @@ describe('Outside any project', function () {
 
         expect($welcome())->toBe(Conversation::whereNull('project_id')->sole()->id);
 
-        $this->as($this->outsider)->postJson(route('account.chat.welcomed'))->assertOk();
+        $this->as($this->outsider)->postJson(route('account.chat.welcomed'))->assertNoContent();
         expect($welcome())->toBeNull();
     });
 
@@ -866,7 +866,7 @@ describe('For a support account in a project', function () {
         $assistant = $listed->firstWhere('is_assistant', true);
         expect($assistant)->not->toBeNull();
 
-        $this->as($superadmin, $this->project)->postJson(route('chat.send', $assistant['id']), ['body' => 'Where is the plan?'])->assertOk();
+        $this->as($superadmin, $this->project)->postJson(route('chat.send', $assistant['id']), ['body' => 'Where is the plan?'])->assertNoContent();
 
         expect(Conversation::find($assistant['id'])->messages()->latest('id')->first()->body)->toBe('Here it is');
     });

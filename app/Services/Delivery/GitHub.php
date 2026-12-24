@@ -2,10 +2,13 @@
 
 namespace App\Services\Delivery;
 
+use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Validation\ValidationException;
 
 /**
  * What GitHub knows of the deliveries, and asking it to run one: each environment's
@@ -84,6 +87,17 @@ class GitHub
                 'by'         => $run['triggering_actor']['login'] ?? null,
             ])
             ->values();
+    }
+
+    /** GitHub said no, or did not answer: said on the deploy form (and reported) */
+    public static function refused(HttpClientException $e): ValidationException
+    {
+        report($e);
+
+        return ValidationException::withMessages(['deploy' => $e instanceof RequestException
+            ? __('flash.deploy_refused', ['status' => $e->response->status()])
+            : __('flash.deploy_unreachable'),
+        ]);
     }
 
     /**

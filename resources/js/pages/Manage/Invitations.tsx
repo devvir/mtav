@@ -76,7 +76,7 @@ export default function ManageInvitations({
   const [accepting, setAccepting] = useState<number | null>(null);
   const accept = (request: Props['requests'][number]) =>
     router.post(
-      route('manage.join_requests.accept', request.id),
+      route('manage.join-requests.accept', request.id),
       {},
       {
         preserveScroll: true,
@@ -92,7 +92,7 @@ export default function ManageInvitations({
       danger: true,
     });
     if (ok)
-      router.delete(route('manage.join_requests.decline', request.id), { preserveScroll: true });
+      router.delete(route('manage.join-requests.decline', request.id), { preserveScroll: true });
   };
 
   return (

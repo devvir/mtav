@@ -14,6 +14,7 @@ use App\Services\MessageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Inertia\Response;
 
 /**
@@ -64,19 +65,19 @@ class ChatController extends Controller
     }
 
     /** A group's name, and people added to it */
-    public function update(ConversationRequest $request, Project $project, Conversation $conversation): RedirectResponse|JsonResponse
+    public function update(ConversationRequest $request, Project $project, Conversation $conversation): RedirectResponse|HttpResponse
     {
         $this->conversations->update($conversation, $request->validated());
 
-        return $request->wantsJson() ? response()->json([]) : back();
+        return $request->wantsJson() ? response()->noContent() : back();
     }
 
-    public function leave(Request $request, Project $project, Conversation $conversation): RedirectResponse|JsonResponse
+    public function leave(Request $request, Project $project, Conversation $conversation): RedirectResponse|HttpResponse
     {
         $this->authorize('leaveGroup', $conversation);
         $this->conversations->leave($conversation, $request->user());
 
-        return $request->wantsJson() ? response()->json([]) : to_route('chat.index', $project)->with('success', __('flash.conversation_left'));
+        return $request->wantsJson() ? response()->noContent() : to_route('chat.index', $project)->with('success', __('flash.conversation_left'));
     }
 
     /**

@@ -21,7 +21,7 @@ beforeEach(function () {
 it('announces what changed in a project, and who changed it', function () {
     Event::fake([ProjectChanged::class]);
 
-    $this->as($this->admin, $this->project)->post(route('manage.unit_types.store'), ['name' => 'Studio']);
+    $this->as($this->admin, $this->project)->post(route('manage.unit-types.store'), ['name' => 'Studio']);
 
     Event::assertDispatched(ProjectChanged::class, fn (ProjectChanged $event) => $event->projectId === $this->project->id
         && $event->resource === 'unit_types'
@@ -34,7 +34,7 @@ it('announces a change to every page but the one that made it, the person\'s oth
 
     $this->as($this->admin, $this->project)
         ->withHeader('X-Socket-ID', '1234.5678')
-        ->post(route('manage.unit_types.store'), ['name' => 'Studio']);
+        ->post(route('manage.unit-types.store'), ['name' => 'Studio']);
 
     Event::assertDispatched(ProjectChanged::class, fn (ProjectChanged $event) => $event->socket === '1234.5678');
 });

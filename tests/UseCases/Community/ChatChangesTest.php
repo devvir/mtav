@@ -91,7 +91,7 @@ describe('Editing', function () {
         $message = $this->messages->post($this->pair, $this->ana, 'See you at 5');
         Event::fake([MessageChanged::class]);
 
-        editMessage($this, $this->ana, $message, '  See you at 6  ')->assertOk();
+        editMessage($this, $this->ana, $message, '  See you at 6  ')->assertNoContent();
 
         $seen = $this->as($this->beto, $this->project)->getJson(route('chat.panel', ['conversation' => $this->pair->id]));
         expect($message->fresh()->body)->toBe('See you at 6')
@@ -115,7 +115,7 @@ describe('Editing', function () {
         Queue::fake();
         $this->travel(5)->minutes();
 
-        editMessage($this, $this->ana, $message, 'Call me')->assertOk();
+        editMessage($this, $this->ana, $message, 'Call me')->assertNoContent();
 
         $message->refresh();
         expect(Message::where('body', 'like', '%099%')->exists())->toBeFalse()
@@ -130,7 +130,7 @@ describe('Editing', function () {
         $message = $this->messages->post($this->pair, $this->ana, 'Same');
         Event::fake([MessageChanged::class]);
 
-        editMessage($this, $this->ana, $message, 'Same')->assertOk();
+        editMessage($this, $this->ana, $message, 'Same')->assertNoContent();
 
         Event::assertNotDispatched(MessageChanged::class);
     });
@@ -150,7 +150,7 @@ describe('Editing', function () {
     it('takes the longest message there can be', function () {
         $message = $this->messages->post($this->pair, $this->ana, 'Hello');
 
-        editMessage($this, $this->ana, $message, str_repeat('a', 5000))->assertOk();
+        editMessage($this, $this->ana, $message, str_repeat('a', 5000))->assertNoContent();
     });
 
     it('is nobody else\'s to do: not the other person\'s, nor an admin\'s or a superadmin\'s', function () {
@@ -170,7 +170,7 @@ describe('Editing', function () {
         $message = $this->messages->post($this->pair, $this->ana, 'Hello');
 
         $this->travel(60)->minutes();
-        editMessage($this, $this->ana, $message, 'Right at the hour')->assertOk();
+        editMessage($this, $this->ana, $message, 'Right at the hour')->assertNoContent();
 
         $this->travel(1)->seconds();
         editMessage($this, $this->ana, $message, 'Too late')->assertStatus(409)
@@ -240,7 +240,7 @@ describe('Deleting', function () {
         Queue::fake();
         Event::fake([MessageChanged::class]);
 
-        deleteMessage($this, $this->ana, $oops)->assertOk();
+        deleteMessage($this, $this->ana, $oops)->assertNoContent();
 
         expect(Message::where('body', 'like', '%wrong chat%')->exists())->toBeFalse()
             ->and(collect($this->as($this->beto, $this->project)->getJson(route('chat.panel', ['conversation' => $this->pair->id]))->json('messages.data'))->pluck('body')->all())
@@ -264,7 +264,7 @@ describe('Deleting', function () {
         $message = $this->messages->post($this->pair, $this->ana, 'Hello');
 
         $this->travel(60)->minutes();
-        deleteMessage($this, $this->ana, $message)->assertOk();
+        deleteMessage($this, $this->ana, $message)->assertNoContent();
 
         expect($message->fresh())->toBeNull();
     });
@@ -333,7 +333,7 @@ describe('Deleting', function () {
         Queue::fake([PushMessage::class]);
         $message = $this->messages->post($this->pair, $this->ana, 'Sent by mistake');
 
-        deleteMessage($this, $this->ana, $message)->assertOk();
+        deleteMessage($this, $this->ana, $message)->assertNoContent();
         Queue::assertPushed(PushMessage::class, function (PushMessage $job) {
             $job->handle(app(PushService::class));
 
@@ -347,7 +347,7 @@ describe('Deleting', function () {
         $message = $this->messages->post($community, $this->ana, 'Hello everyone');
         Event::fake([MessageChanged::class]);
 
-        deleteMessage($this, $this->ana, $message)->assertOk();
+        deleteMessage($this, $this->ana, $message)->assertNoContent();
 
         Event::assertDispatched(MessageChanged::class, fn (MessageChanged $event) => count($event->broadcastOn()) === $community->participants()->count()
             && count($event->broadcastOn()) >= $everyone->count());
@@ -366,7 +366,7 @@ describe('With the Assistant', function () {
         $this->messages->post($this->conversation, $this->ana, 'Where is the plan?');
         $second = $this->messages->post($this->conversation, $this->ana, 'And the units?');
 
-        deleteMessage($this, $this->ana, $second)->assertOk();
+        deleteMessage($this, $this->ana, $second)->assertNoContent();
 
         expect($this->conversation->messages()->orderBy('id')->pluck('body')->all())->toBe(['Where is the plan?', 'Sure'])
             ->and($this->conversation->fresh()->lastMessage->body)->toBe('Sure');
@@ -381,7 +381,7 @@ describe('With the Assistant', function () {
         app(Assistant::class)->answer($second);
         expect($this->conversation->messages()->count())->toBe(3);
 
-        deleteMessage($this, $this->ana, $first)->assertOk();
+        deleteMessage($this, $this->ana, $first)->assertNoContent();
 
         expect($this->conversation->messages()->pluck('body')->all())->toBe(['And the units?']);
     });
@@ -391,7 +391,7 @@ describe('With the Assistant', function () {
         $brain = thinkingBrain('Too late');
         $question = $this->messages->post($this->conversation, $this->ana, 'Where is the plan?');
 
-        deleteMessage($this, $this->ana, $question)->assertOk();
+        deleteMessage($this, $this->ana, $question)->assertNoContent();
         Queue::assertPushed(AnswerInChat::class, function (AnswerInChat $job) {
             $job->handle(app(Assistant::class));
 
@@ -422,7 +422,7 @@ describe('With the Assistant', function () {
         $brain = thinkingBrain('Sure');
         $question = $this->messages->post($this->conversation, $this->ana, 'Where is the plan?');
 
-        deleteMessage($this, $this->ana, $question)->assertOk();
+        deleteMessage($this, $this->ana, $question)->assertNoContent();
         $this->messages->post($this->conversation, $this->ana, 'Where are the units?');
 
         expect($this->conversation->messages()->where('from_assistant', true)->sole()->body)->toBe(__('chat.assistant_limit'))
@@ -437,7 +437,7 @@ describe('With the Assistant', function () {
     it('never gives back the deployment\'s messages of the day either', function () {
         config(['assistant.per_day' => 1]);
         $brain = thinkingBrain('Sure');
-        deleteMessage($this, $this->ana, $this->messages->post($this->conversation, $this->ana, 'Where is the plan?'))->assertOk();
+        deleteMessage($this, $this->ana, $this->messages->post($this->conversation, $this->ana, 'Where is the plan?'))->assertNoContent();
 
         $this->messages->post(assistantChatOf($this->beto, $this->project), $this->beto, 'Where are the units?');
 
@@ -448,7 +448,7 @@ describe('With the Assistant', function () {
     it('takes nothing from the day for deleting what needed no model', function () {
         config(['assistant.per_person_per_day' => 1]);
         $brain = thinkingBrain('Sure');
-        deleteMessage($this, $this->ana, $this->messages->post($this->conversation, $this->ana, 'Thanks'))->assertOk();
+        deleteMessage($this, $this->ana, $this->messages->post($this->conversation, $this->ana, 'Thanks'))->assertNoContent();
 
         $this->messages->post($this->conversation, $this->ana, 'Where is the plan?');
 
@@ -462,9 +462,9 @@ describe('With the Assistant', function () {
         $answer = app(Assistant::class)->say($this->conversation, 'I can tell the team', [
             ['type' => 'report', 'label' => 'Send', 'message' => 'The plan does not open'],
         ]);
-        $this->as($this->ana, $this->project)->postJson(route('chat.report', $answer), ['action' => 0])->assertOk();
+        $this->as($this->ana, $this->project)->postJson(route('chat.report', $answer), ['action' => 0])->assertNoContent();
 
-        deleteMessage($this, $this->ana, $question)->assertOk();
+        deleteMessage($this, $this->ana, $question)->assertNoContent();
 
         expect($this->conversation->messages()->count())->toBe(0)
             ->and(Report::sole()->body)->toBe('The plan does not open');
@@ -487,7 +487,7 @@ describe('With the Assistant', function () {
         $question = $this->messages->post($own, $luz, 'How do I join?');
 
         $this->as($luz)->putJson(route('account.chat.messages.update', $question), ['body' => 'Changed'])->assertForbidden();
-        $this->as($luz)->deleteJson(route('account.chat.messages.destroy', $question))->assertOk();
+        $this->as($luz)->deleteJson(route('account.chat.messages.destroy', $question))->assertNoContent();
 
         expect($own->messages()->count())->toBe(0);
     });

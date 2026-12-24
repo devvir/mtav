@@ -21,7 +21,7 @@ class PeopleController extends Controller
 {
     use Concerns\ShowsDetails;
 
-    public function index(Request $request, Project $project): Response
+    public function index(Request $request, Project $project, PeopleSearch $peopleSearch): Response
     {
         $manages = $request->user()->can('update', $project);
 
@@ -45,7 +45,7 @@ class PeopleController extends Controller
                 'admins' => $request->boolean('admins'),
             ],
             'families' => $project->familyChoices(),
-            'found'    => fn () => $request->filled('q') ? app(PeopleSearch::class)->find($project, $request->user(), (string) $request->q) : null,
+            'found'    => fn () => $request->filled('q') ? $peopleSearch->find($project, $request->user(), (string) $request->q) : null,
             // Someone's details, shown over the list (?person=19)
             'person' => fn () => $this->personShown($request, $project),
         ]);

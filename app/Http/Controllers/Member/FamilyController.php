@@ -20,7 +20,7 @@ class FamilyController extends Controller
 {
     use Concerns\ShowsDetails;
 
-    public function index(Request $request, Project $project, ArchiveService $archive): Response
+    public function index(Request $request, Project $project, ArchiveService $archive, PeopleSearch $peopleSearch): Response
     {
         [$families] = $this->wholeOrPaged(
             $project->families()
@@ -35,7 +35,7 @@ class FamilyController extends Controller
         return inertia('Member/Families/Index', [
             'families'  => FamilyResource::collection($families),
             'filters'   => ['q' => $request->q],
-            'found'     => fn () => $request->filled('q') ? app(PeopleSearch::class)->find($project, $request->user(), (string) $request->q) : null,
+            'found'     => fn () => $request->filled('q') ? $peopleSearch->find($project, $request->user(), (string) $request->q) : null,
             'unitTypes' => $this->unitTypesFor($request, $project),
             // A family's details, shown over the list (?family=12)
             'family' => fn () => $this->familyShown($request, $project),

@@ -148,7 +148,7 @@ Route::middleware(['module:accounts', 'auth', 'verified'])->group(function () {
 
     /** Notifications */
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
-    Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.readAll');
+    Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::post('notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
     Route::delete('notifications/{notification}/read', [NotificationController::class, 'unread'])->name('notifications.unread');
 
@@ -294,14 +294,14 @@ Route::middleware(['module:accounts', 'auth', 'verified'])->group(function () {
                         ->name('invitations.destroy');
 
                     Route::post('join-requests/{joinRequest}', [Manage\JoinRequestController::class, 'accept'])
-                        ->name('join_requests.accept');
+                        ->name('join-requests.accept');
                     Route::delete('join-requests/{joinRequest}', [Manage\JoinRequestController::class, 'decline'])
-                        ->name('join_requests.decline');
+                        ->name('join-requests.decline');
 
                     Route::resource('families', Manage\FamilyController::class)->only('store', 'update', 'destroy');
-                    Route::resource('unit_types', Manage\UnitTypeController::class)
+                    Route::resource('unit-types', Manage\UnitTypeController::class)
                         ->only('store', 'update', 'destroy')
-                        ->parameters(['unit_types' => 'unitType']);
+                        ->parameters(['unit-types' => 'unitType']);
                     Route::resource('units', Manage\UnitController::class)->only('store', 'update', 'destroy');
                     Route::put('plan', [Manage\PlanController::class, 'update'])->name('plan.update');
                     Route::post('plan/editor', [Manage\PlanController::class, 'lock'])->name('plan.lock');
