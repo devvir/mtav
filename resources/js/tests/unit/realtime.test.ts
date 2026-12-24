@@ -1,4 +1,4 @@
-import { listenOn } from '@/lib/realtime';
+import { listenOn } from '@/lib/realtime/connection';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { channel, leaveChannel } = vi.hoisted(() => ({

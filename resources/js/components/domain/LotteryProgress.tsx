@@ -1,3 +1,4 @@
+import { hearsLive } from '@/lib/realtime';
 import { _ } from '@/lib/translations';
 import { router } from '@inertiajs/react';
 import { Group, Loader, Progress, Stack, Text } from '@mantine/core';
@@ -7,7 +8,8 @@ import { useEffect, useState } from 'react';
 /**
  * A lottery under way, step by step, over the time it takes (its end set by the platform):
  * what it reads, weighs, finds and checks. Past its end it waits for the results, which
- * arrive by themselves (and are asked for once, should the live update not come).
+ * arrive by themselves (and are asked for once, should the page not hear them: no live
+ * connection).
  */
 export function LotteryProgress({
   startedAt,
@@ -25,7 +27,10 @@ export function LotteryProgress({
   useEffect(() => {
     const tick = window.setInterval(() => setNow(Date.now()), 250);
     const ask = window.setTimeout(
-      () => router.reload({ only: ['status', 'pace', 'runs', 'assignment', 'canRank', 'admin'] }),
+      () => {
+        if (hearsLive()) return;
+        router.reload({ only: ['status', 'pace', 'runs', 'assignment', 'canRank', 'admin'] });
+      },
       Math.max(0, end - Date.now()) + 2500,
     );
     return () => {

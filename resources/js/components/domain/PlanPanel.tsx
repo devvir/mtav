@@ -3,7 +3,6 @@ import { usePlanFullScreen } from '@/components/domain/PlanFullScreen';
 import { InfoTip } from '@/components/help/InfoTip';
 import type { SaveStatus } from '@/components/plan/autosave';
 import { IdleWarning } from '@/components/plan/IdleWarning';
-import { PlanEditor } from '@/components/plan/PlanEditor';
 import { SaveState } from '@/components/plan/SaveState';
 import { useEditingSession } from '@/components/plan/session';
 import { Panel } from '@/design';
@@ -11,10 +10,14 @@ import { scrollBehavior } from '@/lib/motion';
 import { _ } from '@/lib/translations';
 import type { Plan, UnitType } from '@/types/models';
 import { router } from '@inertiajs/react';
-import { Button, Group } from '@mantine/core';
+import { Button, Group, Loader } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { IconCheck, IconMap, IconPencil } from '@tabler/icons-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+
+/** The editor, in a chunk of its own: only those who draw the plan load it */
+const loadEditor = () => import('@/components/plan/PlanEditor');
+const PlanEditor = lazy(() => loadEditor().then(({ PlanEditor }) => ({ default: PlanEditor })));
 
 /**
  * The plan: where each unit is, and what surrounds it. Admins switch it to editing in place
@@ -58,6 +61,11 @@ export function PlanPanel({
   const canDraw = useMediaQuery('(min-width: 62em) and (pointer: fine)', true, {
     getInitialValueInEffect: false,
   });
+
+  // Whoever may draw has the editor on its way before asking to
+  useEffect(() => {
+    if (canEdit && canDraw) void loadEditor();
+  }, [canEdit, canDraw]);
 
   // Its own address opens it for drawing, in view (where drawing can be: a large screen)
   const opened = useRef(false);
@@ -115,14 +123,16 @@ export function PlanPanel({
       }
     >
       {editing ? (
-        <PlanEditor
-          ref={editor}
-          plan={editing}
-          save={save}
-          onStatus={onStatus}
-          unitTypes={unitTypes}
-          onUnitAdded={() => router.reload({ only: ['unitTypes'] })}
-        />
+        <Suspense fallback={<Loader m="xl" />}>
+          <PlanEditor
+            ref={editor}
+            plan={editing}
+            save={save}
+            onStatus={onStatus}
+            unitTypes={unitTypes}
+            onUnitAdded={() => router.reload({ only: ['unitTypes'] })}
+          />
+        </Suspense>
       ) : (
         <FloorPlan plan={plan} highlightType={highlightType} ownUnit={ownUnit} />
       )}

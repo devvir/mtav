@@ -4,6 +4,7 @@ import { bounds } from './geometry';
 import * as grid from './grid';
 import { PlanHistory } from './history';
 import { DEFAULT_COLORS, layered, type ShapeType } from './kinds';
+import { coversOf } from './labels';
 
 export interface EditableItem {
   key: string;
@@ -112,6 +113,27 @@ export class PlanModel {
 
   get visible() {
     return layered(this.items.filter((item) => item.placed && item.floor === this.floor));
+  }
+
+  /** What each visible shape's name keeps clear of (`coversOf`), and the shapes it was found for */
+  private placed: { shown: Point[][]; covers: Map<string, Point[][]> } = {
+    shown: [],
+    covers: new Map(),
+  };
+
+  /**
+   * The shapes drawn over each visible one, by key: found again only when a shape moved, came
+   * or went, and not while one is being dragged (`frozen`): names settle where the drag ends
+   */
+  covers(frozen = false): Map<string, Point[][]> {
+    if (frozen) return this.placed.covers;
+    const visible = this.visible;
+    const shown = visible.map((item) => item.polygon);
+    const same =
+      shown.length === this.placed.shown.length &&
+      shown.every((polygon, at) => polygon === this.placed.shown[at]);
+    if (!same) this.placed = { shown, covers: coversOf(visible, this.placed.covers) };
+    return this.placed.covers;
   }
 
   /** Units added elsewhere, waiting beside the canvas */

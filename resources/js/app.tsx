@@ -2,7 +2,6 @@ import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/caveat';
 import '@fontsource-variable/figtree';
 import '@mantine/core/styles.css';
-import '@mantine/dates/styles.css';
 import '@mantine/dropzone/styles.css';
 import '@mantine/notifications/styles.css';
 import '../css/app.css';
@@ -18,7 +17,7 @@ import { followPerson } from '@/lib/person';
 import { connectRealtime } from '@/lib/realtime';
 import { setRoutes } from '@/lib/route';
 import { _, loadLocale } from '@/lib/translations';
-import { createInertiaApp } from '@inertiajs/react';
+import { createInertiaApp, router } from '@inertiajs/react';
 import { Notifications } from '@mantine/notifications';
 import type { ComponentType, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -30,10 +29,24 @@ import { ProjectLayout } from './layouts/ProjectLayout';
 
 const appName = import.meta.env.VITE_APP_NAME || 'MTAV';
 
-const PAGES = import.meta.glob<{ default: Page }>('./pages/**/*.tsx', { eager: true });
+/** Each page in a chunk of its own, loaded when first shown (or when a link to it is prefetched) */
+const PAGES = import.meta.glob<{ default: Page }>('./pages/**/*.tsx');
 
 type Layout = ComponentType<{ children: ReactNode }>;
 type Page = ComponentType & { layout?: (page: ReactNode) => ReactNode };
+
+/**
+ * A link prefetched on hover brings its page's chunk too: following it waits for neither
+ */
+router.on('prefetched', (event) => {
+  try {
+    const data: unknown = event.detail.response.data;
+    const page = (typeof data === 'string' ? JSON.parse(data) : data) as { component?: string };
+    if (page.component) void PAGES[`./pages/${page.component}.tsx`]?.();
+  } catch {
+    // Not a page (a redirect away, an error): nothing to bring
+  }
+});
 
 /** Each area has its layout, chosen by the page's folder (a page may set its own) */
 const LAYOUTS: [string, Layout][] = [
@@ -46,10 +59,8 @@ const LAYOUTS: [string, Layout][] = [
 
 createInertiaApp({
   title: (title) => (title ? `${title} · ${appName}` : appName),
-  // Every page comes with the app (it is small): moving between pages never waits for one
-  // to load
-  resolve: (name) => {
-    const page = PAGES[`./pages/${name}.tsx`]!.default;
+  resolve: async (name) => {
+    const page = (await PAGES[`./pages/${name}.tsx`]!()).default;
 
     if (page.layout === undefined) {
       const Layout = LAYOUTS.find(([prefix]) => name.startsWith(prefix))?.[1] ?? AccountLayout;

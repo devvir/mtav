@@ -268,3 +268,35 @@ describe('the plan editor', () => {
     expect(editor.canvas.height).toBe(600);
   });
 });
+
+describe("the names on the editor's shapes", () => {
+  it('keep clear of the shapes over them, found again only when a shape moves', () => {
+    const editor = new PlanModel(plan());
+    editor.add('green');
+    const green = editor.items[1]!;
+    const unit = editor.items[0]!;
+
+    const covers = editor.covers();
+    expect(covers.get(green.key)).toEqual([unit.polygon]);
+    expect(editor.covers()).toBe(covers);
+
+    editor.select(green.key);
+    editor.setActivePolygon(editor.translate(green.polygon, 100, 0));
+    expect(editor.covers().get(green.key)).toBe(covers.get(green.key));
+  });
+
+  it('stay where they were while a shape is dragged, settling where it is let go', () => {
+    const editor = new PlanModel(plan());
+    editor.add('green');
+    const unit = editor.items[0]!;
+    const before = editor.covers();
+
+    editor.select(unit.key);
+    editor.setActivePolygon(editor.translate(unit.polygon, 100, 0));
+    expect(editor.covers(true)).toBe(before);
+
+    editor.commit();
+    expect(editor.covers().get(editor.items[1]!.key)).toEqual([unit.polygon]);
+    expect(editor.covers()).not.toBe(before);
+  });
+});

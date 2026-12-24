@@ -70,6 +70,9 @@ export function usePlanDrag(model: PlanModel, svg: RefObject<SVGSVGElement | nul
   const [guides, setGuides] = useState<Guide[]>([]);
   const showGuides = (next: Guide[]) =>
     setGuides((shown) => (shown.length || next.length ? next : shown));
+  // Whether a shape (the selected one, or the boundary) is being dragged: its name, and the
+  // names it moves over, settle when it is let go
+  const [dragging, setDragging] = useState(false);
 
   // A press that may become a drag: the pointer is held only once it moves a little, so that
   // a double-click still reaches the shape clicked
@@ -94,6 +97,7 @@ export function usePlanDrag(model: PlanModel, svg: RefObject<SVGSVGElement | nul
     event.stopPropagation();
     if (event.button === 2) return;
     drag.current = next();
+    setDragging(true);
     capture(event);
   };
 
@@ -225,11 +229,13 @@ export function usePlanDrag(model: PlanModel, svg: RefObject<SVGSVGElement | nul
     if (drag.current) model.commit();
     drag.current = null;
     pressed.current = null;
+    setDragging(false);
     showGuides([]);
   };
 
   return {
     guides,
+    dragging,
     startMove,
     startVertex,
     startEdge,

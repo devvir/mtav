@@ -3,6 +3,7 @@ import type { RefObject } from 'react';
 import { toPlan, usePlanDrag } from './drag';
 import { floorsBeneath } from './floors';
 import { DEFAULT_COLORS, kindLabel } from './kinds';
+import { NO_COVERS } from './labels';
 import { PlanDefs } from './materials';
 import type { EditableItem, PlanModel } from './model';
 import { PlanGround, PlanShape } from './render';
@@ -44,6 +45,7 @@ export function PlanCanvas({
   const drag = usePlanDrag(model, svg);
   const { canvas } = model;
   const active = model.activePolygon;
+  const covers = model.covers(drag.dragging);
   const handle = Math.max(4, Math.min(canvas.width, canvas.height) / 120);
   const margin = handle * 2;
 
@@ -103,7 +105,7 @@ export function PlanCanvas({
         </g>
       ) : null}
 
-      {model.visible.map((item, index, shown) => (
+      {model.visible.map((item) => (
         <g
           key={item.key}
           data-shape={item.unit?.identifier ?? item.name}
@@ -131,7 +133,12 @@ export function PlanCanvas({
             polygon={item.polygon}
             color={tint(item)}
             label={item.unit?.identifier ?? item.name}
-            covers={shown.slice(index + 1).map((above) => above.polygon)}
+            // Dragged, its name stays in its middle until it is let go
+            covers={
+              drag.dragging && item.key === model.selected
+                ? NO_COVERS
+                : (covers.get(item.key) ?? NO_COVERS)
+            }
             selected={item.key === model.selected}
           />
         </g>
