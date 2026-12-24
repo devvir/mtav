@@ -60,7 +60,8 @@ ties, the same answer on every run, larger cases, leftovers, a missing `glpsol`.
 checks:
 
 - `Critical/`: every page of every area renders without errors; a cooperative from
-  sign-up to its lottery; the tutor's journey on the first version's flows.
+  sign-up to its lottery; a superadmin's first project, handed to an admin who sets it up
+  and runs its lottery.
 - `Features/`: one file per area (accounts, projects, setup, people, events, files, the
   plan, the lottery, the home page, notifications, live updates, guided help, the
   console…), plus phones, Spanish and accessibility.

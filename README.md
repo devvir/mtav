@@ -6,8 +6,8 @@ and the site's plan, events, shared files, a forum, and a lottery that first pro
 the worst-off family, then makes everyone as satisfied as possible, with a record anyone
 in the project can check.
 
-Built for Uruguay's housing cooperatives (FUCVAM's, FECOVI's and others) as a degree project
-at FING, Universidad de la República; in Spanish, English, French, Italian and Portuguese.
+Built for Uruguay's housing cooperatives (FUCVAM's, FECOVI's and others); in Spanish,
+English, French, Italian and Portuguese.
 
 ## Running it
 
@@ -30,4 +30,10 @@ updates, GLPK for the lottery. Released as one image on FrankenPHP, deployed blu
 ## Documentation
 
 [documentation/](documentation/README.md): architecture, the lottery, notifications,
-data and backups, delivery, development and testing; and the thesis.
+data and backups, delivery, development and testing.
+
+## Origin and license
+
+MTAV was built as a final degree project in Computer Science Engineering at Facultad de
+Ingeniería, Universidad de la República (Uruguay), which owns the code. It is free software
+under the GNU General Public License, version 3 or later: see [LICENSE](LICENSE).

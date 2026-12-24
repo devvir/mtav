@@ -1,8 +1,7 @@
 # The lottery
 
 How a project's lottery runs, from the families' rankings to a result anyone in the
-project can check. The mathematics (the two phases, the binary search) are in the
-thesis, part 3; this guide follows the code.
+project can check. This guide follows the code.
 
 ## Rankings
 

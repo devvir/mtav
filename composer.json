@@ -6,7 +6,7 @@
     "cooperativa de viviendas",
     "sorteo de viviendas"
   ],
-  "license": "MIT",
+  "license": "GPL-3.0-or-later",
   "require": {
     "php": "^8.5",
     "anthropic-ai/sdk": "^1.3",

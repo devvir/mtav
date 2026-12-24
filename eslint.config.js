@@ -26,29 +26,5 @@ export default tseslint.config(
       ],
     },
   },
-  {
-    // The demo videos' scripts (demos/): run by Node, with functions that run in the recorded page
-    files: ['demos/**/*.mjs'],
-    languageOptions: {
-      globals: Object.fromEntries(
-        [
-          'process',
-          'console',
-          'URL',
-          'setTimeout',
-          'Buffer',
-          'window',
-          'document',
-          'getComputedStyle',
-          'addEventListener',
-          'fetch',
-          'sessionStorage',
-          'MutationObserver',
-          'requestAnimationFrame',
-          'location',
-        ].map((name) => [name, 'readonly']),
-      ),
-    },
-  },
   prettier,
 );

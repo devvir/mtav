@@ -57,6 +57,3 @@ Homestead.yaml
 # This deployment's variant (variant.example.yaml documents it)
 /variant.yaml
 
-# The demo videos (demos/record.mjs)
-/storage/demos/
-/demos/scratch/

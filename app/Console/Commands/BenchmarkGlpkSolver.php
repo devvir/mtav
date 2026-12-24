@@ -105,7 +105,7 @@ class BenchmarkGlpkSolver extends BenchmarkGlpkBase
     }
 
     /**
-     * The original method, as the thesis compares against it: Phase 1 solved by GLPK with
+     * The original method, the one the binary search is measured against: Phase 1 solved by GLPK with
      * the whole time budget and no fallback, so that a timeout is recorded as such.
      */
     private function useOriginalPhase1(): void

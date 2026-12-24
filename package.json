@@ -1,6 +1,7 @@
 {
   "name": "mtav",
   "private": true,
+  "license": "GPL-3.0-or-later",
   "type": "module",
   "packageManager": "pnpm@12.15.0",
   "scripts": {

@@ -9,8 +9,8 @@ use App\Services\Lottery\PreferencesService;
 use Illuminate\Support\Facades\Notification;
 
 /**
- * What the thesis tutor tried on the first version, as the app does it now: a superadmin
- * starts a project and hands it to an admin who already has an account; the admin sets up
+ * A first project from nothing, as the app does it now: a superadmin starts a project and
+ * hands it to an admin who already has an account; the admin sets up
  * a small cooperative (one type, or two), families with or without people yet, people who
  * rank or do not; the lottery runs, and every family gets a unit of its type.
  */
@@ -25,7 +25,7 @@ function runTheLottery(object $page): object
 
 it('lets a superadmin hand a project to an admin, who sets it up and runs its lottery', function () {
     Notification::fake();
-    $tutor = aUser(['firstname' => 'Hugo', 'lastname' => 'Tutor', 'email' => 'tutor@example.com']);
+    $admin = aUser(['firstname' => 'Hugo', 'lastname' => 'Pereira', 'email' => 'admin@example.com']);
     $this->as(aSuperadmin());
 
     // The superadmin starts the project, naming an existing account as its first admin (a
@@ -33,19 +33,19 @@ it('lets a superadmin hand a project to an admin, who sets it up and runs its lo
     visit(route('projects.create'))
         ->fill('name', 'H-18octubre')
         ->fill('description', 'Three homes, three families')
-        ->fill('first_admin_email', 'tutor@example.com')
+        ->fill('first_admin_email', 'admin@example.com')
         ->click('Start the project')
         ->assertPresent('.note-mini');
     $project = Project::firstWhere('name', 'H-18octubre');
-    expect($project->invitations()->sole())->email->toBe('tutor@example.com')->is_admin->toBeTrue();
+    expect($project->invitations()->sole())->email->toBe('admin@example.com')->is_admin->toBeTrue();
 
     // The admin finds the invitation among their projects, and joins
-    $this->as($tutor);
+    $this->as($admin);
     visit(route('projects.index'))
         ->assertSee('H-18octubre')
         ->click('Join')
         ->assertSee('H-18octubre');
-    expect($tutor->fresh()->manages($project))->toBeTrue();
+    expect($admin->fresh()->manages($project))->toBeTrue();
 
     // One unit type, its three units (the only type, already chosen), three families
     visit(route('units.index', $project))
@@ -90,7 +90,7 @@ it('lets a superadmin hand a project to an admin, who sets it up and runs its lo
     eventually($page, fn () => expect($families[0]->preferences()->first()?->id)->toBe($last->id));
 
     // The admin dates it (today, at midnight: already due) and runs it: every family gets a unit
-    $this->as($tutor);
+    $this->as($admin);
     $page = pickDay(visit(route('lottery.show', $project)), 'start_date', now())
         ->click('[data-tour="lottery.schedule"] button[type="submit"]');
     runTheLottery($page)->assertSee('The lottery is done: every family has its unit.')->assertNoSmoke();
