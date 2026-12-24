@@ -229,6 +229,46 @@ describe('What a project gains', function () {
 });
 
 describe('Whom it is for', function () {
+    it('counts unread in the bell exactly those listed unread, whichever way each was addressed', function () {
+        $send = function (NotificationTarget $target, ?int $to, ?App\Models\User $trigger = null) {
+            $this->travel(31)->minutes(); // never bundled with the one before
+
+            return app(NotificationService::class)->send($target, NotificationType::RESOURCE_CREATED, 'A title', 'A message', trigger: $trigger, targetId: $to);
+        };
+        $member = $this->member;
+        $superadmin = aSuperadmin();
+        $joinedLater = aProject();
+        $archived = aProject();
+        $archived->memberships()->create(['user_id' => $member->id]);
+        $other = aMemberOf(aFamily($this->project));
+
+        $theirs = collect([
+            $send(NotificationTarget::PRIVATE, $member->id),
+            $send(NotificationTarget::PROJECT, $this->project->id, $other),
+        ]);
+        $global = $send(NotificationTarget::GLOBAL, null);
+        $send(NotificationTarget::PRIVATE, $other->id);
+        $send(NotificationTarget::PROJECT, $this->project->id, $member);
+        $send(NotificationTarget::PROJECT, $joinedLater->id);
+        $this->travel(1)->minutes();
+        $joinedLater->memberships()->create(['user_id' => $member->id]);
+        $theirs->push($send(NotificationTarget::PROJECT, $joinedLater->id));
+        $send(NotificationTarget::PROJECT, $archived->id);
+        $archived->delete();
+        $read = $send(NotificationTarget::PRIVATE, $member->id);
+        $read->markAsReadBy($member);
+
+        $this->as($member->fresh());
+        $listed = collect($this->get(route('notifications.index', ['unread' => 1]))->inertiaProps('notifications.data'));
+
+        expect($listed->pluck('id')->sort()->values()->all())->toBe($theirs->pluck('id')->sort()->values()->all())
+            ->and($this->get(route('notifications.index'))->inertiaProps('notifications.data'))->toHaveCount($theirs->count() + 1)
+            ->and($this->get(route('profile.edit'))->inertiaProps('notifications'))->toBe(['unread' => $theirs->count()])
+            ->and($theirs->every(fn (Notification $one) => $one->isFor($member->fresh())))->toBeTrue()
+            ->and($read->isFor($member->fresh()))->toBeTrue()
+            ->and(Notification::for($superadmin)->unreadBy($superadmin)->pluck('notifications.id')->all())->toBe([$global->id]);
+    });
+
     it('is not for someone who joined the project after it, to read or to see', function () {
         $notice = notify($this, null);
         $this->travel(1)->minutes();

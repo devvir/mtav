@@ -2,6 +2,7 @@
 
 namespace App\Services\Delivery;
 
+use App\Support\DemoSignIn;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -18,9 +19,13 @@ class GitHub
     /** Reads are kept this long: a page reloaded often asks GitHub once */
     private const FRESH_SECONDS = 30;
 
+    /**
+     * Set up to deploy: a token, on a deployment without demo sign-in (anyone may enter the demo
+     * superadmin there, and the token starts any workflow, production's too)
+     */
     public static function configured(): bool
     {
-        return filled(config('delivery.github.token'));
+        return filled(config('delivery.github.token')) && ! DemoSignIn::allowed();
     }
 
     /**

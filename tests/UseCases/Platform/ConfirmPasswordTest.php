@@ -14,8 +14,8 @@ use Illuminate\Support\Str;
  */
 
 beforeEach(function () {
-    config(['delivery.deployers' => ['root@example.com'], 'delivery.github.token' => 'token']);
-    $this->superadmin = aUser(['email' => 'root@example.com', 'password' => 'the-Right-pass-1', 'is_superadmin' => true]);
+    config(['delivery.deployers' => ['root@mtav.uy'], 'delivery.github.token' => 'token']);
+    $this->superadmin = aUser(['email' => 'root@mtav.uy', 'password' => 'the-Right-pass-1', 'is_superadmin' => true]);
     $this->other = aUser(['email' => 'other@example.com']);
     $this->as($this->superadmin);
 });

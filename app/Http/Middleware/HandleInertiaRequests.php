@@ -45,9 +45,10 @@ class HandleInertiaRequests extends Middleware
             'locale'      => app()->getLocale(),
             /** The languages to pick from, each named in itself */
             'languages' => Inertia::once(fn () => config('app.locales')),
-            'auth'      => ['user' => $user ? app(AccountProps::class)->of($user) : null],
-            'projects'  => fn () => $user ? app(ProjectSwitcherProps::class)->of($user, currentProject(), $request->session()->get('last_project')) : [],
-            'project'   => fn () => ($project = currentProject()) && $user ? app(ProjectProps::class)->of($project, $user) : null,
+            // A closure, like the rest: a partial reload that does not ask for it pays nothing for it
+            'auth'     => fn () => ['user' => $user ? app(AccountProps::class)->of($user) : null],
+            'projects' => fn () => $user ? app(ProjectSwitcherProps::class)->of($user, currentProject(), $request->session()->get('last_project')) : [],
+            'project'  => fn () => ($project = currentProject()) && $user ? app(ProjectProps::class)->of($project, $user) : null,
             /** The project last browsed: the person's own pages stay in its frame */
             'lastProject' => fn () => $request->session()->get('last_project'),
             /** On the person's own pages, the project whose chat they carry */

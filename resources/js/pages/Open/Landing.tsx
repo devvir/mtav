@@ -1,7 +1,7 @@
 import { Form, OtherErrors } from '@/components/forms/Form';
 import { route } from '@/lib/route';
 import { _ } from '@/lib/translations';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, useForm, usePage } from '@inertiajs/react';
 import { Button, Stack, Text, Textarea, TextInput, Title } from '@mantine/core';
 import { useState } from 'react';
 
@@ -13,6 +13,8 @@ const FIELDS = ['name', 'items_name', 'items'];
  * Where an open lottery starts: what it is called, what it distributes, and that is all.
  */
 export default function Landing() {
+  // The longest names the server takes
+  const { lengths } = usePage<{ lengths: { name: number; items_name: number } }>().props;
   const form = useForm({ name: '', items_name: '', items: '' });
   const errors = form.errors as Record<string, string | undefined>;
   // Which line of the box each one sent was (empty lines are not sent), as it was sent
@@ -49,7 +51,7 @@ export default function Landing() {
           label={_('What is this for?')}
           placeholder={_('Summer house, August')}
           withAsterisk
-          maxLength={80}
+          maxLength={lengths.name}
           value={form.data.name}
           error={errors.name}
           onChange={(event) => form.setData('name', event.target.value)}
@@ -58,7 +60,7 @@ export default function Landing() {
           label={_('What are you sharing out?')}
           placeholder={_('Rooms')}
           withAsterisk
-          maxLength={40}
+          maxLength={lengths.items_name}
           value={form.data.items_name}
           error={errors.items_name}
           onChange={(event) => form.setData('items_name', event.target.value)}

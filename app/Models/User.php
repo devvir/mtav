@@ -29,10 +29,10 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     use HasFactory;
     use Notifiable;
 
+    /** Never the password nor whether the address was confirmed: those are set apart, on purpose (forceFill) */
     protected $fillable = [
         'email',
         'new_email',
-        'password',
         'firstname',
         'lastname',
         'phone',
@@ -42,7 +42,6 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         'about',
         'locale',
         'avatar',
-        'email_verified_at',
     ];
 
     protected $attributes = [

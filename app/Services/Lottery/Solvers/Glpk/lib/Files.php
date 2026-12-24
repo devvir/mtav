@@ -9,12 +9,16 @@ use Throwable;
  * Handles file operations for GLPK solver.
  *
  * Manages creation, writing, and cleanup of temporary files
- * used during GLPK optimization process.
+ * used during GLPK optimization process: each solve's in a directory of its own, that only
+ * this process may enter, so no one else can place or read a file where GLPK looks.
  */
 class Files
 {
     /** @var array<string, string> Maps filenames to their contents for audit trail */
     protected array $artifacts = [];
+
+    /** The current solve's own directory, made at its first file */
+    private ?string $dir = null;
 
     public function __construct(protected string $tempDir)
     {
@@ -37,22 +41,7 @@ class Files
     public function write(string $prefix, string $suffix, string $content): string
     {
         try {
-            // Create temp file with prefix
-            $tempFile = tempnam($this->tempDir, $prefix);
-
-            if ($tempFile === false) {
-                throw (new GlpkException(
-                    "Failed to create temporary file in {$this->tempDir}"
-                ))->with([
-                    'temp_dir' => $this->tempDir,
-                    'prefix'   => $prefix,
-                    'suffix'   => $suffix,
-                ]);
-            }
-
-            // Delete the tempnam file and create new one with suffix
-            unlink($tempFile);
-            $file = $tempFile . $suffix;
+            $file = $this->path($prefix, $suffix);
 
             $result = file_put_contents($file, $content);
 
@@ -95,19 +84,7 @@ class Files
      */
     public function reserveSolutionPath(): string
     {
-        $tempFile = tempnam($this->tempDir, 'mtav_sol_');
-
-        if ($tempFile === false) {
-            throw (new GlpkException(
-                "Failed to create temporary solution file in {$this->tempDir}"
-            ))->with([
-                'temp_dir' => $this->tempDir,
-            ]);
-        }
-
-        unlink($tempFile);
-
-        return $tempFile . '.sol';
+        return $this->path('mtav_sol_', '.sol');
     }
 
     /**
@@ -172,5 +149,36 @@ class Files
                 @unlink($file);
             }
         }
+
+        // Emptied, the solve's directory goes too: the next solve makes its own
+        if ($this->dir !== null && @rmdir($this->dir)) {
+            $this->dir = null;
+        }
+    }
+
+    /**
+     * A new file's path in the solve's own directory: its name unique among the artifacts
+     *
+     * @throws GlpkException if the directory cannot be made
+     */
+    private function path(string $prefix, string $suffix): string
+    {
+        if ($this->dir === null) {
+            $dir = rtrim($this->tempDir, '/') . '/mtav-glpk-' . bin2hex(random_bytes(8));
+
+            if (! @mkdir($dir, 0700)) {
+                throw (new GlpkException(
+                    "Failed to create a temporary directory in {$this->tempDir}"
+                ))->with([
+                    'temp_dir' => $this->tempDir,
+                    'prefix'   => $prefix,
+                    'suffix'   => $suffix,
+                ]);
+            }
+
+            $this->dir = $dir;
+        }
+
+        return $this->dir . '/' . $prefix . bin2hex(random_bytes(4)) . $suffix;
     }
 }

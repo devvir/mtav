@@ -116,3 +116,8 @@ it('says when a notification is sent again, unread again, rather than new', func
     expect($sent->pluck('again')->all())->toBe([false, true])
         ->and($sent->last()['text']['en']['message'])->toBe(__('notifications.families_added_many', ['name' => $this->admin->name, 'count' => '2'], 'en'));
 });
+
+it('takes sockets only from the app\'s own pages', function () {
+    expect(config('reverb.apps.apps.0.allowed_origins'))->toBe([parse_url((string) env('APP_URL'), PHP_URL_HOST)])
+        ->not->toContain('*');
+});

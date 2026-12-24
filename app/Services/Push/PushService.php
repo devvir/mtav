@@ -5,8 +5,10 @@ namespace App\Services\Push;
 use App\Enums\NotificationTarget;
 use App\Models\Message;
 use App\Models\Notification;
+use App\Models\PushSubscription;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -25,6 +27,27 @@ class PushService
     public static function enabled(): bool
     {
         return filled(config('services.push.public_key')) && filled(config('services.push.private_key'));
+    }
+
+    /**
+     * A device someone allows: theirs from now on. One kept for someone else becomes theirs only
+     * when the browser sends the device's own keys too (someone else signed in on it): knowing its
+     * address is not enough.
+     */
+    public function subscribe(User $user, string $endpoint, string $publicKey, string $authToken): void
+    {
+        $other = PushSubscription::where('endpoint', $endpoint)->where('user_id', '!=', $user->id)->first();
+
+        if ($other && ! (hash_equals($other->public_key, $publicKey) && hash_equals($other->auth_token, $authToken))) {
+            return;
+        }
+
+        DB::transaction(function () use ($user, $endpoint, $publicKey, $authToken, $other) {
+            $other?->delete();
+            $user->pushSubscriptions()->firstOrNew(['endpoint' => $endpoint])
+                ->forceFill(['public_key' => $publicKey, 'auth_token' => $authToken])
+                ->save();
+        });
     }
 
     public function deliver(Notification $notification): void
@@ -96,28 +119,32 @@ class PushService
     }
 
     /**
-     * Everyone it is for (Notification::for decides), on a device, but whoever caused it: they
-     * see it in the bell, and their devices are not told what they just did
+     * Everyone it is for, on a device, but whoever caused it: they see it in the bell, and their
+     * devices are not told what they just did. Found in one query, by the rule of
+     * Notification::for: whoever it names, those in its project since before it (while the project
+     * is not archived), every superadmin; each only if their account is older than it.
      *
      * @return Collection<int, User>
      */
     private function recipients(Notification $notification): Collection
     {
         $id = $notification->target_id;
+        $sent = $notification->created_at;
 
-        // Who it could be for, by whom it is addressed to
         $addressed = match ($notification->target) {
             NotificationTarget::PRIVATE => User::whereKey($id),
-            NotificationTarget::PROJECT => User::whereHas('memberships', fn ($q) => $q->where('project_id', $id)),
-            NotificationTarget::GLOBAL  => User::where('is_superadmin', true),
+            NotificationTarget::PROJECT => User::whereHas('memberships', fn ($q) => $q
+                ->where('project_id', $id)
+                ->where('created_at', '<=', $sent)
+                ->whereHas('project')),
+            NotificationTarget::GLOBAL => User::where('is_superadmin', true),
         };
 
         return $addressed
+            ->where('users.created_at', '<=', $sent)
             ->when($notification->triggered_by, fn ($q, $trigger) => $q->whereKeyNot($trigger))
             ->whereHas('pushSubscriptions')
-            ->with('pushSubscriptions', 'memberships')
-            ->get()
-            ->filter(fn (User $user) => $notification->isFor($user))
-            ->values();
+            ->with('pushSubscriptions')
+            ->get();
     }
 }

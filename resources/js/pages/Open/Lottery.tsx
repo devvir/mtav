@@ -39,6 +39,8 @@ interface Props {
   left_over: string[];
   me: { id: number; ranking: number[]; link: string } | null;
   removed: boolean;
+  /** The longest names the server takes */
+  lengths: { name: number; items_name: number; item: number; person: number };
   organizer: {
     link: string;
     readiness: {
@@ -52,7 +54,19 @@ interface Props {
 }
 
 export default function Lottery(props: Props) {
-  const { lottery, state, pace, failure, items, people, left_over, me, removed, organizer } = props;
+  const {
+    lottery,
+    state,
+    pace,
+    failure,
+    items,
+    people,
+    left_over,
+    me,
+    removed,
+    lengths,
+    organizer,
+  } = props;
   const open = state === 'open';
   const [confirming, setConfirming] = useState(false);
   const [running, setRunning] = useState(false);
@@ -125,7 +139,7 @@ export default function Lottery(props: Props) {
 
       {open ? <LinkField label={_('Link to share')} link={lottery.link} /> : null}
 
-      {open && !me ? <Join slug={lottery.slug} maxLength={60} /> : null}
+      {open && !me ? <Join slug={lottery.slug} maxLength={lengths.person} /> : null}
       {open && me ? (
         <Ranking slug={lottery.slug} items={items} me={me} title={lottery.items_name} />
       ) : null}
@@ -181,7 +195,7 @@ export default function Lottery(props: Props) {
           items={items}
           title={lottery.items_name}
           link={organizer.link}
-          maxLength={60}
+          maxLength={lengths.item}
           removing={removing}
           onRemove={(item) =>
             void remove(

@@ -33,7 +33,7 @@ it('writes down who changed what on which project, from what to what', function 
 
 it('notes a person\'s own changes by field only, and never a secret', function () {
     $person = aUser(['phone' => '099 000 000']);
-    $person->update(['phone' => '099 111 111', 'password' => 'another-Pass-1']);
+    $person->forceFill(['phone' => '099 111 111', 'password' => 'another-Pass-1'])->save();
 
     $entry = Activity::where('subject_type', 'user')->where('action', 'updated')->latest('id')->first();
     expect($entry->changes)->toBe(['phone' => null]);

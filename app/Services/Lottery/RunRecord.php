@@ -11,6 +11,7 @@ use App\Models\UnitType;
 use App\Services\Lottery\Enums\LotteryAuditType;
 use App\Services\Lottery\Solvers\Glpk\ModelGenerator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\LazyCollection;
 
 /**
  * What a lottery run decided from and what it decided, read back from its audit trail
@@ -26,6 +27,12 @@ use Illuminate\Support\Collection;
  */
 class RunRecord
 {
+    /** @var array<string, ?string> each audit read so far, by type, as stored (the trail never changes) */
+    private array $raw = [];
+
+    /** @var array<string, ?array> the same, decoded */
+    private array $audits = [];
+
     public function __construct(private LotteryRun $run)
     {
     }
@@ -178,13 +185,14 @@ class RunRecord
 
     /**
      * Each resolution of the solver, in order: its task and status, what it found, and the
-     * files it exchanged with GLPK (the model, the data and the solution), by file name
+     * files it exchanged with GLPK (the model, the data and the solution), by file name. Read a
+     * few at a time: each holds GLPK's files, its solution a line for each pair
      *
-     * @return list<array{task: ?string, status: ?string, result: mixed, metadata: array, artifacts: array<string, string>}>
+     * @return LazyCollection<int, array{task: ?string, status: ?string, result: mixed, metadata: array, artifacts: array<string, string>}>
      */
-    public function solves(): array
+    public function solves(): LazyCollection
     {
-        return $this->run->audits()->where('type', LotteryAuditType::CUSTOM)->orderBy('id')->get()
+        return $this->run->audits()->where('type', LotteryAuditType::CUSTOM)->lazyById(10)
             ->map(function ($audit) {
                 $record = $audit->audit;
                 $metadata = $record['metadata'] ?? [];
@@ -198,7 +206,7 @@ class RunRecord
                     'metadata'  => $metadata,
                     'artifacts' => is_array($artifacts) ? $artifacts : [],
                 ];
-            })->all();
+            })->values();
     }
 
     /**
@@ -207,9 +215,7 @@ class RunRecord
      */
     public function fingerprint(): string
     {
-        $raw = fn (LotteryAuditType $type) => $this->run->audits()->where('type', $type)->latest('id')->toBase()->value('audit') ?? '';
-
-        return hash('sha256', $raw(LotteryAuditType::INIT) . "\n" . $raw(LotteryAuditType::PROJECT_EXECUTION));
+        return hash('sha256', ($this->raw(LotteryAuditType::INIT) ?? '') . "\n" . ($this->raw(LotteryAuditType::PROJECT_EXECUTION) ?? ''));
     }
 
     /** A record with every email address taken out: a run recorded before admins were named by name alone carries one */
@@ -239,8 +245,24 @@ class RunRecord
         );
     }
 
+    /** The latest audit of a type, decoded: read once for each record */
     private function audit(LotteryAuditType $type): ?array
     {
-        return $this->run->audits()->where('type', $type)->latest('id')->first()?->audit;
+        if (! array_key_exists($type->value, $this->audits)) {
+            $raw = $this->raw($type);
+            $this->audits[$type->value] = $raw === null ? null : json_decode($raw, true);
+        }
+
+        return $this->audits[$type->value];
+    }
+
+    /** The latest audit of a type exactly as stored (what the fingerprint hashes): read once for each record */
+    private function raw(LotteryAuditType $type): ?string
+    {
+        if (! array_key_exists($type->value, $this->raw)) {
+            $this->raw[$type->value] = $this->run->audits()->where('type', $type)->latest('id')->toBase()->value('audit');
+        }
+
+        return $this->raw[$type->value];
     }
 }

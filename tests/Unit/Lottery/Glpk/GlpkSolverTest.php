@@ -269,6 +269,23 @@ describe('GlpkSolver', function () {
         rmdir($tempDir);
     });
 
+    test('each solve writes in a directory of its own, that only this process enters', function () {
+        $tempDir = ownTempDir();
+        $files = new App\Services\Lottery\Solvers\Glpk\lib\Files($tempDir);
+
+        $model = $files->write('phase1_', '.mod', 'model');
+        $solution = $files->reserveSolutionPath();
+
+        expect(dirname($model))->toBe(dirname($solution))->not->toBe($tempDir)
+            ->and(dirname($model, 2))->toBe($tempDir)
+            ->and(fileperms(dirname($model)) & 0777)->toBe(0700);
+
+        $files->cleanup([$model, $solution]);
+
+        expect(glob($tempDir . '/*'))->toBe([]);
+        rmdir($tempDir);
+    });
+
     test('temp files are cleaned up after failure', function () {
         $participants = [1 => [10, 20]];
         $items = [10, 20];

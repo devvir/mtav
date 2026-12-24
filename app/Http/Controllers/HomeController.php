@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Auth\GoogleController;
+use App\Models\OpenLottery;
 use App\Support\DemoSignIn;
 use App\Support\Variant;
 use Illuminate\Http\RedirectResponse;
@@ -54,6 +55,8 @@ class HomeController extends Controller
             'google'  => GoogleController::enabled(),
             'locales' => config('app.locales'),
             'demo'    => DemoSignIn::allowed() ? DemoSignIn::accounts() : null,
+            // Creating an open lottery, where it starts: how long its names may be
+            ...(Variant::landing() === 'Open/Landing' ? ['lengths' => OpenLottery::LENGTHS] : []),
         ]);
     }
 }

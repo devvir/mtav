@@ -30,6 +30,23 @@ class DemoSignIn
     }
 
     /**
+     * Rules for an address someone signs up with: where demo sign-in exists, none at a demo
+     * domain (anyone could enter that account with no password)
+     *
+     * @return list<string>
+     */
+    public static function refusedAddresses(): array
+    {
+        if (! self::allowed()) {
+            return [];
+        }
+
+        $domains = implode('|', array_map(fn (string $domain) => preg_quote($domain, '/'), self::DEMO_DOMAINS));
+
+        return ["not_regex:/@({$domains})$/i"];
+    }
+
+    /**
      * Every demo account, with what it is: support (a superadmin), admin of a project, member of
      * one (in a family, admin of it or not), guest (in one, not joined their family, and not its admin);
      * several at once when so. By role, then by name.

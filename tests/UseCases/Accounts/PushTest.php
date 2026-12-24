@@ -9,6 +9,7 @@ use App\Services\NotificationService;
 use App\Services\Push\PushSender;
 use App\Services\Push\PushService;
 use App\Services\Push\WebPushSender;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Password;
 
@@ -137,6 +138,26 @@ it('gives a device to whoever allows it last (someone else signed in there)', fu
     allowDevice($this, $this->admin);
 
     expect(PushSubscription::sole()->user_id)->toBe($this->admin->id);
+});
+
+it('never gives someone else\'s device to whoever knows only its address', function () {
+    allowDevice($this, $this->member);
+    $encode = fn (string $bytes) => rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
+
+    $this->as($this->admin)->post(route('push.subscribe'), [
+        'endpoint' => 'https://fcm.googleapis.com/device-1',
+        'keys'     => ['p256dh' => $encode("\x04" . str_repeat('x', 64)), 'auth' => $encode(str_repeat('y', 16))],
+    ])->assertSessionHasNoErrors();
+
+    expect(PushSubscription::sole())->user_id->toBe($this->member->id)
+        ->public_key->toBe(browserKeys()['p256dh']);
+});
+
+it('keeps one device once however often its owner allows it', function () {
+    allowDevice($this, $this->member);
+    allowDevice($this, $this->member);
+
+    expect(PushSubscription::sole()->user_id)->toBe($this->member->id);
 });
 
 it('never lets anyone turn off someone else\'s device', function () {
@@ -479,6 +500,35 @@ describe('Whom a notification reaches on a device', function () {
 
         expect(collect($this->sender->sent)->pluck('endpoint')->all())->toBe(['https://fcm.googleapis.com/member']);
     });
+
+    it('reaches on devices exactly those the bell shows it to, but whoever caused it, in one query for all', function (NotificationTarget $target) {
+        $superadmin = aSuperadmin();
+        $other = aMemberOf(aFamily(aProject()));
+        foreach ([$this->admin, $superadmin, $other] as $i => $user) {
+            allowDevice($this, $user, "https://fcm.googleapis.com/device-{$i}");
+        }
+        $notice = Notification::create([
+            'type'      => NotificationType::FORUM_TOPIC, 'target' => $target, 'triggered_by' => $this->admin->id,
+            'target_id' => match ($target) {
+                NotificationTarget::PRIVATE => $this->member->id, NotificationTarget::PROJECT => $this->project->id, default => null
+            },
+            'data' => ['title' => 'A title', 'message' => 'A message'],
+        ]);
+        $this->travel(1)->minutes();
+        $newcomer = aMemberOf(aFamily($this->project));
+        allowDevice($this, $newcomer, 'https://fcm.googleapis.com/newcomer');
+        $forThem = collect([$this->member, $this->admin, $superadmin, $other, $newcomer])
+            ->filter(fn ($user) => $notice->isFor($user->fresh()) && $user->id !== $this->admin->id)
+            ->map->id->values()->all();
+
+        DB::enableQueryLog();
+        app(PushService::class)->deliver($notice);
+        $users = collect(DB::getQueryLog())->filter(fn ($query) => str_starts_with($query['query'], 'select * from `users`'));
+
+        expect(collect($this->sender->sent)->pluck('user')->sort()->values()->all())->toBe($forThem)
+            ->and($forThem)->not->toBeEmpty()
+            ->and($users)->toHaveCount(1);
+    })->with([NotificationTarget::PRIVATE, NotificationTarget::PROJECT, NotificationTarget::GLOBAL]);
 
     it('pushes nothing of a project archived meanwhile', function () {
         $notice = ($this->notice)();

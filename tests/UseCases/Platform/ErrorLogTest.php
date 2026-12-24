@@ -51,8 +51,22 @@ it('shows superadmins the errors, and lets them mark one solved', function () {
     expect(ErrorEntry::count())->toBe(0);
 });
 
+it('lists the errors without their traces, each trace sent as it is opened', function () {
+    ErrorLog::capture(sameError());
+    $entry = ErrorEntry::sole();
+
+    [$listed] = $this->as($this->owner)->get(route('admin.errors.index'))->inertiaProps('errors.data');
+
+    expect($listed)->not->toHaveKey('trace')
+        ->and($listed['has_trace'])->toBeTrue()
+        ->and($this->get(route('admin.errors.trace', $entry))->assertOk()->json('trace'))->toBe($entry->trace)->not->toBeEmpty();
+});
+
 it('shows the errors to no one else', function () {
-    expect($this->as(aUser())->get(route('admin.errors.index')))->toBeDenied();
+    expect($this->as(aUser())->get(route('admin.errors.index')))->toBeDenied()
+        ->and($this->as(aUser())->get(route('admin.errors.trace', ErrorEntry::create([
+            'fingerprint' => sha1('x'), 'class' => 'X', 'message' => 'x', 'trace' => '#0', 'first_seen_at' => now(), 'last_seen_at' => now(),
+        ]))))->toBeDenied();
 });
 
 describe('Telling errors apart', function () {

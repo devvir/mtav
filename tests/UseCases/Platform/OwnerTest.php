@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\RequireOwner;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Database\Seeders\DatabaseSeeder;
 
@@ -75,3 +76,16 @@ it('makes the first seeded account the owner where demo data is seeded', functio
 
     expect(User::where('is_owner', true)->pluck('email')->all())->toBe(['superadmin@example.com']);
 })->group('slow');
+
+it('asks nothing more of a browser that saw it open: its session knows', function () {
+    aSuperadmin();
+
+    $this->get(route('home'))->assertOk();
+    RequireOwner::$owned = false;
+    Cache::forget('mtav.has-owner');
+    DB::enableQueryLog();
+
+    $this->get(route('home'))->assertOk();
+
+    expect(collect(DB::getQueryLog())->pluck('query')->filter(fn ($query) => str_contains($query, 'from `users`')))->toBeEmpty();
+});

@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Models\Concerns\RecordsActivity;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * What superadmins set for the whole platform, by name (each with its default here)
@@ -36,13 +38,30 @@ class PlatformSetting extends Model
 
     protected $casts = ['value' => 'json'];
 
+    /** Kept in the cache (and once a request), forgotten as it changes */
     public static function value(string $key): mixed
     {
-        return static::find($key)?->value ?? self::DEFAULTS[$key] ?? null;
+        $stored = Cache::memo()->rememberForever(self::cacheKey($key), fn () => ['value' => static::find($key)?->value]);
+
+        return $stored['value'] ?? self::DEFAULTS[$key] ?? null;
     }
 
     public static function put(string $key, mixed $value): void
     {
         static::updateOrCreate(['key' => $key], ['value' => $value]);
+    }
+
+    /** A change is read anew once it is in the database (a request reading meanwhile keeps nothing old) */
+    protected static function booted(): void
+    {
+        $forget = fn (self $setting) => DB::afterCommit(fn () => Cache::memo()->forget(self::cacheKey($setting->key)));
+
+        static::saved($forget);
+        static::deleted($forget);
+    }
+
+    private static function cacheKey(string $key): string
+    {
+        return "platform-setting:{$key}";
     }
 }

@@ -27,15 +27,16 @@ class RunLottery implements ShouldQueue
     public int $tries = 1;
 
     /**
-     * Long enough for every type's solve (each bounded by the solver's own timeout); past it,
-     * the run fails rather than stay running. The queue's retry_after is longer still.
+     * Long enough for every type's solve (each kept within it by the solver); past it, the run
+     * fails rather than stay running (config/lottery.php `run_seconds`)
      */
-    public int $timeout = 600;
+    public int $timeout;
 
     public bool $failOnTimeout = true;
 
     public function __construct(public LotteryRun $run)
     {
+        $this->timeout = (int) config('lottery.run_seconds');
         $this->afterCommit();
     }
 

@@ -115,7 +115,7 @@ class BenchmarkGlpkSolver extends BenchmarkGlpkBase
             {
                 $this->phase1Timeout = $this->timeout;
 
-                return $this->glpkDistribution($manifest, $spec);
+                return $this->glpkDistribution($manifest, $spec, $this->timeout);
             }
         });
     }

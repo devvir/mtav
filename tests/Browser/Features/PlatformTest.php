@@ -238,7 +238,7 @@ it('shows superadmins what changed, and narrows it to a project', function () {
 });
 
 it('asks before a deploy starts dev over, and rolls back, starts over and releases from the same page', function () {
-    config(['delivery.deployers' => ['root@example.com'], 'delivery.github.token' => 'token']);
+    config(['delivery.deployers' => ['root@mtav.uy'], 'delivery.github.token' => 'token']);
     $repo = 'https://api.github.com/repos/devvir/mtav/';
     $sha = str_repeat('c3', 20);
     Http::fake([
@@ -252,7 +252,7 @@ it('asks before a deploy starts dev over, and rolls back, starts over and releas
         $repo . 'deployments*'  => Http::response([['id' => 1, 'sha' => $sha, 'creator' => ['login' => 'devvir']]]),
     ]);
     $dispatched = fn () => Http::recorded(fn ($request) => str_contains($request->url(), 'actions/workflows/'))->count();
-    $this->as(aUser(['email' => 'root@example.com', 'is_superadmin' => true]));
+    $this->as(aUser(['email' => 'root@mtav.uy', 'is_superadmin' => true]));
 
     $page = visit(route('admin.deployments.index'))
         ->click(button('Deploy dev'))

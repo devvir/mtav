@@ -215,6 +215,22 @@ it('has a file asked for each time too, so a cache never hands it to someone it 
         ->assertNotFound();
 });
 
+it('shows a PDF or a recording where it opens, sandboxed: nothing in it runs as the app', function (string $path, string $type) {
+    $media = Media::factory()->create(['project_id' => $this->project->id, 'path' => $path, 'mime_type' => $type, 'thumbnail' => 'projects/0/a.thumb.jpg']);
+    Storage::disk(Media::DISK)->put($path, 'content');
+    Storage::disk(Media::DISK)->put('projects/0/a.thumb.jpg', 'jpeg');
+    $member = $this->as($this->member, $this->project);
+
+    $file = $member->get(route('media.file', $media))->assertOk();
+
+    expect($file->headers->get('Content-Disposition'))->toStartWith('inline')
+        ->and($file->headers->get('Content-Security-Policy'))->toBe('sandbox')
+        ->and($member->get(route('media.thumbnail', $media))->headers->get('Content-Security-Policy'))->toBe('sandbox');
+})->with([
+    'a PDF'       => ['projects/0/a.pdf', 'application/pdf'],
+    'a recording' => ['projects/0/a.mp3', 'audio/mpeg'],
+]);
+
 it('limits the storage of an unapproved project', function () {
     config()->set('limits.unapproved.media_storage_mb', 1);
     $project = anUnapprovedProject();

@@ -10,6 +10,7 @@ use App\Notifications\AccountExistsNotice;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\RateLimiter;
 use Inertia\Response;
 
@@ -46,7 +47,8 @@ class RegisteredUserController extends Controller
     private function open(array $data): ?User
     {
         try {
-            $user = User::create($data);
+            $user = (new User(Arr::except($data, 'password')))->forceFill(['password' => $data['password']]);
+            $user->save();
         } catch (UniqueConstraintViolationException) {
             return User::firstWhere('email', strtolower(trim($data['email'])));
         }
