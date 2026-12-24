@@ -8,16 +8,15 @@ import { route } from '@/lib/route';
 import { toast } from '@/lib/toasts';
 import { _ } from '@/lib/translations';
 import { useProject } from '@/lib/useProject';
-import type { Ref } from '@/types/models';
+import type { Family, PersonName, Ref } from '@/types/models';
 import { router } from '@inertiajs/react';
 import { Alert, Badge, Button, Card, Group, Modal, SimpleGrid, Stack, Text } from '@mantine/core';
 import { useState } from 'react';
 
-interface FamilyOption {
-  id: number;
-  name: string;
-  unit_type: string | null;
-  people: string[];
+interface FamilyOption extends Family<PersonName> {
+  unit_type: Ref;
+  members: PersonName[];
+  /** What the person asked of it, if anything */
   request: { id: number; declined_at: string | null } | null;
 }
 
@@ -43,7 +42,9 @@ export default function OwnFamily({
   const [query, setQuery] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const waiting = families.find((family) => family.request && !family.request.declined_at);
-  const listed = families.filter((family) => matches(query, family.name, ...family.people));
+  const listed = families.filter((family) =>
+    matches(query, family.name, ...family.members.map((person) => person.name)),
+  );
 
   const ask = async (family: FamilyOption) => {
     const ok =
@@ -137,8 +138,8 @@ export default function OwnFamily({
               <FamilyMark name={family.name} size={44} />
               <Stack gap={4} style={{ minWidth: 0, flex: 1 }}>
                 <Text fw={700}>{family.name}</Text>
-                {family.unit_type ? <Text className="ds-caption">{family.unit_type}</Text> : null}
-                <Text size="sm">{family.people.join(', ')}</Text>
+                <Text className="ds-caption">{family.unit_type.name}</Text>
+                <Text size="sm">{family.members.map((person) => person.name).join(', ')}</Text>
                 <div>
                   {family.request?.declined_at ? (
                     <Badge color="gray">{_('Declined your request')}</Badge>

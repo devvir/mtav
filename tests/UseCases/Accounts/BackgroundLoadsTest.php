@@ -27,7 +27,7 @@ function loadInTheBackground($test): array
 }
 
 it('keeps a message for the visit that shows it', function () {
-    $this->as($this->admin, $this->project)->post(route('manage.unit_types.store'), ['name' => 'Studio'])->assertSessionHasNoErrors();
+    $this->as($this->admin, $this->project)->post(route('manage.unit-types.store'), ['name' => 'Studio'])->assertSessionHasNoErrors();
 
     expect(loadInTheBackground($this)[0])->toBe([]);
 

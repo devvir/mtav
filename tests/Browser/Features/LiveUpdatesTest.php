@@ -2,7 +2,8 @@
 
 use App\Enums\NotificationTarget;
 use App\Enums\NotificationType;
-use App\Services\ChatService;
+use App\Services\ConversationService;
+use App\Services\MessageService;
 use App\Services\NotificationService;
 use Illuminate\Support\Facades\Broadcast;
 
@@ -57,32 +58,34 @@ it('shows an event someone else adds, without reloading', function () {
 });
 
 it('shows a message in the conversation open, its new words when edited, and takes it away when deleted', function () {
-    $chat = app(ChatService::class);
-    $conversation = $chat->start($this->project, $this->admin, [$this->member->id]);
+    $conversations = app(ConversationService::class);
+    $messages = app(MessageService::class);
+    $conversation = $conversations->start($this->project, $this->admin, [$this->member->id]);
     $page = visit(route('chat.show', [$this->project, $conversation]));
     listening($page, "users.{$this->member->id}");
 
-    $message = $chat->post($conversation, $this->admin, 'Are you coming on Saturday?');
+    $message = $messages->post($conversation, $this->admin, 'Are you coming on Saturday?');
     $page->assertSeeIn('.chat-messages', 'Are you coming on Saturday?');
 
-    $chat->edit($message, 'Are you coming on Sunday?');
+    $messages->edit($message, 'Are you coming on Sunday?');
     $page->assertSeeIn('.chat-messages', 'Are you coming on Sunday?')
         ->assertDontSeeIn('.chat-messages', 'Saturday');
 
-    $chat->remove($message);
+    $messages->remove($message);
     $page->assertDontSeeIn('.chat-messages', 'Are you coming on Sunday?');
 });
 
 it('counts a conversation with something new once, and says who wrote, away from the chat', function () {
-    $chat = app(ChatService::class);
-    $conversation = $chat->start($this->project, $this->admin, [$this->member->id]);
+    $conversations = app(ConversationService::class);
+    $messages = app(MessageService::class);
+    $conversation = $conversations->start($this->project, $this->admin, [$this->member->id]);
     $page = visit(route('projects.show', $this->project));
     listening($page, "users.{$this->member->id}");
 
-    $chat->post($conversation, $this->admin, 'One');
+    $messages->post($conversation, $this->admin, 'One');
     $page->assertSee("New message from {$this->admin->firstname}");
 
-    $chat->post($conversation, $this->admin, 'Two');
+    $messages->post($conversation, $this->admin, 'Two');
     $page->assertPresent('.chat-launcher');
 
     expect($conversation->participants()->whereKey($this->member->id)->first()->pivot->read_up_to)->toBeNull();

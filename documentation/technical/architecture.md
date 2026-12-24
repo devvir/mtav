@@ -193,7 +193,7 @@ to the project, a reply to whoever wrote in the topic before.
 
 ## The chat
 
-Conversations between people of a project (`Conversation`, `Message`, `ChatService`), one
+Conversations between people of a project (`Conversation`, `Message`, `ConversationService`, `MessageService`), one
 on one (`pair`: two people have one) or in groups with a name, for anyone with a
 membership there, and superadmins. Outside any project (`/chat`, `AccountChatController`),
 someone's chat is their conversation with the Assistant alone. Only those in a conversation

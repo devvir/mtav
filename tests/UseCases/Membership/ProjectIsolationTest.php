@@ -2,7 +2,8 @@
 
 use App\Models\Media;
 use App\Models\User;
-use App\Services\ChatService;
+use App\Services\ConversationService;
+use App\Services\MessageService;
 use App\Services\ForumService;
 
 /**
@@ -61,8 +62,8 @@ it('does not reach another project\'s files, topics or conversations through the
     $file = Media::factory()->create(['project_id' => $this->other->id, 'owner_id' => $owner->id, 'thumbnail' => 'projects/0/preview.jpg']);
     $topic = app(ForumService::class)->open($this->other, $owner, 'Theirs', 'Theirs alone');
     $post = $topic->posts()->sole();
-    $conversation = app(ChatService::class)->start($this->other, $owner, [anAdminOf($this->other)->id]);
-    $message = app(ChatService::class)->post($conversation, $owner, 'Between us');
+    $conversation = app(ConversationService::class)->start($this->other, $owner, [anAdminOf($this->other)->id]);
+    $message = app(MessageService::class)->post($conversation, $owner, 'Between us');
     $as = fn () => $this->as($user, $this->project);
 
     foreach ([

@@ -142,3 +142,14 @@ it('never takes a password or a confirmed address from what a form fills in', fu
     expect(User::sole())->hasVerifiedEmail()->toBeFalse()->isSuperadmin()->toBeFalse()
         ->and(Hash::check('a-Strong-pass-123', User::sole()->password))->toBeTrue();
 });
+
+it('sends the confirming link again to whoever asks for it, signed in and not confirmed yet', function () {
+    $ana = aUser(['email_verified_at' => null]);
+
+    $this->as($ana)->post(route('verification.send'))->assertSessionHas('success', __('flash.verification_sent'));
+    Notification::assertSentTo($ana, VerifyEmailNotification::class);
+
+    $confirmed = aUser();
+    $this->as($confirmed)->post(route('verification.send'));
+    Notification::assertNotSentTo($confirmed, VerifyEmailNotification::class);
+});

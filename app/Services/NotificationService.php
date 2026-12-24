@@ -18,6 +18,9 @@ use Illuminate\Support\Facades\Cache;
  */
 class NotificationService
 {
+    /** How long after someone's last addition another one joins its notification */
+    private const BUNDLING_MINUTES = 30;
+
     /**
      * @param string $title, $message  Translation keys (a plain text is kept as it is)
      * @param array<string, string> $params  The values their placeholders take
@@ -56,17 +59,17 @@ class NotificationService
     /**
      * Something a project gained, of which several tend to come together (setting up units,
      * sharing photos): the same person's within half an hour say so in one notification, as
-     * unread again, that reaches people's devices only the first time.
-     *
-     * @param string $words  What its translation keys start with: {words}_title, _one, _many
+     * unread again, that reaches people's devices only the first time. Its translation keys
+     * start with the type's value: {type}_title, _one, _many.
      */
-    public function bundle(Project $project, NotificationType $type, string $words, User $by, string $url, int $count = 1): Notification
+    public function bundle(Project $project, NotificationType $type, User $by, string $url, int $count = 1): Notification
     {
+        $words = $type->value;
         $recent = Notification::where('target', NotificationTarget::PROJECT)
             ->where('target_id', $project->id)
             ->where('type', $type)
             ->where('triggered_by', $by->id)
-            ->where('created_at', '>', now()->subMinutes(30))
+            ->where('created_at', '>', now()->subMinutes(self::BUNDLING_MINUTES))
             ->latest('id')
             ->first();
 

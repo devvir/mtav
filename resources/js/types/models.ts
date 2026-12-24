@@ -49,13 +49,16 @@ export interface Person {
   legal_id?: string | null;
 }
 
-export interface Family {
+/** Someone by name alone: a family's people, to someone who may not belong in the project yet */
+export type PersonName = Pick<Person, 'id' | 'name'>;
+
+export interface Family<Member extends PersonName = Person> {
   id: Id;
   name: string;
   avatar: string | null;
   unit_type?: Ref;
   unit?: { id: Id; identifier: string } | null;
-  members?: Person[];
+  members?: Member[];
   members_count?: number;
   can: Can;
 }

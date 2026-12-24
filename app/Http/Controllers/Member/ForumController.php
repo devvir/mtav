@@ -29,7 +29,7 @@ class ForumController extends Controller
     {
     }
 
-    public function index(Request $request, Project $project): Response
+    public function index(Request $request, Project $project, ArchiveService $archive): Response
     {
         $topics = $project->topics()
             ->with('author:id,firstname,lastname,avatar', 'opening:id,topic_id,body')
@@ -45,7 +45,7 @@ class ForumController extends Controller
                 'excerpt' => Str::limit(strip_tags((string) $topic->opening?->body), 160),
             ])),
             'filters' => ['q' => $request->q],
-            'archive' => app(ArchiveService::class)->forPage($request, $project, 'forum'),
+            'archive' => $archive->forPage($request, $project, 'forum'),
         ]);
     }
 

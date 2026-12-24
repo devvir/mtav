@@ -11,7 +11,8 @@ use App\Models\Message;
 use App\Models\Project;
 use App\Models\UnitType;
 use App\Models\User;
-use App\Services\ChatService;
+use App\Services\ConversationService;
+use App\Services\MessageService;
 use App\Services\FamilyService;
 use App\Services\DirectoryService;
 use App\Services\ForumService;
@@ -55,7 +56,8 @@ class DatabaseSeeder extends Seeder
         private PreferencesService $preferences,
         private LotteryService $lottery,
         private ForumService $forum,
-        private ChatService $chat,
+        private ConversationService $conversations,
+        private MessageService $messages,
         private DirectoryService $directory,
         private InvitationService $invitations,
         private DemoPeople $people,
@@ -460,7 +462,7 @@ class DatabaseSeeder extends Seeder
         $conversation = Conversation::where('project_id', $project->id)->where('is_community', true)->sole();
         $when = now()->subDays($daysAgo)->setTime(9, 15);
         foreach ($messages as $index => [$author, $body]) {
-            $this->at($when->copy()->addHours($index * 7), fn () => $this->chat->post($conversation, $author, $body));
+            $this->at($when->copy()->addHours($index * 7), fn () => $this->messages->post($conversation, $author, $body));
         }
     }
 
@@ -474,9 +476,9 @@ class DatabaseSeeder extends Seeder
     {
         foreach ($chats as [$people, $title, $daysAgo, $messages]) {
             $when = now()->subDays($daysAgo)->setTime(18, 40);
-            $conversation = $this->at($when, fn () => $this->chat->start($project, $people[0], array_map(fn ($person) => $person->id, array_slice($people, 1)), $title));
+            $conversation = $this->at($when, fn () => $this->conversations->start($project, $people[0], array_map(fn ($person) => $person->id, array_slice($people, 1)), $title));
             foreach ($messages as $index => [$author, $body]) {
-                $this->at($when->copy()->addMinutes(4 + $index * 9), fn () => $this->chat->post($conversation, $author, $body));
+                $this->at($when->copy()->addMinutes(4 + $index * 9), fn () => $this->messages->post($conversation, $author, $body));
             }
         }
     }

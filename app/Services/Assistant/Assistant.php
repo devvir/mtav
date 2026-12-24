@@ -7,7 +7,7 @@ use App\Models\Message;
 use App\Models\Project;
 use App\Models\Report;
 use App\Models\User;
-use App\Services\ChatService;
+use App\Services\MessageService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Localizable;
@@ -33,8 +33,10 @@ class Assistant
     private const STUMBLES_TO_REST = 3;
     /** Questions taken back that the day's messages still count: one person's (…<day>.<id>) and everyone's (…<day>) */
     private const TAKEN_BACK = 'assistant.taken_back.';
+    /** How long those counts are kept: past their day, whatever the time zone */
+    private const TAKEN_BACK_DAYS = 2;
 
-    public function __construct(private Brain $brain, private Prompt $prompt, private Places $places, private ReadyAnswers $ready, private ChatService $chat)
+    public function __construct(private Brain $brain, private Prompt $prompt, private Places $places, private ReadyAnswers $ready, private MessageService $messages)
     {
     }
 
@@ -60,7 +62,7 @@ class Assistant
      */
     public function say(Conversation $conversation, string $text, array $actions = [], ?Message $answering = null): ?Message
     {
-        return $this->chat->post($conversation, null, $text, $actions ? ['actions' => $actions] : null, $answering);
+        return $this->messages->post($conversation, null, $text, $actions ? ['actions' => $actions] : null, $answering);
     }
 
     /**
@@ -76,7 +78,7 @@ class Assistant
 
         $day = $question->created_at->toDateString();
         foreach ([self::TAKEN_BACK . $day, self::TAKEN_BACK . "{$day}.{$question->user_id}"] as $key) {
-            Cache::add($key, 0, now()->addDays(2));
+            Cache::add($key, 0, now()->addDays(self::TAKEN_BACK_DAYS));
             Cache::increment($key);
         }
     }

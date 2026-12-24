@@ -6,6 +6,7 @@ use App\Http\Resources\FamilyResource;
 use App\Http\Resources\MemberResource;
 use App\Http\Resources\PlanResource;
 use App\Http\Resources\UnitResource;
+use App\Models\Family;
 use App\Models\FamilyJoinRequest;
 use App\Models\Project;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ trait ShowsDetails
 {
     protected function familyShown(Request $request, Project $project): ?FamilyResource
     {
-        $family = $request->integer('family') ? $project->families()->find($request->integer('family')) : null;
+        $family = $this->shownFamily($request, $project);
 
         return $family ? FamilyResource::make($family->load('unitType', 'unit', 'members')) : null;
     }
@@ -26,7 +27,7 @@ trait ShowsDetails
     /** For those in the family shown, who answer them: who asks to join, and who was declined */
     protected function requestsShown(Request $request, Project $project): ?array
     {
-        $family = $request->integer('family') ? $project->families()->find($request->integer('family')) : null;
+        $family = $this->shownFamily($request, $project);
 
         if (! $family || ! $request->user()->can('answerRequests', $family)) {
             return null;
@@ -38,6 +39,16 @@ trait ShowsDetails
                 'name'     => $joinRequest->user->name,
                 'declined' => (bool) $joinRequest->declined_at,
             ])->all();
+    }
+
+    /** The family the address names, looked up once for all that shows it */
+    private function shownFamily(Request $request, Project $project): ?Family
+    {
+        if (! $request->attributes->has('shown_family')) {
+            $request->attributes->set('shown_family', $request->integer('family') ? $project->families()->find($request->integer('family')) : null);
+        }
+
+        return $request->attributes->get('shown_family');
     }
 
     /** @return array{person: MemberResource, families: mixed}|null */

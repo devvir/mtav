@@ -266,7 +266,7 @@ describe('In a project by request', function () {
         $request = $this->project->joinRequests()->create(['user_id' => $this->person->id]);
         App\Models\Notification::query()->delete();
 
-        $this->as($this->admin, $this->project)->{$method}(route("manage.join_requests.{$answer}", $request))->assertRedirect();
+        $this->as($this->admin, $this->project)->{$method}(route("manage.join-requests.{$answer}", $request))->assertRedirect();
 
         expect($this->project->joinRequests()->count())->toBe(0)
             ->and(App\Models\Notification::count())->toBe(0)
@@ -277,7 +277,7 @@ describe('In a project by request', function () {
     it('still tells them of an answer when not in yet', function () {
         $this->as($this->person)->post(route('directory.ask', $this->project));
 
-        $this->as($this->admin, $this->project)->post(route('manage.join_requests.accept', $this->project->joinRequests()->sole()));
+        $this->as($this->admin, $this->project)->post(route('manage.join-requests.accept', $this->project->joinRequests()->sole()));
 
         expect(App\Models\Notification::where('type', App\Enums\NotificationType::JOIN_ACCEPTED)->count())->toBe(1)
             ->and(App\Models\Notification::where('type', App\Enums\NotificationType::MEMBER_JOINED)->count())->toBe(1);
@@ -306,7 +306,7 @@ describe('In a project by request', function () {
         expect($requests)->toHaveCount(1)
             ->and($requests[0]['email'])->toBe($this->person->email);
 
-        $this->as($this->admin, $this->project)->post(route('manage.join_requests.accept', JoinRequest::sole()))
+        $this->as($this->admin, $this->project)->post(route('manage.join-requests.accept', JoinRequest::sole()))
             ->assertSessionHasNoErrors();
 
         $person = $this->person->fresh();
@@ -322,7 +322,7 @@ describe('In a project by request', function () {
     it('an admin declines: they stay out, hear of it, and cannot ask again for a while', function () {
         $this->as($this->person)->post(route('directory.ask', $this->project));
 
-        $this->as($this->admin, $this->project)->delete(route('manage.join_requests.decline', JoinRequest::sole()))
+        $this->as($this->admin, $this->project)->delete(route('manage.join-requests.decline', JoinRequest::sole()))
             ->assertSessionHasNoErrors();
 
         expect($this->person->fresh()->canAccess($this->project))->toBeFalse()
@@ -344,8 +344,8 @@ describe('In a project by request', function () {
         $outsider = anAdminOf(aProject());
         $member = aMemberOf(aFamily($this->project));
 
-        expect($this->as($member, $this->project)->post(route('manage.join_requests.accept', JoinRequest::sole())))->toBeDenied();
-        expect($this->as($outsider, $this->project)->post(route('manage.join_requests.accept', JoinRequest::sole())))->toBeDenied();
+        expect($this->as($member, $this->project)->post(route('manage.join-requests.accept', JoinRequest::sole())))->toBeDenied();
+        expect($this->as($outsider, $this->project)->post(route('manage.join-requests.accept', JoinRequest::sole())))->toBeDenied();
 
         expect($this->person->fresh()->canAccess($this->project))->toBeFalse();
     });
@@ -353,16 +353,16 @@ describe('In a project by request', function () {
     it('an answer cannot be given twice', function () {
         $this->as($this->person)->post(route('directory.ask', $this->project));
         $request = JoinRequest::sole();
-        $this->as($this->admin, $this->project)->delete(route('manage.join_requests.decline', $request));
+        $this->as($this->admin, $this->project)->delete(route('manage.join-requests.decline', $request));
 
-        $this->as($this->admin, $this->project)->post(route('manage.join_requests.accept', $request))->assertNotFound();
+        $this->as($this->admin, $this->project)->post(route('manage.join-requests.accept', $request))->assertNotFound();
     });
 
     it('a request of another project is not answered from this one', function () {
         $other = aProject();
         $request = JoinRequest::create(['project_id' => $other->id, 'user_id' => $this->person->id]);
 
-        $this->as($this->admin, $this->project)->post(route('manage.join_requests.accept', $request))->assertNotFound();
+        $this->as($this->admin, $this->project)->post(route('manage.join-requests.accept', $request))->assertNotFound();
     });
 });
 

@@ -47,7 +47,9 @@ describe('Finding one\'s family', function () {
     it('shows the families by name and people, with no contact details', function () {
         $props = $this->as($this->guest, $this->project)->get(route('family.create'))->viewData('page')['props'];
 
-        expect($props['families'][0])->name->toBe('Pereira')->people->toContain($this->member->name)
+        expect($props['families'][0])->name->toBe('Pereira')
+            ->and($props['families'][0]['members'])->toBe([['id' => $this->member->id, 'name' => $this->member->name]])
+            ->and($props['families'][0]['unit_type'])->toBe(['id' => $this->type->id, 'name' => $this->type->name])
             ->and(json_encode($props['families']))->not->toContain($this->member->email);
     });
 

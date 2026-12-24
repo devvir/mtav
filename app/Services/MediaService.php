@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\MediaCategory;
+use App\Enums\NotificationType;
 use App\Events\ProjectChanged;
 use App\Jobs\PreviewMedia;
 use App\Models\Media;
@@ -48,7 +49,7 @@ class MediaService
      */
     public const MAX_MEGAPIXELS = 50;
 
-    public function __construct(private MediaThumbnailService $thumbnails)
+    public function __construct(private MediaThumbnailService $thumbnails, private NotificationService $notifications)
     {
     }
 
@@ -115,6 +116,10 @@ class MediaService
         foreach ($stored as $media) {
             $media->isVisual() && PreviewMedia::dispatch($media->id);
         }
+
+        // A single document or recording leads to the files; anything else, to the gallery
+        $alone = count($stored) === 1 && ! $stored[0]->isVisual() ? ['category' => MediaCategory::FILES->value] : [];
+        $this->notifications->bundle($project, NotificationType::FILES_ADDED, $owner, route('media.index', ['project' => $project->id, ...$alone]), count($stored));
 
         return $stored;
     }

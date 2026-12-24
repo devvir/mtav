@@ -3,19 +3,15 @@
 namespace App\Http\Controllers\Platform;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\PersonRules;
-use App\Models\Invitation;
+use App\Http\Requests\Platform\BlockAccountRequest;
+use App\Http\Requests\Platform\SuperadminRequest;
+use App\Http\Requests\Platform\SupportInvitationRequest;
 use App\Models\SupportInvitation;
 use App\Models\User;
-use App\Notifications\SupportInvitationNotification;
 use App\Services\AccountService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 use Inertia\Response;
 
 /**
@@ -49,23 +45,18 @@ class UserController extends Controller
     }
 
     /** Closing an account for good, its email taken (or opening it again) */
-    public function block(Request $request, User $user, AccountService $accounts): RedirectResponse
+    public function block(BlockAccountRequest $request, User $user, AccountService $accounts): RedirectResponse
     {
-        $block = $request->validate(['block' => ['required', 'boolean']])['block'];
-        $this->ensureNotProtected($request, $user);
+        $accounts->blockBy($user, $request->blocks(), $request->user());
 
-        $block ? $accounts->block($user) : $accounts->unblock($user);
-
-        return back()->with('success', __($block ? 'flash.account_blocked' : 'flash.account_unblocked', ['name' => $user->name]));
+        return back()->with('success', __($request->blocks() ? 'flash.account_blocked' : 'flash.account_unblocked', ['name' => $user->name]));
     }
 
     /** Taking an account away: bookkeeping, and they may sign up again */
     public function destroy(Request $request, User $user, AccountService $accounts): RedirectResponse
     {
-        $this->ensureNotProtected($request, $user);
-
         $name = $user->name;
-        $accounts->deleteIfItCanGo($user, 'account');
+        $accounts->deleteBy($user, $request->user());
 
         return back()->with('success', __('flash.account_deleted', ['name' => $name]));
     }
@@ -87,59 +78,18 @@ class UserController extends Controller
         ]);
     }
 
-    /**
-     * A support account (a superadmin) is invited, on an address with no account: it is apart
-     * from anyone's place in a project. Whoever already has an account uses another address.
-     */
-    public function grant(Request $request): RedirectResponse
+    /** A support account (a superadmin) is invited, on an address with no account */
+    public function grant(SupportInvitationRequest $request, AccountService $accounts): RedirectResponse
     {
-        // Emails are kept in lower case
-        $email = strtolower($request->validate(['email' => PersonRules::email()])['email']);
+        $invitation = $accounts->inviteSupport($request->validated('email'), $request->user());
 
-        if (User::where('email', $email)->exists()) {
-            throw ValidationException::withMessages(['email' => __('validation.support_email_taken')]);
-        }
-
-        $token = Str::random(48);
-        $invitation = DB::transaction(function () use ($request, $email, $token) {
-            // A newer invitation replaces any pending one for the same address
-            SupportInvitation::where('email', $email)->whereNull('accepted_at')->delete();
-
-            return SupportInvitation::create([
-                'email'      => $email,
-                'token_hash' => Invitation::hashToken($token),
-                'invited_by' => $request->user()->id,
-                'expires_at' => now()->addDays(config('limits.invitation_days')),
-            ]);
-        });
-
-        Notification::route('mail', $email)->notify(new SupportInvitationNotification($invitation, $token));
-
-        return back()->with('success', __('flash.invitation_sent', ['email' => $email]));
+        return back()->with('success', __('flash.invitation_sent', ['email' => $invitation->email]));
     }
 
     /** The role is taken away here; it is only ever given by an invitation (grant) */
-    public function superadmin(Request $request, User $user, AccountService $accounts): RedirectResponse
+    public function superadmin(SuperadminRequest $request, User $user, AccountService $accounts): RedirectResponse
     {
-        $grant = $request->validate(['grant' => ['required', 'boolean']])['grant'];
-
-        if ($grant) {
-            throw ValidationException::withMessages(['grant' => __('validation.support_by_invitation')]);
-        }
-
-        if ($user->is($request->user())) {
-            throw ValidationException::withMessages(['grant' => __('validation.cannot_revoke_self')]);
-        }
-
-        // The deployment's first superadmin stays one: nobody could bring them back
-        if ($user->is_owner) {
-            throw ValidationException::withMessages(['grant' => __('validation.owner_keeps_role')]);
-        }
-
-        DB::transaction(function () use ($user, $accounts) {
-            $user->forceFill(['is_superadmin' => false])->save();
-            $accounts->voidSupportInvitations($user);
-        });
+        $accounts->revokeSuperadmin($user, $request->user());
 
         return back()->with('success', __('flash.superadmin_revoked', ['name' => $user->name]));
     }
@@ -152,13 +102,5 @@ class UserController extends Controller
         $invitation->delete();
 
         return back()->with('success', __('flash.invitation_revoked'));
-    }
-
-    /** Not oneself, nor anyone who runs the platform: their role goes first */
-    private function ensureNotProtected(Request $request, User $user): void
-    {
-        if ($user->is($request->user()) || $user->isSuperadmin() || $user->is_owner) {
-            throw ValidationException::withMessages(['account' => __('validation.account_protected')]);
-        }
     }
 }

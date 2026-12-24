@@ -4,7 +4,6 @@ namespace App\Http\Requests\Chat;
 
 use App\Models\Conversation;
 use App\Models\Message;
-use App\Models\Project;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 
@@ -14,16 +13,15 @@ use Illuminate\Support\Facades\Gate;
  */
 class MessageRequest extends FormRequest
 {
+    use InThisChat;
+
     public function authorize(): bool
     {
         $edited = $this->edited();
-        if ($edited) {
-            abort_unless($edited->conversation->project_id === $this->project()?->id, 404);
-            Gate::authorize('editMessage', [Conversation::class, $edited]);
-        } else {
-            Gate::authorize('writeChat', $this->conversation());
-            abort_unless($this->conversation()->project_id === $this->project()?->id, 404);
-        }
+
+        $edited
+            ? Gate::authorize('editMessage', [Conversation::class, $edited])
+            : Gate::authorize('writeChat', $this->conversation());
 
         return true;
     }
@@ -42,17 +40,12 @@ class MessageRequest extends FormRequest
 
     public function conversation(): Conversation
     {
-        return $this->edited()?->conversation ?? $this->route('conversation');
+        return $this->edited()?->conversation ?? $this->namedConversation();
     }
 
     /** The message being reworded (none while writing a new one) */
-    private function edited(): ?Message
+    public function edited(): ?Message
     {
-        return $this->route('message');
-    }
-
-    private function project(): ?Project
-    {
-        return $this->route('project');
+        return $this->namedMessage();
     }
 }

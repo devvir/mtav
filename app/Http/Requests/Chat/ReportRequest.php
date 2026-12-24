@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Chat;
 
 use App\Models\Message;
-use App\Models\Project;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 
@@ -13,15 +12,13 @@ use Illuminate\Support\Facades\Gate;
  */
 class ReportRequest extends FormRequest
 {
+    use InThisChat;
+
     public function authorize(): bool
     {
-        /** @var Message $message */
-        $message = $this->route('message');
-        $conversation = $message->conversation;
-        /** @var Project|null $project */
-        $project = $this->route('project');
-        abort_unless($message->from_assistant && $conversation->is_assistant && $conversation->project_id === $project?->id, 404);
-        Gate::authorize('readChat', $conversation);
+        $message = $this->message();
+        abort_unless($message->from_assistant && $message->conversation->is_assistant, 404);
+        Gate::authorize('readChat', $message->conversation);
 
         return true;
     }
@@ -29,6 +26,11 @@ class ReportRequest extends FormRequest
     public function rules(): array
     {
         return [];
+    }
+
+    public function message(): Message
+    {
+        return $this->namedMessage();
     }
 
     public function action(): int

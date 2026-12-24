@@ -2,7 +2,8 @@
 
 use App\Models\Conversation;
 use App\Models\User;
-use App\Services\ChatService;
+use App\Services\ConversationService;
+use App\Services\MessageService;
 
 /**
  * The chat: starting a conversation, writing in it, and the other person finding it
@@ -16,10 +17,11 @@ beforeEach(function () {
 });
 
 it('says who wrote each message and when, to whoever cannot see the bubbles, and announces new ones', function () {
-    $chat = app(ChatService::class);
-    $conversation = $chat->start($this->project, $this->ana, [$this->beto->id]);
-    $chat->post($conversation, $this->ana, 'Hola Beto');
-    $chat->post($conversation, $this->beto, 'Hola Ana');
+    $conversations = app(ConversationService::class);
+    $messages = app(MessageService::class);
+    $conversation = $conversations->start($this->project, $this->ana, [$this->beto->id]);
+    $messages->post($conversation, $this->ana, 'Hola Beto');
+    $messages->post($conversation, $this->beto, 'Hola Ana');
     $this->as($this->beto);
 
     visit(route('chat.show', [$this->project, $conversation]))
@@ -33,7 +35,7 @@ it('says who wrote each message and when, to whoever cannot see the bubbles, and
 it('names a group with no name by its people, offers an empty name to rename it, and leaves it nameless on adding people', function () {
     $carla = aMemberOf(aFamily($this->project), ['firstname' => 'Carla', 'lastname' => 'Díaz']);
     $dora = aMemberOf(aFamily($this->project), ['firstname' => 'Dora', 'lastname' => 'Luz']);
-    $group = app(ChatService::class)->start($this->project, $this->ana, [$this->beto->id, $carla->id]);
+    $group = app(ConversationService::class)->start($this->project, $this->ana, [$this->beto->id, $carla->id]);
     $this->as($this->ana);
 
     $page = visit(route('chat.show', [$this->project, $group]))
@@ -222,9 +224,10 @@ it('sends a report it drafted as shown, once, and opens a conversation with an a
 });
 
 it('gets over a message that could not leave: the button stops waiting, it says so, and the next one goes', function () {
-    $chat = app(ChatService::class);
-    $conversation = $chat->start($this->project, $this->ana, [$this->beto->id]);
-    $chat->post($conversation, $this->beto, 'Hola Ana');
+    $conversations = app(ConversationService::class);
+    $messages = app(MessageService::class);
+    $conversation = $conversations->start($this->project, $this->ana, [$this->beto->id]);
+    $messages->post($conversation, $this->beto, 'Hola Ana');
     $this->as($this->ana);
 
     $page = visit(route('chat.show', [$this->project, $conversation]))->assertSee('Hola Ana');
@@ -262,9 +265,10 @@ it('takes the focus into the window as it opens, and back to the bubble as it fo
 });
 
 it('says which conversations are unread to whoever cannot see the mark', function () {
-    $chat = app(ChatService::class);
-    $conversation = $chat->start($this->project, $this->ana, [$this->beto->id]);
-    $chat->post($conversation, $this->ana, 'Hola Beto');
+    $conversations = app(ConversationService::class);
+    $messages = app(MessageService::class);
+    $conversation = $conversations->start($this->project, $this->ana, [$this->beto->id]);
+    $messages->post($conversation, $this->ana, 'Hola Beto');
     $this->as($this->beto);
 
     visit(route('chat.index', $this->project))
@@ -273,9 +277,10 @@ it('says which conversations are unread to whoever cannot see the mark', functio
 });
 
 it('writes each message\'s time in the app\'s language, whatever the browser\'s', function () {
-    $chat = app(ChatService::class);
-    $conversation = $chat->start($this->project, $this->ana, [$this->beto->id]);
-    $chat->post($conversation, $this->ana, 'Hola Beto');
+    $conversations = app(ConversationService::class);
+    $messages = app(MessageService::class);
+    $conversation = $conversations->start($this->project, $this->ana, [$this->beto->id]);
+    $messages->post($conversation, $this->ana, 'Hola Beto');
     $this->beto->update(['locale' => 'es_UY']);
     $this->as($this->beto);
 
@@ -289,7 +294,7 @@ it('writes each message\'s time in the app\'s language, whatever the browser\'s'
 
 it('says there are no groups, not no chats, on the groups of someone who has none', function () {
     $this->project->conversations()->delete();
-    app(ChatService::class)->start($this->project, $this->ana, [$this->beto->id]);
+    app(ConversationService::class)->start($this->project, $this->ana, [$this->beto->id]);
     $this->as($this->ana);
 
     $page = visit(route('chat.index', $this->project))
@@ -301,8 +306,8 @@ it('says there are no groups, not no chats, on the groups of someone who has non
 
 it('says nothing matches, not that there are no chats, when a search finds none', function () {
     $people = collect(range(1, 13))->map(fn ($n) => aMemberOf(aFamily($this->project), ['firstname' => "Persona{$n}"]));
-    $chat = app(ChatService::class);
-    $people->each(fn ($person) => $chat->start($this->project, $this->ana, [$person->id]));
+    $conversations = app(ConversationService::class);
+    $people->each(fn ($person) => $conversations->start($this->project, $this->ana, [$person->id]));
     $this->as($this->ana);
 
     visit(route('chat.index', $this->project))
@@ -350,7 +355,7 @@ it('is the Assistant alone outside any project: its conversation, with no list t
 
     // A report it drafted, sent from outside any project
     $luz = User::where('firstname', 'Luz')->sole();
-    app(App\Services\Assistant\Assistant::class)->say(app(ChatService::class)->assistantFor($luz), 'I can tell the team', [
+    app(App\Services\Assistant\Assistant::class)->say(app(ConversationService::class)->assistantFor($luz), 'I can tell the team', [
         ['type' => 'report', 'label' => 'Send the report', 'message' => 'I cannot find my cooperative'],
     ]);
     visit(route('account.chat.index'))
@@ -387,16 +392,17 @@ it('greets someone on their first arrival outside any project', function () {
 });
 
 it('drops a count that came with the page once what it counted was read elsewhere', function () {
-    $chat = app(ChatService::class);
-    $conversation = $chat->start($this->project, $this->ana, [$this->beto->id]);
-    $chat->post($conversation, $this->ana, 'Hola Beto');
+    $conversations = app(ConversationService::class);
+    $messages = app(MessageService::class);
+    $conversation = $conversations->start($this->project, $this->ana, [$this->beto->id]);
+    $messages->post($conversation, $this->ana, 'Hola Beto');
     $this->as($this->beto);
 
     $page = visit(route('projects.show', $this->project))
         ->assertSeeIn('.chat-launcher-count', '1');
 
     // Read on another device: this page's count is now stale
-    $chat->read($conversation, $this->beto);
+    $messages->read($conversation, $this->beto);
 
     $page->click('.chat-launcher')
         ->assertPresent('.chat-list-item:has-text("Ana Pérez")')
@@ -406,9 +412,10 @@ it('drops a count that came with the page once what it counted was read elsewher
 });
 
 it('enlarges into the chat\'s page, at the conversation open, and folds the window away', function () {
-    $chat = app(ChatService::class);
-    $conversation = $chat->start($this->project, $this->ana, [$this->beto->id]);
-    $chat->post($conversation, $this->ana, 'Hola Beto');
+    $conversations = app(ConversationService::class);
+    $messages = app(MessageService::class);
+    $conversation = $conversations->start($this->project, $this->ana, [$this->beto->id]);
+    $messages->post($conversation, $this->ana, 'Hola Beto');
     $this->as($this->beto);
 
     visit(route('projects.show', $this->project))
@@ -423,10 +430,11 @@ it('enlarges into the chat\'s page, at the conversation open, and folds the wind
 });
 
 it('edits and deletes one\'s own messages within the hour, by the keyboard too, and nobody else\'s', function () {
-    $chat = app(ChatService::class);
-    $conversation = $chat->start($this->project, $this->ana, [$this->beto->id]);
-    $chat->post($conversation, $this->beto, 'Hola Ana');
-    $mine = $chat->post($conversation, $this->ana, 'Nos vemos a las 5');
+    $conversations = app(ConversationService::class);
+    $messages = app(MessageService::class);
+    $conversation = $conversations->start($this->project, $this->ana, [$this->beto->id]);
+    $messages->post($conversation, $this->beto, 'Hola Ana');
+    $mine = $messages->post($conversation, $this->ana, 'Nos vemos a las 5');
     $this->as($this->ana);
 
     $page = visit(route('chat.show', [$this->project, $conversation]))
@@ -462,9 +470,10 @@ it('edits and deletes one\'s own messages within the hour, by the keyboard too, 
 });
 
 it('stops offering to change a message as its hour closes, by itself', function () {
-    $chat = app(ChatService::class);
-    $conversation = $chat->start($this->project, $this->ana, [$this->beto->id]);
-    $closing = $chat->post($conversation, $this->ana, 'Almost an hour ago');
+    $conversations = app(ConversationService::class);
+    $messages = app(MessageService::class);
+    $conversation = $conversations->start($this->project, $this->ana, [$this->beto->id]);
+    $closing = $messages->post($conversation, $this->ana, 'Almost an hour ago');
     // A little while left: room for the page to load first
     $closing->forceFill(['created_at' => now()->subMinutes(60)->addSeconds(15)])->save();
     $this->as($this->ana);
@@ -479,7 +488,7 @@ it('stops offering to change a message as its hour closes, by itself', function 
 
 it('deletes a question to the Assistant with its answer, and offers no editing there', function () {
     $conversation = Conversation::where('pair', "assistant:{$this->ana->id}")->sole();
-    app(ChatService::class)->post($conversation, $this->ana, 'Where do I see the plan?');
+    app(MessageService::class)->post($conversation, $this->ana, 'Where do I see the plan?');
     $this->as($this->ana);
 
     visit(route('projects.show', $this->project))
@@ -499,9 +508,10 @@ it('deletes a question to the Assistant with its answer, and offers no editing t
 });
 
 it('holds a change while offline, as it holds every change', function () {
-    $chat = app(ChatService::class);
-    $conversation = $chat->start($this->project, $this->ana, [$this->beto->id]);
-    $mine = $chat->post($conversation, $this->ana, 'Still here');
+    $conversations = app(ConversationService::class);
+    $messages = app(MessageService::class);
+    $conversation = $conversations->start($this->project, $this->ana, [$this->beto->id]);
+    $mine = $messages->post($conversation, $this->ana, 'Still here');
     $this->as($this->ana);
 
     $page = visit(route('chat.show', [$this->project, $conversation]))->assertSeeIn('.chat-messages', 'Still here');

@@ -3,14 +3,13 @@
 namespace App\Http\Controllers\Platform;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\ProductionDeployRequest;
+use App\Http\Requests\Platform\DevDeployRequest;
+use App\Http\Requests\Platform\FreshDeployRequest;
+use App\Http\Requests\Platform\ProductionDeployRequest;
+use App\Http\Requests\Platform\RollbackRequest;
 use App\Services\Delivery\GitHub;
 use Illuminate\Http\Client\HttpClientException;
-use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -38,17 +37,9 @@ class DeploymentController extends Controller
         ]);
     }
 
-    public function dev(Request $request): RedirectResponse
+    public function dev(DevDeployRequest $request): RedirectResponse
     {
-        try {
-            $branches = $this->github->branches();
-        } catch (HttpClientException $e) {
-            throw $this->refused($e);
-        }
-
-        $data = $request->validate(['branch' => ['required', 'string', Rule::in($branches)]]);
-
-        return $this->dispatch('dev', $data['branch'], [], __('flash.deploy_dev', ['branch' => $data['branch']]));
+        return $this->dispatch('dev', $request->branch(), [], __('flash.deploy_dev', ['branch' => $request->branch()]));
     }
 
     /** Production, or another environment released from main (sorteo): production unless one is named */
@@ -59,18 +50,18 @@ class DeploymentController extends Controller
         return $this->dispatch('production', 'main', ['environment' => $environment, 'commit' => $request->commit()], __('flash.deploy_production', ['environment' => $environment]));
     }
 
-    public function rollback(Request $request): RedirectResponse
+    public function rollback(RollbackRequest $request): RedirectResponse
     {
-        $data = $request->validate(['environment' => ['required', Rule::in(array_keys(config('delivery.environments')))]]);
+        $environment = $request->environment();
 
-        return $this->dispatch('rollback', 'main', ['environment' => $data['environment']], __('flash.deploy_rollback', ['environment' => $data['environment']]));
+        return $this->dispatch('rollback', 'main', ['environment' => $environment], __('flash.deploy_rollback', ['environment' => $environment]));
     }
 
-    public function fresh(Request $request): RedirectResponse
+    public function fresh(FreshDeployRequest $request): RedirectResponse
     {
-        $data = $request->validate(['environment' => ['required', Rule::in(config('delivery.fresh'))]]);
+        $environment = $request->environment();
 
-        return $this->dispatch('fresh', 'main', ['environment' => $data['environment']], __('flash.deploy_fresh', ['environment' => $data['environment']]));
+        return $this->dispatch('fresh', 'main', ['environment' => $environment], __('flash.deploy_fresh', ['environment' => $environment]));
     }
 
     private function dispatch(string $kind, string $ref, array $inputs, string $done): RedirectResponse
@@ -78,21 +69,10 @@ class DeploymentController extends Controller
         try {
             $this->github->dispatch(GitHub::WORKFLOWS[$kind], $ref, $inputs);
         } catch (HttpClientException $e) {
-            throw $this->refused($e);
+            throw GitHub::refused($e);
         }
 
         return back()->with('success', $done);
-    }
-
-    /** GitHub said no, or did not answer: said on the page */
-    private function refused(HttpClientException $e): ValidationException
-    {
-        report($e);
-
-        return ValidationException::withMessages(['deploy' => $e instanceof RequestException
-            ? __('flash.deploy_refused', ['status' => $e->response->status()])
-            : __('flash.deploy_unreachable'),
-        ]);
     }
 
     /** What GitHub answered, or null when it did not (the page says so) */

@@ -21,7 +21,7 @@ class PeopleController extends Controller
 {
     use Concerns\ShowsDetails;
 
-    public function index(Request $request, Project $project): Response
+    public function index(Request $request, Project $project, PeopleSearch $peopleSearch): Response
     {
         $manages = $request->user()->can('update', $project);
 
@@ -45,7 +45,7 @@ class PeopleController extends Controller
                 'admins' => $request->boolean('admins'),
             ],
             'families' => $project->familyChoices(),
-            'found'    => fn () => $request->filled('q') ? app(PeopleSearch::class)->find($project, $request->user(), (string) $request->q) : null,
+            'found'    => fn () => $request->filled('q') ? $peopleSearch->find($project, $request->user(), (string) $request->q) : null,
             // Someone's details, shown over the list (?person=19)
             'person' => fn () => $this->personShown($request, $project),
         ]);
@@ -60,17 +60,11 @@ class PeopleController extends Controller
     /**
      * Anyone may leave a project, except its last admin.
      */
-    public function leave(Request $request, Project $project): RedirectResponse
+    public function leave(Request $request, Project $project, MembershipService $memberships): RedirectResponse
     {
-        $user = $request->user();
-        $membership = $user->membershipIn($project);
+        abort_unless($request->user()->membershipIn($project), 404);
 
-        abort_unless($membership, 404);
-
-        $project->holdingLottery(function () use ($project, $user, $membership) {
-            $project->ensureLotteryNotRunning();
-            $project->keepingAnAdmin($user, 'membership', fn () => $membership->delete());
-        });
+        $memberships->leave($project, $request->user());
 
         return to_route('home')->with('success', __('flash.project_left', ['project' => $project->name]));
     }

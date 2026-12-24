@@ -1,0 +1,269 @@
+{
+  "ProjectResource": {
+    "id": 1,
+    "name": "Project 3OIRTfcU",
+    "description": "A housing project",
+    "organization": null,
+    "listed": false,
+    "open_to_join": false,
+    "allows_guests": false,
+    "features": {
+      "forum": true,
+      "chat": true,
+      "assistant": true,
+      "gallery": true,
+      "files": true,
+      "events": true
+    },
+    "is_approved": true,
+    "approval_requested_at": null,
+    "created_at": "2026-12-24T19:56:00.000000Z",
+    "members_count": 2,
+    "families_count": 1,
+    "units_count": 1,
+    "is_admin": true
+  },
+  "MemberResource": {
+    "id": 6,
+    "name": "Elsa Peña",
+    "firstname": "Elsa",
+    "lastname": "Peña",
+    "avatar": null,
+    "about": null,
+    "is_admin": false,
+    "is_guest": false,
+    "family": {
+      "id": 2,
+      "name": "Family yuHDdp1d"
+    },
+    "joined_at": "2026-12-24T19:56:00.000000Z",
+    "email": "macias.martin@example.net",
+    "phone": "099 123 456",
+    "legal_id": "1.234.567-8"
+  },
+  "FamilyResource": {
+    "id": 3,
+    "name": "Family c1UvT9pj",
+    "avatar": null,
+    "unit_type": {
+      "id": 3,
+      "name": "Type oP5O3MTK"
+    },
+    "unit": {
+      "id": 3,
+      "identifier": "Unit v7t3JqDG"
+    },
+    "members": [
+      {
+        "id": 9,
+        "name": "Yaiza Rincón",
+        "firstname": "Yaiza",
+        "lastname": "Rincón",
+        "avatar": null,
+        "about": null,
+        "is_admin": false,
+        "is_guest": false,
+        "family": {
+          "id": 3,
+          "name": "Family c1UvT9pj"
+        },
+        "joined_at": "2026-12-24T19:56:00.000000Z",
+        "email": "cozuna@example.com",
+        "phone": "099 123 456",
+        "legal_id": "1.234.567-8"
+      }
+    ],
+    "members_count": 1,
+    "can": {
+      "update": true,
+      "delete": true
+    }
+  },
+  "UnitTypeResource": {
+    "id": 4,
+    "name": "Type HgHlCBAU",
+    "description": null,
+    "plan_size": [4, 3],
+    "units_count": 1,
+    "families_count": 1,
+    "units": [
+      {
+        "id": 4,
+        "identifier": "Unit CU6lujzV",
+        "can": {
+          "update": true,
+          "delete": true
+        }
+      }
+    ],
+    "families": [
+      {
+        "id": 4,
+        "name": "Family j33uQQgn",
+        "avatar": null,
+        "can": {
+          "update": true,
+          "delete": true
+        }
+      }
+    ],
+    "can": {
+      "update": true,
+      "delete": true
+    }
+  },
+  "UnitResource": {
+    "id": 5,
+    "identifier": "Unit ukl4tMq3",
+    "type": {
+      "id": 5,
+      "name": "Type Kstpvt3q"
+    },
+    "family": {
+      "id": 5,
+      "name": "Family fCZzgCIW"
+    },
+    "can": {
+      "update": true,
+      "delete": true
+    }
+  },
+  "EventResource": {
+    "id": 7,
+    "type": "onsite",
+    "title": "Event c6C9urW5",
+    "description": "An event",
+    "location": null,
+    "start_date": "2026-12-31T19:56:00.000000Z",
+    "end_date": null,
+    "status": "upcoming",
+    "is_published": true,
+    "allows_rsvp": true,
+    "creator": "José Núñez",
+    "attending": null,
+    "attendees": [
+      {
+        "id": 18,
+        "name": "Nahia Jurado"
+      }
+    ],
+    "can": {
+      "update": true,
+      "delete": true,
+      "rsvp": true
+    }
+  },
+  "MediaResource": {
+    "id": 1,
+    "category": "image",
+    "description": "Aut quasi nihil facilis velit et officia.",
+    "alt_text": null,
+    "mime_type": "image/jpeg",
+    "file_size": 1354868,
+    "width": 1600,
+    "height": 1200,
+    "url": "https://mtav.example/projects/7/media/1/file?v=d0b9024757",
+    "thumbnail": "https://mtav.example/projects/7/media/1/thumbnail?v=d0b9024757",
+    "owner": {
+      "id": 21,
+      "name": "Sonia Rueda"
+    },
+    "created_at": "2026-12-24T19:56:00.000000Z",
+    "can": {
+      "update": false,
+      "delete": true
+    }
+  },
+  "InvitationResource": {
+    "id": 1,
+    "email": "new@example.com",
+    "name": "Ana",
+    "is_admin": false,
+    "family": {
+      "id": 8,
+      "name": "Family UnBoqZpj"
+    },
+    "inviter": "Enrique Noriega",
+    "expires_at": "2026-12-27T19:56:00.000000Z",
+    "created_at": "2026-12-24T19:56:00.000000Z",
+    "can": {
+      "delete": true
+    }
+  },
+  "NotificationResource": {
+    "id": 10,
+    "type": "families_added",
+    "title": "New families",
+    "message": "A family was added by :name.",
+    "url": "/projects",
+    "read": false,
+    "created_at": "2026-12-24T19:56:00.000000Z"
+  },
+  "LotteryRunResource": {
+    "id": 1,
+    "status": "invalidated",
+    "started_at": "2026-12-24T19:56:00.000000Z",
+    "finished_at": "2026-12-24T19:56:00.000000Z",
+    "started_by": "Clara Pizarro",
+    "failure": null,
+    "invalidated_at": "2026-12-24T19:56:00.000000Z",
+    "invalidated_by": "Clara Pizarro",
+    "invalidation_reason": "A family was missing"
+  },
+  "PlanResource": {
+    "id": 11,
+    "polygon": [
+      [0, 0],
+      [800, 0],
+      [800, 600],
+      [0, 600]
+    ],
+    "width": 800,
+    "height": 600,
+    "unit_system": "meters",
+    "items": [
+      {
+        "id": 11,
+        "type": "unit",
+        "floor": 0,
+        "placed": true,
+        "polygon": [
+          [48, 48.5],
+          [52, 48.5],
+          [52, 51.5],
+          [48, 51.5]
+        ],
+        "name": null,
+        "metadata": null,
+        "unit": {
+          "id": 11,
+          "identifier": "Unit WvChWVZV",
+          "unit_type_id": 11,
+          "family": {
+            "id": 11,
+            "name": "Family zbdHStj7"
+          }
+        }
+      }
+    ]
+  },
+  "PersonResource": {
+    "id": 36,
+    "name": "Gonzalo Cintrón",
+    "avatar": null
+  },
+  "MessageResource": {
+    "id": 1,
+    "body": "Hello",
+    "author": {
+      "id": 38,
+      "name": "Juan José Zayas",
+      "avatar": null
+    },
+    "mine": true,
+    "from_assistant": false,
+    "actions": [],
+    "created_at": "2026-12-24T19:56:00.000000Z",
+    "changeable_until": "2026-12-24T20:56:00.000000Z"
+  }
+}

@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\URL;
  */
 class VerifyEmailNotification extends VerifyEmail
 {
+    /** How long the link works */
+    private const LINK_MINUTES = 60;
+
     public function __construct(public ?string $newEmail = null)
     {
     }
@@ -28,7 +31,7 @@ class VerifyEmailNotification extends VerifyEmail
         /** @var User $notifiable */
         $email = $this->newEmail ?? $notifiable->email;
 
-        $url = URL::temporarySignedRoute('verification.verify', now()->addHour(), [
+        $url = URL::temporarySignedRoute('verification.verify', now()->addMinutes(self::LINK_MINUTES), [
             'id'   => $notifiable->getKey(),
             'hash' => sha1($email),
         ]);

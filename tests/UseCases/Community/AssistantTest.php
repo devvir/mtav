@@ -9,7 +9,8 @@ use App\Notifications\NewReportNotice;
 use App\Services\Assistant\Assistant;
 use App\Services\Assistant\Brain;
 use App\Services\Assistant\Brains\CliBrain;
-use App\Services\ChatService;
+use App\Services\ConversationService;
+use App\Services\MessageService;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Process;
@@ -71,7 +72,7 @@ function assistantOf($user, $project): Conversation
 
 function askAssistant($user, $project, string $words = 'Where do I see the plan of the site?'): Message
 {
-    $question = app(ChatService::class)->post(assistantOf($user, $project), $user, $words);
+    $question = app(MessageService::class)->post(assistantOf($user, $project), $user, $words);
 
     return assistantOf($user, $project)->messages()->latest('id')->first() ?? $question;
 }
@@ -91,7 +92,7 @@ describe('Its conversation', function () {
         expect($assistant)->title->toBe(__('chat.assistant'))->pinned->toBeTrue()->is_group->toBeFalse()
             ->and(assistantOf($this->member, $this->project)->participants()->pluck('users.id')->all())->toBe([$this->member->id]);
 
-        $this->as($this->member, $this->project)->putJson(route('chat.pin', $assistant['id']), ['pinned' => false])->assertOk();
+        $this->as($this->member, $this->project)->putJson(route('chat.pin', $assistant['id']), ['pinned' => false])->assertNoContent();
         expect(collect($this->as($this->member, $this->project)->getJson(route('chat.panel'))->json('conversations'))->firstWhere('is_assistant', true)['pinned'])->toBeFalse();
     });
 
@@ -123,7 +124,7 @@ describe('Its conversation', function () {
     it('does not count among one\'s groups', function () {
         config(['limits.chat_groups_per_person' => 1]);
 
-        app(ChatService::class)->start($this->project, $this->member, [$this->admin->id, aMemberOf($this->family)->id], 'One');
+        app(ConversationService::class)->start($this->project, $this->member, [$this->admin->id, aMemberOf($this->family)->id], 'One');
 
         expect(Conversation::where('title', 'One')->exists())->toBeTrue();
     });
@@ -138,12 +139,13 @@ describe('Its conversation', function () {
 describe('Asking', function () {
     it('goes apart from the request, and only for its own conversation', function () {
         Queue::fake([AnswerInChat::class]);
-        $chat = app(ChatService::class);
+        $conversations = app(ConversationService::class);
+        $messages = app(MessageService::class);
 
-        $chat->post($chat->start($this->project, $this->member, [$this->admin->id]), $this->member, 'To a person');
+        $messages->post($conversations->start($this->project, $this->member, [$this->admin->id]), $this->member, 'To a person');
         Queue::assertNotPushed(AnswerInChat::class);
 
-        $chat->post(assistantOf($this->member, $this->project), $this->member, 'To the Assistant');
+        $messages->post(assistantOf($this->member, $this->project), $this->member, 'To the Assistant');
         Queue::assertPushed(AnswerInChat::class);
     });
 
@@ -167,7 +169,7 @@ describe('Asking', function () {
     it('shows as answering until it does', function () {
         Queue::fake([AnswerInChat::class]);
         $conversation = assistantOf($this->member, $this->project);
-        app(ChatService::class)->post($conversation, $this->member, 'Anyone there?');
+        app(MessageService::class)->post($conversation, $this->member, 'Anyone there?');
 
         $listed = fn () => collect($this->as($this->member, $this->project)->getJson(route('chat.panel'))->json('conversations'))->firstWhere('is_assistant', true);
         expect($listed()['answering'])->toBeTrue();
@@ -302,7 +304,7 @@ describe('Writing to an admin, and reporting', function () {
             ->and($write())->toBe($first->id);
 
         // Already talking with the other one: that conversation, not a new one
-        $talking = app(ChatService::class)->start($this->project, $this->member, [$first->participants()->whereKey($this->admin->id)->exists() ? $other->id : $this->admin->id]);
+        $talking = app(ConversationService::class)->start($this->project, $this->member, [$first->participants()->whereKey($this->admin->id)->exists() ? $other->id : $this->admin->id]);
         $talking->forceFill(['last_message_at' => now()->addMinute()])->save();
         expect($write())->toBe($talking->id);
     });
@@ -320,8 +322,8 @@ describe('Writing to an admin, and reporting', function () {
         $send = fn (array $data = ['action' => 0]) => $this->as($this->member, $this->project)
             ->postJson(route('chat.report', [$this->project, $answer]), [...$data, 'body' => 'Something else entirely']);
 
-        $send()->assertOk();
-        $send()->assertOk();
+        $send()->assertNoContent();
+        $send()->assertNoContent();
 
         expect(Report::sole())->toMatchArray(['user_id' => $this->member->id, 'project_id' => $this->project->id, 'body' => 'The plan does not load on my phone'])
             ->and($answer->fresh()->extras['actions'][0]['sent'])->toBeTrue();
@@ -651,11 +653,11 @@ describe('What needs no model', function () {
         config(['assistant.per_person_per_day' => 1]);
         $this->project->forceFill(['approved_at' => now()])->save();
         $brain = brainAnswering(['text' => 'Sure', 'actions' => []]);
-        $chat = app(ChatService::class);
+        $messages = app(MessageService::class);
         $conversation = assistantOf($this->member, $this->project);
         Queue::fake();
-        $first = $chat->post($conversation, $this->member, 'one thing');
-        $second = $chat->post($conversation, $this->member, 'and another');
+        $first = $messages->post($conversation, $this->member, 'one thing');
+        $second = $messages->post($conversation, $this->member, 'and another');
 
         app(Assistant::class)->answer($first);
         app(Assistant::class)->answer($second);
@@ -669,8 +671,8 @@ describe('What needs no model', function () {
         Queue::fake([AnswerInChat::class]);
         $brain = brainAnswering(['text' => 'Sure', 'actions' => []]);
         $conversation = assistantOf($this->member, $this->project);
-        $first = app(ChatService::class)->post($conversation, $this->member, 'Where is the plan?');
-        $second = app(ChatService::class)->post($conversation, $this->member, 'And the units?');
+        $first = app(MessageService::class)->post($conversation, $this->member, 'Where is the plan?');
+        $second = app(MessageService::class)->post($conversation, $this->member, 'And the units?');
 
         app(Assistant::class)->answer($first);
         expect($brain->asked)->toBe([]);
@@ -716,7 +718,7 @@ describe('Greeting someone new', function () {
 
         expect($welcome())->toBe(assistantOf($this->member, $this->project)->id);
 
-        $this->as($this->member, $this->project)->postJson(route('chat.welcomed'))->assertOk();
+        $this->as($this->member, $this->project)->postJson(route('chat.welcomed'))->assertNoContent();
         expect($welcome())->toBeNull();
     });
 
@@ -769,9 +771,9 @@ describe('Outside any project', function () {
         $this->outsider = aUser(['firstname' => 'Luz']);
     });
 
-    $own = fn ($user) => app(ChatService::class)->assistantFor($user);
+    $own = fn ($user) => app(ConversationService::class)->assistantFor($user);
     $ask = function ($user, string $words = 'How do I join a cooperative?') use ($own): Message {
-        app(ChatService::class)->post($own($user), $user, $words);
+        app(MessageService::class)->post($own($user), $user, $words);
 
         return $own($user)->messages()->latest('id')->first();
     };
@@ -794,7 +796,7 @@ describe('Outside any project', function () {
 
     it('shows none of the person\'s projects\' conversations', function () {
         $member = $this->member;
-        app(ChatService::class)->start($this->project, $member, [$this->admin->id]);
+        app(ConversationService::class)->start($this->project, $member, [$this->admin->id]);
 
         $listed = collect($this->as($member)->getJson(route('account.chat.panel'))->json('conversations'));
 
@@ -829,7 +831,7 @@ describe('Outside any project', function () {
 
         expect($welcome())->toBe(Conversation::whereNull('project_id')->sole()->id);
 
-        $this->as($this->outsider)->postJson(route('account.chat.welcomed'))->assertOk();
+        $this->as($this->outsider)->postJson(route('account.chat.welcomed'))->assertNoContent();
         expect($welcome())->toBeNull();
     });
 
@@ -876,7 +878,7 @@ describe('For a support account in a project', function () {
         $assistant = $listed->firstWhere('is_assistant', true);
         expect($assistant)->not->toBeNull();
 
-        $this->as($superadmin, $this->project)->postJson(route('chat.send', $assistant['id']), ['body' => 'Where is the plan?'])->assertOk();
+        $this->as($superadmin, $this->project)->postJson(route('chat.send', $assistant['id']), ['body' => 'Where is the plan?'])->assertNoContent();
 
         expect(Conversation::find($assistant['id'])->messages()->latest('id')->first()->body)->toBe('Here it is');
     });

@@ -13,7 +13,7 @@ import { useRankingSave, type RankingSave } from '@/lib/rankingSave';
 import { useProjectChanges } from '@/lib/realtime';
 import { route } from '@/lib/route';
 import { _, _nodes } from '@/lib/translations';
-import type { LotteryRun, Plan as PlanData, ProjectEvent, Unit } from '@/types/models';
+import type { Family, LotteryRun, Plan as PlanData, ProjectEvent, Ref, Unit } from '@/types/models';
 import { Deferred, Link } from '@inertiajs/react';
 import {
   Alert,
@@ -45,7 +45,7 @@ interface Props {
   /** A run under way: when it began and when it ends */
   pace: { started_at: string; reveal_at: string | null } | null;
   runs: LotteryRun[];
-  family: { id: number; name: string; unit_type: string; unit_type_id: number } | null;
+  family: (Family & { unit_type: Ref }) | null;
   plan?: PlanData;
   ranking: Unit[] | null;
   assignment:
@@ -234,7 +234,7 @@ export default function Lottery({
           actions={planFull.button}
           tone="accent"
           aside={_('{type} units are highlighted, with their place in your ranking.', {
-            type: family.unit_type,
+            type: family.unit_type.name,
           })}
         >
           <Deferred data="plan" fallback={<Skeleton h={260} radius="lg" />}>
@@ -242,7 +242,7 @@ export default function Lottery({
               <LotteryPlan
                 plan={plan}
                 ranking={ranking}
-                highlightType={family.unit_type_id}
+                highlightType={family.unit_type.id}
                 ownUnit={ownUnit?.id ?? null}
                 canRank={canRank}
                 focused={focused}
@@ -269,9 +269,11 @@ export default function Lottery({
                   {canRank
                     ? _(
                         '{type} units, most wanted first. Changes are saved as you make them, for the whole family.',
-                        { type: family.unit_type },
+                        { type: family.unit_type.name },
                       )
-                    : _('{type} units, as your family ranked them.', { type: family.unit_type })}
+                    : _('{type} units, as your family ranked them.', {
+                        type: family.unit_type.name,
+                      })}
                 </Text>
                 <RankingList
                   items={ranking}
@@ -287,7 +289,7 @@ export default function Lottery({
               <EmptyState
                 inset
                 icon={IconHome}
-                title={_('No {type} units yet', { type: family.unit_type })}
+                title={_('No {type} units yet', { type: family.unit_type.name })}
               />
             )}
           </Panel>

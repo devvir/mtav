@@ -4,21 +4,15 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProfileRequest;
-use App\Notifications\EmailChangeNotice;
-use App\Notifications\VerifyEmailNotification;
 use App\Services\AccountService;
 use App\Services\Push\PushService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Validation\ValidationException;
 use Inertia\Response;
 
 class ProfileController extends Controller
 {
-    private const EMAIL_CHANGES_PER_HOUR = 5;
-
     public function edit(Request $request): Response
     {
         $user = $request->user();
@@ -36,31 +30,16 @@ class ProfileController extends Controller
     }
 
     /**
-     * A new email address replaces the current one once confirmed from the new inbox, and
-     * asking for it takes the password. Whether another account has it shows only then: this
-     * form tells nobody who has an account. Going back to the current one drops what was
-     * pending.
+     * A new email address takes the password, and waits for its confirmation. Whether another
+     * account has it shows only then: this form tells nobody who has an account.
      */
-    public function update(ProfileRequest $request): RedirectResponse
+    public function update(ProfileRequest $request, AccountService $accounts): RedirectResponse
     {
-        $user = $request->user();
         $newEmail = $request->newEmail();
-        $changing = $request->changesEmail();
 
-        $changing && $this->ensureMayChangeEmail($user->id);
-
-        $user->update($request->profile());
-
-        if ($changing) {
-            $user->update(['new_email' => $newEmail]);
-            // The link to the new address (owning it is what it proves); word of it to the old
-            $user->notify(new VerifyEmailNotification($newEmail));
-            $user->notify(new EmailChangeNotice($newEmail));
-
+        if ($accounts->updateProfile($request->user(), $request->profile(), $newEmail, $request->changesEmail())) {
             return back()->with('info', __('flash.email_verification_sent', ['email' => $newEmail]));
         }
-
-        $newEmail === $user->email && $user->update(['new_email' => null]);
 
         return back()->with('success', __('flash.profile_updated'));
     }
@@ -68,34 +47,16 @@ class ProfileController extends Controller
     /**
      * Someone deletes their own account, giving their password: their memberships, devices and answers go with
      * it; what they gave their projects (files, events, lottery records) stays there,
-     * without their name. Never the deployment's owner, nor a project's only admin (it
-     * would be left without anyone to run it).
+     * without their name.
      */
     public function destroy(Request $request, AccountService $accounts): RedirectResponse
     {
-        $user = $request->user();
         $request->validate(['password' => ['required', 'current_password']]);
 
-        if ($user->is_owner) {
-            throw ValidationException::withMessages(['confirmation' => __('validation.owner_stays')]);
-        }
-
-        $accounts->deleteIfItCanGo($user, first: fn () => Auth::logout());
+        $accounts->deleteOwn($request->user(), first: fn () => Auth::logout());
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         return to_route('home')->with('success', __('flash.own_account_deleted'));
-    }
-
-    /** Each change mails an address they typed: a few an hour, never a way to send mail */
-    private function ensureMayChangeEmail(int $userId): void
-    {
-        $key = "email-change:{$userId}";
-
-        if (RateLimiter::tooManyAttempts($key, self::EMAIL_CHANGES_PER_HOUR)) {
-            throw ValidationException::withMessages(['email' => __('validation.email_changes_limit')]);
-        }
-
-        RateLimiter::hit($key, 3600);
     }
 }

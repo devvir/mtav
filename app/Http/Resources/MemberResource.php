@@ -26,7 +26,7 @@ class MemberResource extends JsonResource
 
         return [
             'id'        => $this->id,
-            'name'      => $this->name,
+            'name'      => $this->resource->name,
             'firstname' => $this->firstname,
             'lastname'  => $this->lastname,
             'avatar'    => $this->resource->avatar_url,
@@ -35,7 +35,7 @@ class MemberResource extends JsonResource
             'is_guest'  => $project && $this->isGuestIn($project),
             'family'    => $membership?->family ? ['id' => $membership->family->id, 'name' => $membership->family->name] : null,
             'joined_at' => $membership?->created_at,
-            'email'     => $this->when($seesAll || ($seesShared && $this->email_public), $this->email),
+            'email'     => $this->when($seesAll || ($seesShared && $this->email_public), $this->resource->email),
             'phone'     => $this->when($seesAll || ($seesShared && $this->phone_public), $this->phone),
             'legal_id'  => $this->when($seesAll, $this->legal_id),
         ];

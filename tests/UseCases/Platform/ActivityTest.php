@@ -59,7 +59,7 @@ it('writes down signing in, and failing to', function () {
 
 it('keeps who did it after their account is gone', function () {
     aUnit($this->type, ['identifier' => 'B-1']);
-    $this->as($this->admin, $this->project)->post(route('manage.unit_types.store', $this->project), ['name' => 'Studio']);
+    $this->as($this->admin, $this->project)->post(route('manage.unit-types.store', $this->project), ['name' => 'Studio']);
     $name = $this->admin->name;
     App\Models\Membership::where('user_id', $this->admin->id)->delete();
     $this->admin->delete();

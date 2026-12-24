@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Presenters;
+namespace App\Http\Props;
 
 use App\Http\Resources\ConversationResource;
 use App\Http\Resources\MessageResource;
@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
  * new to them marked), the one open (if any) with its latest messages, and who they may talk
  * with. A project's chat, or with none, the one outside any.
  */
-class ChatPresenter
+class ChatPageProps
 {
     /** Messages a conversation opens with; earlier ones come on asking */
     private const PAGE = 50;
@@ -26,7 +26,7 @@ class ChatPresenter
     private const FACES = 6;
 
     /** @return array<string, mixed> */
-    public function chat(Request $request, ?Project $project, ?Conversation $open): array
+    public function of(Request $request, ?Project $project, ?Conversation $open): array
     {
         return [
             'conversations' => $this->conversations($request, $project),

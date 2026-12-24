@@ -70,7 +70,6 @@ return [
 
     'exclude' => [
         'packages',
-        'app/Relations',
     ],
 
     'add' => [
@@ -142,7 +141,8 @@ return [
             'allowedParameterPatterns' => ['~^_$~'],
             // Exclude Policies: $user parameters serve as authentication gatekeepers via type hinting
             // Even when not directly used, "User $user" ensures only authenticated users can reach the method
-            'exclude' => ['app/Policies'],
+            // Exclude controllers: route-bound parameters ("Project $project") are what scopeBindings() scopes the rest by
+            'exclude' => ['app/Policies', 'app/Http/Controllers'],
         ],
         UselessOverridingMethodSniff::class => [
             'exclude' => ['app/Http/Requests']

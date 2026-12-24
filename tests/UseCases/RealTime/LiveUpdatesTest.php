@@ -23,7 +23,7 @@ beforeEach(function () {
 it('announces what changed in a project, and who changed it', function () {
     Event::fake([ProjectChanged::class]);
 
-    $this->as($this->admin, $this->project)->post(route('manage.unit_types.store'), ['name' => 'Studio']);
+    $this->as($this->admin, $this->project)->post(route('manage.unit-types.store'), ['name' => 'Studio']);
 
     Event::assertDispatched(ProjectChanged::class, fn (ProjectChanged $event) => $event->projectId === $this->project->id
         && $event->resource === 'unit_types'
@@ -36,7 +36,7 @@ it('announces a change to every page but the one that made it, the person\'s oth
 
     $this->as($this->admin, $this->project)
         ->withHeader('X-Socket-ID', '1234.5678')
-        ->post(route('manage.unit_types.store'), ['name' => 'Studio']);
+        ->post(route('manage.unit-types.store'), ['name' => 'Studio']);
 
     Event::assertDispatched(ProjectChanged::class, fn (ProjectChanged $event) => $event->socket === '1234.5678');
 });
@@ -85,7 +85,7 @@ it('lets only superadmins listen to the platform\'s notices', function () {
 
 it('carries what open pages show of a notification, in every language, so none has to ask for it', function () {
     Event::fake([NotificationSent::class]);
-    app(NotificationService::class)->bundle($this->project, NotificationType::FAMILIES_ADDED, 'families_added', $this->admin, route('families.index', $this->project));
+    app(NotificationService::class)->bundle($this->project, NotificationType::FAMILIES_ADDED, $this->admin, route('families.index', $this->project));
 
     Event::assertDispatched(NotificationSent::class, function (NotificationSent $event) {
         $sent = $event->broadcastWith();
@@ -109,8 +109,8 @@ it('says when a notification is sent again, unread again, rather than new', func
     $notifications = app(NotificationService::class);
     $url = route('families.index', $this->project);
 
-    $notifications->bundle($this->project, NotificationType::FAMILIES_ADDED, 'families_added', $this->admin, $url);
-    $notifications->bundle($this->project, NotificationType::FAMILIES_ADDED, 'families_added', $this->admin, $url);
+    $notifications->bundle($this->project, NotificationType::FAMILIES_ADDED, $this->admin, $url);
+    $notifications->bundle($this->project, NotificationType::FAMILIES_ADDED, $this->admin, $url);
 
     $sent = Event::dispatched(NotificationSent::class)->map(fn (array $args) => $args[0]->broadcastWith());
     expect($sent->pluck('again')->all())->toBe([false, true])

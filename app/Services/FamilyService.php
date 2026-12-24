@@ -14,13 +14,76 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * A family holds people: it exists while it has someone in it, someone invited to it, or the
- * unit it received. People ask to join one, any of its members answering, and leave it; nothing
- * is ever merged.
+ * unit it received. Admins register, change and remove families; people ask to join one, any of
+ * its members answering, and leave it; nothing is ever merged. Each change holds the lottery
+ * still: a run starting at the same moment has it, or it is refused.
  */
 class FamilyService
 {
-    public function __construct(private NotificationService $notifications)
+    public function __construct(private NotificationService $notifications, private InvitationService $invitations)
     {
+    }
+
+    /**
+     * An admin registers a family, with someone invited to it: alone, nobody could ever answer
+     * for it.
+     *
+     * @param  array{name: string, unit_type_id: int|string}  $family
+     * @param  array{email: string, firstname?: ?string, lastname?: ?string}  $person
+     *
+     * @throws ValidationException when a run is being solved, or the invitation is refused
+     */
+    public function register(Project $project, array $family, array $person, User $by): Family
+    {
+        $registered = $project->holdingLottery(function () use ($project, $family, $person, $by) {
+            $project->ensureLotteryNotRunning();
+
+            $registered = $project->families()->create($family);
+            $this->invitations->invite($project, $by, $person, $registered, asAdmin: false);
+
+            return $registered;
+        });
+        $this->tellFamiliesAdded($project, $by);
+
+        return $registered;
+    }
+
+    /**
+     * @param  array{name: string, unit_type_id: int|string}  $data
+     *
+     * @throws ValidationException when its unit type changes while a lottery stands
+     */
+    public function change(Family $family, array $data): void
+    {
+        $family->project->holdingLottery(function () use ($family, $data) {
+            if ($family->unit_type_id !== (int) $data['unit_type_id'] && $family->project->lotteryLocked()) {
+                throw ValidationException::withMessages(['unit_type_id' => __('lottery.locked')]);
+            }
+
+            $family->update($data);
+        });
+    }
+
+    /**
+     * Removing a family archives it. One with people in it stays: they are moved or removed first,
+     * one by one, knowing what happens to each. What is left to remove is one only waiting for
+     * someone invited: an empty one is archived already.
+     *
+     * @throws ValidationException when a run is being solved, or it has a unit or people
+     */
+    public function archive(Family $family): void
+    {
+        $family->project->holdingLottery(function () use ($family) {
+            $family->project->ensureLotteryNotRunning();
+
+            $this->refuseIf($family->unit()->exists(), 'family_has_unit');
+            $this->refuseIf($family->memberships()->exists(), 'family_has_people');
+
+            // Archived first: nobody is told of it emptying, the admin just removed it
+            $family->delete();
+            $family->joinRequests()->pending()->delete();
+            $family->invitations()->pending()->delete();
+        });
     }
 
     /**
@@ -32,7 +95,7 @@ class FamilyService
      */
     public function start(User $user, Project $project, array $data): Family
     {
-        return $project->holdingLottery(function () use ($user, $project, $data) {
+        $started = $project->holdingLottery(function () use ($user, $project, $data) {
             $project->ensureLotteryNotRunning();
 
             $family = Family::onlyTrashed()->where('project_id', $project->id)->where('name', $data['name'])
@@ -49,6 +112,9 @@ class FamilyService
 
             return $family;
         });
+        $this->tellFamiliesAdded($project, $user);
+
+        return $started;
     }
 
     public function ask(Family $family, User $user): FamilyJoinRequest
@@ -166,6 +232,11 @@ class FamilyService
             $family,
             url: route('families.index', ['project' => $family->project_id, 'archived' => 1]),
         ));
+    }
+
+    private function tellFamiliesAdded(Project $project, User $by): void
+    {
+        $this->notifications->bundle($project, NotificationType::FAMILIES_ADDED, $by, route('families.index', $project));
     }
 
     private function tell(User $user, NotificationType $type, string $key, Family $family, ?User $by = null, array $params = [], ?string $url = null): void
