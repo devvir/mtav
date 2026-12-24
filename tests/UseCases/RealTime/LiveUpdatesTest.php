@@ -80,3 +80,8 @@ it('lets only superadmins listen to the platform\'s notices', function () {
         ->and($channel($this->admin))->toBeFalse()
         ->and($channel($this->member))->toBeFalse();
 });
+
+it('takes sockets only from the app\'s own pages', function () {
+    expect(config('reverb.apps.apps.0.allowed_origins'))->toBe([parse_url((string) env('APP_URL'), PHP_URL_HOST)])
+        ->not->toContain('*');
+});

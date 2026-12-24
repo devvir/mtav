@@ -13,6 +13,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 class OpenLottery extends Model
 {
+    /** How long its names may be, in characters: its own, what it shares out, each item's, each person's */
+    public const LENGTHS = ['name' => 80, 'items_name' => 40, 'item' => 60, 'person' => 60];
+
     protected $fillable = ['slug', 'name', 'items_name', 'organizer_key'];
 
     protected $hidden = ['organizer_key'];

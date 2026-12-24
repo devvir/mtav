@@ -54,13 +54,19 @@ class MediaFileController extends Controller
         return Storage::disk(Media::DISK)->response($media->thumbnail, null, ['Content-Type' => 'image/jpeg', ...$headers]);
     }
 
-    /** @return array<string, string> */
+    /**
+     * Opened on its own, a file is sandboxed: whatever a PDF (or a viewer's flaw) would run gets
+     * an origin of its own, never the app's, while it still shows (PDFs in their frame too)
+     *
+     * @return array<string, string>
+     */
     private function askedEachTime(string $path): array
     {
         return [
-            'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control'          => 'private, no-cache',
-            'ETag'                   => '"' . md5($path) . '"',
+            'Content-Security-Policy' => 'sandbox',
+            'X-Content-Type-Options'  => 'nosniff',
+            'Cache-Control'           => 'private, no-cache',
+            'ETag'                    => '"' . md5($path) . '"',
         ];
     }
 

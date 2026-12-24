@@ -33,6 +33,8 @@ class OpenLotteryPage
                 'link'       => route('open.show', $lottery),
                 'kept_until' => $lottery->updated_at->addDays(config('limits.open_lottery.kept_days')),
             ],
+            // How long names may be: an item's, a person's
+            'lengths' => OpenLottery::LENGTHS,
             'state'   => $this->state($run),
             'pace'    => $run?->status === LotteryRunStatus::RUNNING ? ['started_at' => $run->started_at, 'reveal_at' => $run->reveal_at] : null,
             'failure' => $run?->status === LotteryRunStatus::FAILED ? $run->failureMessage() : null,

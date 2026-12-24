@@ -18,6 +18,8 @@ use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Contracts\Validation\UncompromisedVerifier;
+use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Mail\Markdown;
@@ -29,7 +31,10 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\NotPwnedVerifier;
+use Illuminate\Validation\Rules\Password;
 use App\Queue\SteadyWorker;
+use App\Support\DemoSignIn;
 use Illuminate\Queue\Worker;
 
 class AppServiceProvider extends ServiceProvider
@@ -50,6 +55,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(Brain::class, fn () => config('assistant.driver') === 'cli' ? new CliBrain() : new ApiBrain());
         // The queue worker waits for a database that is not there yet, rather than failing in a loop
         $this->app->extend('queue.worker', fn (Worker $worker) => SteadyWorker::from($worker));
+        // Whether a password leaked is asked of Have I Been Pwned (5 characters of its hash), briefly:
+        // unanswered, the password is taken
+        $this->app->extend(UncompromisedVerifier::class, fn ($verifier, $app) => new NotPwnedVerifier($app[HttpFactory::class], 5));
     }
 
     public function boot(): void
@@ -59,6 +67,9 @@ class AppServiceProvider extends ServiceProvider
         $this->configureModels();
 
         JsonResource::withoutWrapping();
+
+        // A new password: 8 characters at least, and none known from a data leak
+        Password::defaults(fn () => Password::min(8)->uncompromised());
 
         // What people wrote (names of projects, families, people) reaches mail as text, never as
         // Markdown: a name like "[Reset your password](https://…)" shows as typed, not as a link
@@ -94,8 +105,10 @@ class AppServiceProvider extends ServiceProvider
                 ->by("project:{$project->id}:{$kind}:" . ($request->user()?->id ?? $request->ip()));
         });
 
-        // Superadmins listed as deployers, where GitHub is set up to deploy
+        // Superadmins listed as deployers, where GitHub is set up to deploy; never a demo
+        // account, which anyone may enter where demo sign-in exists
         Gate::define('deploy', fn (User $user) => $user->isSuperadmin()
+            && ! DemoSignIn::isDemo($user)
             && GitHub::configured()
             && in_array(strtolower($user->email), config('delivery.deployers'), true));
     }

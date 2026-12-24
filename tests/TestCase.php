@@ -5,6 +5,7 @@ namespace Tests;
 use App\Http\Middleware\RequireOwner;
 use App\Models\Project;
 use App\Models\User;
+use Illuminate\Contracts\Validation\UncompromisedVerifier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\URL;
@@ -23,6 +24,13 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
         // The suite's deployment has its owner; the tests about owners start without one
         RequireOwner::$owned = true;
+        // Whether a password leaked is never asked of the internet: no password has, unless a test says so
+        $this->app->instance(UncompromisedVerifier::class, new class () implements UncompromisedVerifier {
+            public function verify($data)
+            {
+                return true;
+            }
+        });
     }
 
     /**

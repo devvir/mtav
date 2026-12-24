@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\PushSubscriptionRequest;
-use App\Models\PushSubscription;
+use App\Services\Push\PushService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -13,15 +13,11 @@ use Illuminate\Http\Request;
  */
 class PushSubscriptionController extends Controller
 {
-    public function store(PushSubscriptionRequest $request): RedirectResponse
+    public function store(PushSubscriptionRequest $request, PushService $push): RedirectResponse
     {
         $data = $request->validated();
 
-        PushSubscription::firstOrNew(['endpoint' => $data['endpoint']])->forceFill([
-            'user_id'    => $request->user()->id,
-            'public_key' => $data['keys']['p256dh'],
-            'auth_token' => $data['keys']['auth'],
-        ])->save();
+        $push->subscribe($request->user(), $data['endpoint'], $data['keys']['p256dh'], $data['keys']['auth']);
 
         return back();
     }

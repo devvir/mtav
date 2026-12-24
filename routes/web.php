@@ -375,16 +375,16 @@ Route::prefix('l')->name('open.')->middleware('module:open_lottery')->group(func
 
     Route::prefix('{openLottery}')->scopeBindings()->group(function () {
         Route::get('/', [OpenLotteryController::class, 'show'])->name('show');
-        Route::get('record.json', [OpenLotteryController::class, 'record'])->name('record');
+        Route::get('record.json', [OpenLotteryController::class, 'record'])->middleware('throttle:60,1')->name('record');
         Route::get('me/{key}', [OpenLotteryController::class, 'returning'])->middleware('throttle:20,1')->name('me');
         Route::get('organize/{key}', [OpenLotteryController::class, 'organize'])->middleware('throttle:20,1')->name('organize');
 
         Route::post('people', [OpenLotteryController::class, 'join'])->middleware('throttle:20,1')->name('join');
-        Route::delete('people/me', [OpenLotteryController::class, 'leave'])->name('leave');
-        Route::delete('people/{participant}', [OpenLotteryController::class, 'removePerson'])->name('people.remove');
+        Route::delete('people/me', [OpenLotteryController::class, 'leave'])->middleware('throttle:60,1')->name('leave');
+        Route::delete('people/{participant}', [OpenLotteryController::class, 'removePerson'])->middleware('throttle:60,1')->name('people.remove');
         Route::put('ranking', [OpenLotteryController::class, 'rank'])->middleware('throttle:60,1')->name('rank');
         Route::post('items', [OpenLotteryController::class, 'addItem'])->middleware('throttle:60,1')->name('items.store');
-        Route::delete('items/{item}', [OpenLotteryController::class, 'removeItem'])->name('items.remove');
+        Route::delete('items/{item}', [OpenLotteryController::class, 'removeItem'])->middleware('throttle:60,1')->name('items.remove');
         Route::post('run', [OpenLotteryController::class, 'run'])->middleware('throttle:6,1')->name('run');
     });
 });

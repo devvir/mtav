@@ -139,6 +139,26 @@ it('gives a device to whoever allows it last (someone else signed in there)', fu
     expect(PushSubscription::sole()->user_id)->toBe($this->admin->id);
 });
 
+it('never gives someone else\'s device to whoever knows only its address', function () {
+    allowDevice($this, $this->member);
+    $encode = fn (string $bytes) => rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
+
+    $this->as($this->admin)->post(route('push.subscribe'), [
+        'endpoint' => 'https://fcm.googleapis.com/device-1',
+        'keys'     => ['p256dh' => $encode("\x04" . str_repeat('x', 64)), 'auth' => $encode(str_repeat('y', 16))],
+    ])->assertSessionHasNoErrors();
+
+    expect(PushSubscription::sole())->user_id->toBe($this->member->id)
+        ->public_key->toBe(browserKeys()['p256dh']);
+});
+
+it('keeps one device once however often its owner allows it', function () {
+    allowDevice($this, $this->member);
+    allowDevice($this, $this->member);
+
+    expect(PushSubscription::sole()->user_id)->toBe($this->member->id);
+});
+
 it('never lets anyone turn off someone else\'s device', function () {
     allowDevice($this, $this->member);
     $this->as($this->admin)->delete(route('push.unsubscribe'), ['endpoint' => 'https://fcm.googleapis.com/device-1']);

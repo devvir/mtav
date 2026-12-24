@@ -3,7 +3,9 @@
 use App\Models\User;
 use App\Notifications\AccountExistsNotice;
 use App\Notifications\VerifyEmailNotification;
+use Illuminate\Contracts\Validation\UncompromisedVerifier;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 
@@ -73,4 +75,70 @@ it('writes to the owner where to sign in', function () {
     $html = (string) (new AccountExistsNotice())->toMail($ana)->render();
 
     expect($html)->toContain('href="' . route('login') . '"')->toContain(__('emails.account_exists_forgot'));
+});
+
+describe('Where demo sign-in exists', function () {
+    beforeEach(fn () => config(['app.deployment' => 'staging']));
+
+    it('opens no account at a demo domain: anyone could enter it with no password', function (string $email) {
+        signUp($this, $email)->assertSessionHasErrors('email');
+
+        expect(User::count())->toBe(0);
+    })->with(['ana@example.com', 'Ana@EXAMPLE.org', 'ana@example.net']);
+
+    it('still opens one at any other address, a demo domain in its name included', function (string $email) {
+        signUp($this, $email)->assertSessionHasNoErrors();
+
+        expect(User::sole()->email)->toBe($email);
+    })->with(['ana@gmail.com', 'ana@example.com.uy', 'example.com@gmail.com']);
+});
+
+describe('The password', function () {
+    /** Have I Been Pwned as it answers: the hash suffixes it knows under the prefix asked, with how often each leaked */
+    function pwnedKnowing(string $password): void
+    {
+        app()->forgetInstance(UncompromisedVerifier::class);
+        $hash = strtoupper(sha1($password));
+        Http::fake([
+            'api.pwnedpasswords.com/range/' . substr($hash, 0, 5) => Http::response('0000000000000000000000000000000000A:1' . "\r\n" . substr($hash, 5) . ':42'),
+        ]);
+    }
+
+    it('is never one known from a data leak', function () {
+        pwnedKnowing('a-Strong-pass-123');
+
+        signUp($this)->assertSessionHasErrors('password');
+
+        expect(User::count())->toBe(0);
+        Http::assertSent(fn ($request) => str_starts_with($request->url(), 'https://api.pwnedpasswords.com/range/'));
+    });
+
+    it('is taken when it leaked nowhere, or nobody answers whether it did', function (int $status) {
+        app()->forgetInstance(UncompromisedVerifier::class);
+        Http::fake(['*' => Http::response('', $status)]);
+
+        signUp($this)->assertSessionHasNoErrors();
+
+        expect(User::count())->toBe(1);
+    })->with(['leaked nowhere' => 200, 'no answer' => 503]);
+
+    it('takes 8 characters at least', function () {
+        $this->post(route('register'), ['firstname' => 'Ana', 'email' => 'ana@example.com', 'password' => 'a-Pass1', 'password_confirmation' => 'a-Pass1'])
+            ->assertSessionHasErrors('password');
+    });
+});
+
+it('never takes a password or a confirmed address from what a form fills in', function () {
+    expect((new User())->isFillable('password'))->toBeFalse()
+        ->and((new User())->isFillable('email_verified_at'))->toBeFalse()
+        ->and((new User())->isFillable('is_superadmin'))->toBeFalse()
+        ->and((new App\Models\SupportInvitation())->isFillable('id'))->toBeFalse();
+
+    $this->post(route('register'), [
+        'firstname'         => 'Ana', 'email' => 'ana@example.com', 'password' => 'a-Strong-pass-123', 'password_confirmation' => 'a-Strong-pass-123',
+        'email_verified_at' => now()->toDateTimeString(), 'is_superadmin' => true,
+    ])->assertSessionHasNoErrors();
+
+    expect(User::sole())->hasVerifiedEmail()->toBeFalse()->isSuperadmin()->toBeFalse()
+        ->and(Hash::check('a-Strong-pass-123', User::sole()->password))->toBeTrue();
 });

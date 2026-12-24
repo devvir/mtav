@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
         {{-- The person's appearance (cookies kept by the Appearance provider), applied before the first paint --}}
-        <script>
+        <script nonce="{{ Vite::cspNonce() }}">
             (function () {
                 const cookie = (name) => document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'))?.[1];
                 const scheme = cookie('scheme') || 'auto';

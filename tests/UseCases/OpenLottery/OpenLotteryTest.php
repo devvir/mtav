@@ -5,6 +5,7 @@ use App\Models\OpenLottery;
 use App\Models\PlatformSetting;
 use App\Services\OpenLotteryService;
 use App\Services\Queue\Workers;
+use Illuminate\Support\Facades\DB;
 
 /**
  * No accounts: someone creates a lottery, people join by its link and rank what it gives out, the
@@ -313,6 +314,22 @@ describe('The record', function () {
             ->assertJsonPath('people.0.ranking.0', 'Blue room')
             ->assertJsonStructure(['fingerprint', 'audit' => [['type', 'audit']]]);
     });
+
+    it('is built once: a decided lottery never changes, so the next one asking reads it kept', function () {
+        [$lottery, $organizer] = aLottery();
+        joined($lottery, 'Ana');
+        joined($lottery, 'Beto');
+        asOrganizer($this, $lottery, $organizer)->post(route('open.run', $lottery), ['confirmed' => true]);
+        $this->defaultCookies = [];
+        $first = $this->get(route('open.record', $lottery))->assertOk()->getContent();
+
+        DB::enableQueryLog();
+        $again = $this->get(route('open.record', $lottery))->assertOk()->getContent();
+        $read = collect(DB::getQueryLog())->pluck('query');
+
+        expect($again)->toBe($first)
+            ->and($read->filter(fn (string $query) => str_contains($query, 'lottery_audits') || str_contains($query, 'open_lottery_participants')))->toBeEmpty();
+    });
 });
 
 describe('Lotteries nobody touches', function () {
@@ -368,6 +385,26 @@ it('never lets a feature a variant does not offer exist in a project', function 
 });
 
 describe('Its limits', function () {
+    it('counts how often anyone takes something away, or asks for the record', function (string $route, string $method) {
+        [$lottery] = aLottery();
+        $address = route($route, ['openLottery' => $lottery, 'participant' => 999999, 'item' => 999999]);
+
+        foreach (range(1, 60) as $try) {
+            $this->call($method, $address);
+        }
+
+        $refused = $this->call($method, $address);
+
+        $method === 'GET'
+            ? $refused->assertTooManyRequests()
+            : $refused->assertSessionHas('error', __('flash.too_many_attempts'));
+    })->with([
+        'the record'         => ['open.record', 'GET'],
+        'leaving'            => ['open.leave', 'DELETE'],
+        'taking someone out' => ['open.people.remove', 'DELETE'],
+        'taking an item out' => ['open.items.remove', 'DELETE'],
+    ]);
+
     it('counts each link apart: someone trying personal links does not use the organizer link up', function () {
         [$lottery, $key] = aLottery();
 
@@ -452,6 +489,13 @@ describe('A run that failed after it decided', function () {
 
 describe('Names, at their longest', function () {
     $long = fn (int $characters) => str_repeat('😀', $characters); // four bytes each
+
+    it('are told to the pages that take them, as the server checks them', function () {
+        [$lottery] = aLottery();
+
+        expect($this->get(route('home'))->inertiaProps('lengths'))->toBe(OpenLottery::LENGTHS)
+            ->and($this->get(route('open.show', $lottery))->inertiaProps('lengths'))->toBe(OpenLottery::LENGTHS);
+    });
 
     it('are taken in characters of four bytes, and refused one character longer', function () use ($long) {
         $create = fn (array $data) => $this->post(route('open.store'), ['name' => $long(80), 'items_name' => $long(40), 'items' => [$long(60)], ...$data]);

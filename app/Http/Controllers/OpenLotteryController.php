@@ -2,13 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\LotteryRunStatus;
 use App\Http\OpenLottery\OpenLotteryPage;
+use App\Http\OpenLottery\OpenLotteryRecord;
 use App\Http\OpenLottery\OpenLotteryVisitor;
+use App\Http\Requests\OpenLottery\JoinOpenLotteryRequest;
+use App\Http\Requests\OpenLottery\OpenLotteryItemRequest;
+use App\Http\Requests\OpenLottery\OpenLotteryRankingRequest;
+use App\Http\Requests\OpenLottery\OpenLotteryRequest;
 use App\Models\OpenLottery;
 use App\Models\OpenLotteryItem;
 use App\Models\OpenLotteryParticipant;
-use App\Services\Lottery\RunRecord;
 use App\Services\OpenLotteryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -26,19 +29,9 @@ class OpenLotteryController extends Controller
     {
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(OpenLotteryRequest $request): RedirectResponse
     {
-        // How many first, on its own: a rule on each item (distinct compares each with every
-        // other) would read them all, however many anyone sent
-        $request->validate(['items' => ['nullable', 'array', 'max:' . config('limits.open_lottery.items')]]);
-        $data = $request->validate([
-            'name'       => ['required', 'string', 'min:2', 'max:80'],
-            'items_name' => ['required', 'string', 'min:2', 'max:40'],
-            'items'      => ['nullable', 'array'],
-            'items.*'    => ['required', 'string', 'max:60', 'distinct:ignore_case'],
-        ]);
-
-        [$lottery, $key] = $this->lotteries->create($data);
+        [$lottery, $key] = $this->lotteries->create($request->validated());
 
         $this->visitor($request, $lottery)->rememberOrganizer($key);
 
@@ -50,11 +43,9 @@ class OpenLotteryController extends Controller
         return inertia('Open/Lottery', $page->props($openLottery, $this->visitor($request, $openLottery)));
     }
 
-    public function join(Request $request, OpenLottery $openLottery): RedirectResponse
+    public function join(JoinOpenLotteryRequest $request, OpenLottery $openLottery): RedirectResponse
     {
-        $data = $request->validate(['name' => ['required', 'string', 'min:2', 'max:60']]);
-
-        [, $key] = $this->lotteries->join($openLottery, $data['name']);
+        [, $key] = $this->lotteries->join($openLottery, $request->validated('name'));
 
         $this->visitor($request, $openLottery)->rememberParticipant($key);
 
@@ -72,15 +63,9 @@ class OpenLotteryController extends Controller
         return back();
     }
 
-    public function rank(Request $request, OpenLottery $openLottery): RedirectResponse
+    public function rank(OpenLotteryRankingRequest $request, OpenLottery $openLottery): RedirectResponse
     {
-        $me = $this->visitor($request, $openLottery)->takingPart() ?? abort(Status::HTTP_FORBIDDEN);
-
-        // How many first, on its own, as for the items
-        $request->validate(['ranking' => ['present', 'array', 'max:' . config('limits.open_lottery.items')]]);
-        $data = $request->validate(['ranking' => ['present', 'array'], 'ranking.*' => ['integer', 'distinct']]);
-
-        $this->lotteries->rank($openLottery, $me, $data['ranking']);
+        $this->lotteries->rank($openLottery, $request->participant(), $request->validated('ranking'));
 
         return back();
     }
@@ -105,11 +90,9 @@ class OpenLotteryController extends Controller
         return to_route('open.show', $openLottery);
     }
 
-    public function addItem(Request $request, OpenLottery $openLottery): RedirectResponse
+    public function addItem(OpenLotteryItemRequest $request, OpenLottery $openLottery): RedirectResponse
     {
-        $this->ensureOrganizer($request, $openLottery);
-
-        $this->lotteries->addItem($openLottery, $request->validate(['name' => ['required', 'string', 'max:60']])['name']);
+        $this->lotteries->addItem($openLottery, $request->validated('name'));
 
         return back();
     }
@@ -142,24 +125,9 @@ class OpenLotteryController extends Controller
     }
 
     /** What anyone may check once it decided: every ranking, what each got, the whole trail */
-    public function record(OpenLottery $openLottery): JsonResponse
+    public function record(OpenLottery $openLottery, OpenLotteryRecord $record): JsonResponse
     {
-        $run = $openLottery->runs()->where('status', LotteryRunStatus::COMPLETED)->firstOrFail();
-
-        return response()->json([
-            'lottery'     => $openLottery->only('name', 'items_name'),
-            'run'         => $run->uuid,
-            'finished'    => $run->finished_at,
-            'solver'      => $run->solver,
-            'fingerprint' => (new RunRecord($run))->fingerprint(),
-            'people'      => $openLottery->participants()->with(['ranking:open_lottery_items.id,name', 'item:id,name'])->get()
-                ->map(fn (OpenLotteryParticipant $person) => [
-                    'name'    => $person->name,
-                    'got'     => $person->item?->name,
-                    'ranking' => $person->ranked_at ? $person->ranking->pluck('name') : null,
-                ]),
-            'audit' => $run->audits()->oldest('id')->get(['type', 'audit', 'created_at']),
-        ], options: JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        return new JsonResponse($record->json($openLottery), json: true);
     }
 
     private function visitor(Request $request, OpenLottery $lottery): OpenLotteryVisitor

@@ -15,10 +15,10 @@ const REPO = 'https://api.github.com/repos/devvir/mtav/';
 beforeEach(function () {
     $this->withPasswordConfirmed();
     config([
-        'delivery.deployers'    => ['ana@example.com'],
+        'delivery.deployers'    => ['ana@mtav.uy'],
         'delivery.github.token' => 'token',
     ]);
-    $this->deployer = aUser(['email' => 'ana@example.com', 'is_superadmin' => true]);
+    $this->deployer = aUser(['email' => 'ana@mtav.uy', 'is_superadmin' => true]);
 });
 
 /** GitHub as it answers: these runs, and staging's deployments (newest first) */
@@ -218,6 +218,25 @@ it('hides deploying everywhere while no GitHub token is set', function () {
 
     $this->as($this->deployer)->get(route('admin.deployments.index'))->assertForbidden();
 });
+
+it('never lets a demo account deploy, even listed as a deployer', function () {
+    githubWith();
+    $demo = aUser(['email' => 'root@example.com', 'is_superadmin' => true]);
+    config(['delivery.deployers' => ['root@example.com']]);
+
+    $this->as($demo)->get(route('admin.deployments.index'))->assertForbidden();
+    $this->withPasswordConfirmed()->post(route('admin.deployments.production'), [])->assertSessionHas('error', __('flash.not_allowed'));
+
+    Http::assertNotSent(fn ($request) => str_contains($request->url(), 'dispatches'));
+});
+
+it('takes GitHub for not set up where demo sign-in exists, whatever token it holds', function (string $deployment) {
+    githubWith();
+    config(['app.deployment' => $deployment]);
+
+    expect(GitHub::configured())->toBeFalse();
+    $this->as($this->deployer)->get(route('admin.deployments.index'))->assertForbidden();
+})->with(['dev', 'staging']);
 
 describe('Production', function () {
     it('is never started over by the host, whatever asked for it', function () {

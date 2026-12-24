@@ -64,14 +64,16 @@ class GoogleController extends Controller
         } elseif ($user) {
             $user->forceFill(['google_id' => $google->getId()])->save();
         } else {
-            $user = User::create([
+            $user = (new User())->forceFill([
                 'email'     => $google->getEmail(),
                 'firstname' => $google->user['given_name'] ?? Str::before((string) $google->getName(), ' '),
                 'lastname'  => $google->user['family_name'] ?? null,
                 // Never typed: the account opens with Google (a link by email gives it one, in the profile)
-                'password' => Str::password(40),
+                'password'          => Str::password(40),
+                'google_id'         => $google->getId(),
+                'email_verified_at' => now(),
             ]);
-            $user->forceFill(['google_id' => $google->getId(), 'email_verified_at' => now()])->save();
+            $user->save();
             event(new Registered($user));
         }
 

@@ -5,8 +5,10 @@ namespace App\Services\Push;
 use App\Enums\NotificationTarget;
 use App\Models\Message;
 use App\Models\Notification;
+use App\Models\PushSubscription;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -25,6 +27,27 @@ class PushService
     public static function enabled(): bool
     {
         return filled(config('services.push.public_key')) && filled(config('services.push.private_key'));
+    }
+
+    /**
+     * A device someone allows: theirs from now on. One kept for someone else becomes theirs only
+     * when the browser sends the device's own keys too (someone else signed in on it): knowing its
+     * address is not enough.
+     */
+    public function subscribe(User $user, string $endpoint, string $publicKey, string $authToken): void
+    {
+        $other = PushSubscription::where('endpoint', $endpoint)->where('user_id', '!=', $user->id)->first();
+
+        if ($other && ! (hash_equals($other->public_key, $publicKey) && hash_equals($other->auth_token, $authToken))) {
+            return;
+        }
+
+        DB::transaction(function () use ($user, $endpoint, $publicKey, $authToken, $other) {
+            $other?->delete();
+            $user->pushSubscriptions()->firstOrNew(['endpoint' => $endpoint])
+                ->forceFill(['public_key' => $publicKey, 'auth_token' => $authToken])
+                ->save();
+        });
     }
 
     public function deliver(Notification $notification): void

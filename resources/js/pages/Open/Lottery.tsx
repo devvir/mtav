@@ -361,7 +361,7 @@ function Join({ slug }: { slug: string }) {
             aria-label={_('Your name')}
             placeholder={_('Your name')}
             name="name"
-            maxLength={60}
+            maxLength={usePage<{ lengths: Record<string, number> }>().props.lengths.person}
             style={{ flex: 1 }}
             value={form.data.name}
             error={form.errors.name}
@@ -486,7 +486,7 @@ function Organize({
                 aria-label={_('Add one')}
                 placeholder={_('Add one')}
                 name="name"
-                maxLength={60}
+                maxLength={usePage<{ lengths: Record<string, number> }>().props.lengths.item}
                 style={{ flex: 1 }}
                 value={form.data.name}
                 error={form.errors.name}
