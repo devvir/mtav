@@ -1,5 +1,12 @@
 # MTAV
 
+> **Degree project snapshot.** This branch holds MTAV as it was presented as the final
+> project (proyecto de grado) for the Computer Science Engineering degree (Ingeniería en
+> Computación) at Facultad de Ingeniería, Universidad de la República, Uruguay, in December
+> 2026: the application, its tests and delivery, and the thesis sources under
+> [documentation/thesis/](documentation/thesis/). It is kept as delivered and will not change;
+> development continues on `main`.
+
 The web app where housing cooperatives organize their projects, from the first meeting
 to the lottery that gives each family its home: families and their people, the units
 and the site's plan, events, shared files, a forum, and a lottery that first protects
