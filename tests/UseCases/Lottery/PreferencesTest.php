@@ -36,6 +36,13 @@ it('shows a family a ranking of exactly the units of its type', function () {
     expect(rankingSeenBy($this, $this->member))->toEqualCanonicalizing($this->units->pluck('id')->all());
 });
 
+it('names the family and the type of unit it ranks', function () {
+    $family = $this->as($this->member, $this->project)->get(route('lottery.show'))->inertiaProps('family');
+
+    expect($family)->id->toBe($this->family->id)->name->toBe($this->family->name)
+        ->unit_type->toBe(['id' => $this->type->id, 'name' => $this->type->name]);
+});
+
 it('saves a family\'s ranking, shared by all its members', function () {
     $ranking = $this->units->reverse();
     $relative = aMemberOf($this->family);

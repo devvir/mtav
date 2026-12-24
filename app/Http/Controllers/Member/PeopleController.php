@@ -60,17 +60,11 @@ class PeopleController extends Controller
     /**
      * Anyone may leave a project, except its last admin.
      */
-    public function leave(Request $request, Project $project): RedirectResponse
+    public function leave(Request $request, Project $project, MembershipService $memberships): RedirectResponse
     {
-        $user = $request->user();
-        $membership = $user->membershipIn($project);
+        abort_unless($request->user()->membershipIn($project), 404);
 
-        abort_unless($membership, 404);
-
-        $project->holdingLottery(function () use ($project, $user, $membership) {
-            $project->ensureLotteryNotRunning();
-            $project->keepingAnAdmin($user, 'membership', fn () => $membership->delete());
-        });
+        $memberships->leave($project, $request->user());
 
         return to_route('home')->with('success', __('flash.project_left', ['project' => $project->name]));
     }

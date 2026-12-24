@@ -10,7 +10,8 @@ use App\Models\Notification;
 use App\Models\Report;
 use App\Services\Assistant\Assistant;
 use App\Services\Assistant\Brain;
-use App\Services\ChatService;
+use App\Services\ConversationService;
+use App\Services\MessageService;
 use App\Services\Push\PushSender;
 use App\Services\Push\PushService;
 use Illuminate\Support\Facades\Event;
@@ -30,8 +31,9 @@ beforeEach(function () {
     $this->admin = anAdminOf($this->project);
     $this->ana = aMemberOf(aFamily($this->project), ['firstname' => 'Ana']);
     $this->beto = aMemberOf(aFamily($this->project), ['firstname' => 'Beto']);
-    $this->chat = app(ChatService::class);
-    $this->pair = $this->chat->start($this->project, $this->ana, [$this->beto->id]);
+    $this->conversations = app(ConversationService::class);
+    $this->messages = app(MessageService::class);
+    $this->pair = $this->conversations->start($this->project, $this->ana, [$this->beto->id]);
 });
 
 function editMessage($test, $user, Message $message, string $body)
@@ -86,7 +88,7 @@ function assistantChatOf($user, $project): Conversation
 
 describe('Editing', function () {
     it('rewords one\'s message for everyone, at once, on their own channels only', function () {
-        $message = $this->chat->post($this->pair, $this->ana, 'See you at 5');
+        $message = $this->messages->post($this->pair, $this->ana, 'See you at 5');
         Event::fake([MessageChanged::class]);
 
         editMessage($this, $this->ana, $message, '  See you at 6  ')->assertOk();
@@ -107,7 +109,7 @@ describe('Editing', function () {
 
     it('keeps nothing of what it said, no mark that it changed, and tells nobody', function () {
         config(['services.push.public_key' => 'public', 'services.push.private_key' => 'private']);
-        $message = $this->chat->post($this->pair, $this->ana, 'My number is 099 123 456');
+        $message = $this->messages->post($this->pair, $this->ana, 'My number is 099 123 456');
         $before = recordsNow();
         $times = [$message->created_at->toJSON(), $message->updated_at->toJSON()];
         Queue::fake();
@@ -125,7 +127,7 @@ describe('Editing', function () {
     });
 
     it('changes nothing and tells nobody for the same words', function () {
-        $message = $this->chat->post($this->pair, $this->ana, 'Same');
+        $message = $this->messages->post($this->pair, $this->ana, 'Same');
         Event::fake([MessageChanged::class]);
 
         editMessage($this, $this->ana, $message, 'Same')->assertOk();
@@ -134,7 +136,7 @@ describe('Editing', function () {
     });
 
     it('takes what a new message takes: some words, no longer than one', function (string $body) {
-        $message = $this->chat->post($this->pair, $this->ana, 'Hello');
+        $message = $this->messages->post($this->pair, $this->ana, 'Hello');
 
         editMessage($this, $this->ana, $message, $body)->assertUnprocessable()->assertJsonValidationErrors('body');
 
@@ -146,14 +148,14 @@ describe('Editing', function () {
     ]);
 
     it('takes the longest message there can be', function () {
-        $message = $this->chat->post($this->pair, $this->ana, 'Hello');
+        $message = $this->messages->post($this->pair, $this->ana, 'Hello');
 
         editMessage($this, $this->ana, $message, str_repeat('a', 5000))->assertOk();
     });
 
     it('is nobody else\'s to do: not the other person\'s, nor an admin\'s or a superadmin\'s', function () {
-        $group = $this->chat->start($this->project, $this->ana, [$this->beto->id, $this->admin->id]);
-        $message = $this->chat->post($group, $this->ana, 'Mine');
+        $group = $this->conversations->start($this->project, $this->ana, [$this->beto->id, $this->admin->id]);
+        $message = $this->messages->post($group, $this->ana, 'Mine');
         $superadmin = aSuperadmin();
         $group->participants()->attach($superadmin->id);
 
@@ -165,7 +167,7 @@ describe('Editing', function () {
     });
 
     it('stops being possible after an hour, saying why', function () {
-        $message = $this->chat->post($this->pair, $this->ana, 'Hello');
+        $message = $this->messages->post($this->pair, $this->ana, 'Hello');
 
         $this->travel(60)->minutes();
         editMessage($this, $this->ana, $message, 'Right at the hour')->assertOk();
@@ -179,11 +181,11 @@ describe('Editing', function () {
 
     it('is not for whoever left the group, or the project', function () {
         $carla = aMemberOf(aFamily($this->project));
-        $group = $this->chat->start($this->project, $this->ana, [$this->beto->id, $carla->id]);
-        $inGroup = $this->chat->post($group, $carla, 'Bye soon');
-        $inPair = $this->chat->post($this->chat->start($this->project, $carla, [$this->beto->id]), $carla, 'Hi Beto');
+        $group = $this->conversations->start($this->project, $this->ana, [$this->beto->id, $carla->id]);
+        $inGroup = $this->messages->post($group, $carla, 'Bye soon');
+        $inPair = $this->messages->post($this->conversations->start($this->project, $carla, [$this->beto->id]), $carla, 'Hi Beto');
 
-        $this->chat->leave($group, $carla);
+        $this->conversations->leave($group, $carla);
         expect(editMessage($this, $carla, $inGroup, 'Changed'))->toBeDenied();
 
         $carla->memberships()->where('project_id', $this->project->id)->first()->delete();
@@ -193,7 +195,7 @@ describe('Editing', function () {
     });
 
     it('leaves read what the others read', function () {
-        $message = $this->chat->post($this->pair, $this->ana, 'Hello');
+        $message = $this->messages->post($this->pair, $this->ana, 'Hello');
         $this->as($this->beto, $this->project)->get(route('chat.show', [$this->project, $this->pair]));
         expect(unreadFor($this, $this->beto))->toBe(0);
 
@@ -206,7 +208,7 @@ describe('Editing', function () {
     it('is never for the Assistant\'s conversation, nor for what the Assistant said', function () {
         thinkingBrain('Sure');
         $conversation = assistantChatOf($this->ana, $this->project);
-        $question = $this->chat->post($conversation, $this->ana, 'Where is the plan?');
+        $question = $this->messages->post($conversation, $this->ana, 'Where is the plan?');
         $answer = $conversation->messages()->where('from_assistant', true)->sole();
 
         expect(editMessage($this, $this->ana, $question, 'Where are the units?'))->toBeDenied()
@@ -215,9 +217,9 @@ describe('Editing', function () {
     });
 
     it('tells the page until when each of one\'s own messages can change, and no other', function () {
-        $mine = $this->chat->post($this->pair, $this->ana, 'Mine');
+        $mine = $this->messages->post($this->pair, $this->ana, 'Mine');
         $this->travel(10)->minutes();
-        $theirs = $this->chat->post($this->pair, $this->beto, 'Theirs');
+        $theirs = $this->messages->post($this->pair, $this->beto, 'Theirs');
         $shown = fn () => collect($this->as($this->ana, $this->project)
             ->getJson(route('chat.panel', ['conversation' => $this->pair->id]))->json('messages.data'))->keyBy('id');
 
@@ -232,8 +234,8 @@ describe('Editing', function () {
 describe('Deleting', function () {
     it('leaves no trace: gone for everyone, nothing recorded, nobody notified', function () {
         config(['services.push.public_key' => 'public', 'services.push.private_key' => 'private']);
-        $this->chat->post($this->pair, $this->ana, 'First');
-        $oops = $this->chat->post($this->pair, $this->ana, 'Oops, wrong chat');
+        $this->messages->post($this->pair, $this->ana, 'First');
+        $oops = $this->messages->post($this->pair, $this->ana, 'Oops, wrong chat');
         $before = recordsNow();
         Queue::fake();
         Event::fake([MessageChanged::class]);
@@ -250,7 +252,7 @@ describe('Deleting', function () {
     });
 
     it('stops being possible after an hour, saying why', function () {
-        $message = $this->chat->post($this->pair, $this->ana, 'Hello');
+        $message = $this->messages->post($this->pair, $this->ana, 'Hello');
 
         $this->travel(3601)->seconds();
         deleteMessage($this, $this->ana, $message)->assertStatus(409)
@@ -259,7 +261,7 @@ describe('Deleting', function () {
     });
 
     it('is still possible right at the hour', function () {
-        $message = $this->chat->post($this->pair, $this->ana, 'Hello');
+        $message = $this->messages->post($this->pair, $this->ana, 'Hello');
 
         $this->travel(60)->minutes();
         deleteMessage($this, $this->ana, $message)->assertOk();
@@ -268,8 +270,8 @@ describe('Deleting', function () {
     });
 
     it('is nobody else\'s to do: not the other person\'s, nor an admin\'s or a superadmin\'s', function () {
-        $group = $this->chat->start($this->project, $this->ana, [$this->beto->id, $this->admin->id]);
-        $message = $this->chat->post($group, $this->ana, 'Mine');
+        $group = $this->conversations->start($this->project, $this->ana, [$this->beto->id, $this->admin->id]);
+        $message = $this->messages->post($group, $this->ana, 'Mine');
         $superadmin = aSuperadmin();
         $group->participants()->attach($superadmin->id);
 
@@ -282,11 +284,11 @@ describe('Deleting', function () {
 
     it('is not for whoever left the group, or the project', function () {
         $carla = aMemberOf(aFamily($this->project));
-        $group = $this->chat->start($this->project, $this->ana, [$this->beto->id, $carla->id]);
-        $inGroup = $this->chat->post($group, $carla, 'Bye soon');
-        $inPair = $this->chat->post($this->chat->start($this->project, $carla, [$this->beto->id]), $carla, 'Hi Beto');
+        $group = $this->conversations->start($this->project, $this->ana, [$this->beto->id, $carla->id]);
+        $inGroup = $this->messages->post($group, $carla, 'Bye soon');
+        $inPair = $this->messages->post($this->conversations->start($this->project, $carla, [$this->beto->id]), $carla, 'Hi Beto');
 
-        $this->chat->leave($group, $carla);
+        $this->conversations->leave($group, $carla);
         expect(deleteMessage($this, $carla, $inGroup))->toBeDenied();
 
         $carla->memberships()->where('project_id', $this->project->id)->first()->delete();
@@ -296,8 +298,8 @@ describe('Deleting', function () {
     });
 
     it('takes back what it made unread, and nothing more', function () {
-        $first = $this->chat->post($this->pair, $this->ana, 'First');
-        $second = $this->chat->post($this->pair, $this->ana, 'Second');
+        $first = $this->messages->post($this->pair, $this->ana, 'First');
+        $second = $this->messages->post($this->pair, $this->ana, 'Second');
         expect(unreadFor($this, $this->beto))->toBe(1);
 
         // The one before is still new to Beto
@@ -311,8 +313,8 @@ describe('Deleting', function () {
     });
 
     it('makes nothing unread for whoever had read up to it', function () {
-        $this->chat->post($this->pair, $this->beto, 'From Beto');
-        $mine = $this->chat->post($this->pair, $this->ana, 'From Ana');
+        $this->messages->post($this->pair, $this->beto, 'From Beto');
+        $mine = $this->messages->post($this->pair, $this->ana, 'From Ana');
         $this->as($this->beto, $this->project)->get(route('chat.show', [$this->project, $this->pair]));
 
         deleteMessage($this, $this->ana, $mine);
@@ -329,7 +331,7 @@ describe('Deleting', function () {
         $sender->shouldNotReceive('send');
         app()->instance(PushSender::class, $sender);
         Queue::fake([PushMessage::class]);
-        $message = $this->chat->post($this->pair, $this->ana, 'Sent by mistake');
+        $message = $this->messages->post($this->pair, $this->ana, 'Sent by mistake');
 
         deleteMessage($this, $this->ana, $message)->assertOk();
         Queue::assertPushed(PushMessage::class, function (PushMessage $job) {
@@ -342,7 +344,7 @@ describe('Deleting', function () {
     it('reaches everyone of a large Community group at once, on their own channels', function () {
         $everyone = collect(range(1, 40))->map(fn () => aMemberOf(aFamily($this->project)));
         $community = Conversation::where('project_id', $this->project->id)->where('is_community', true)->sole();
-        $message = $this->chat->post($community, $this->ana, 'Hello everyone');
+        $message = $this->messages->post($community, $this->ana, 'Hello everyone');
         Event::fake([MessageChanged::class]);
 
         deleteMessage($this, $this->ana, $message)->assertOk();
@@ -361,8 +363,8 @@ describe('With the Assistant', function () {
 
     it('deletes a question with its answer, and leaves the rest of the conversation', function () {
         thinkingBrain('Sure');
-        $this->chat->post($this->conversation, $this->ana, 'Where is the plan?');
-        $second = $this->chat->post($this->conversation, $this->ana, 'And the units?');
+        $this->messages->post($this->conversation, $this->ana, 'Where is the plan?');
+        $second = $this->messages->post($this->conversation, $this->ana, 'And the units?');
 
         deleteMessage($this, $this->ana, $second)->assertOk();
 
@@ -373,8 +375,8 @@ describe('With the Assistant', function () {
     it('deletes the one answer to messages written in a row with any of them, keeping the others', function () {
         Queue::fake([AnswerInChat::class]);
         thinkingBrain('Both answered');
-        $first = $this->chat->post($this->conversation, $this->ana, 'Where is the plan?');
-        $second = $this->chat->post($this->conversation, $this->ana, 'And the units?');
+        $first = $this->messages->post($this->conversation, $this->ana, 'Where is the plan?');
+        $second = $this->messages->post($this->conversation, $this->ana, 'And the units?');
         app(Assistant::class)->answer($first);
         app(Assistant::class)->answer($second);
         expect($this->conversation->messages()->count())->toBe(3);
@@ -387,7 +389,7 @@ describe('With the Assistant', function () {
     it('lets no answer come to a question deleted before it was answered', function () {
         Queue::fake([AnswerInChat::class]);
         $brain = thinkingBrain('Too late');
-        $question = $this->chat->post($this->conversation, $this->ana, 'Where is the plan?');
+        $question = $this->messages->post($this->conversation, $this->ana, 'Where is the plan?');
 
         deleteMessage($this, $this->ana, $question)->assertOk();
         Queue::assertPushed(AnswerInChat::class, function (AnswerInChat $job) {
@@ -403,14 +405,14 @@ describe('With the Assistant', function () {
     it('says nothing when the question goes while it thinks, and still counts it', function () {
         config(['assistant.per_person_per_day' => 1]);
         Queue::fake([AnswerInChat::class]);
-        $question = $this->chat->post($this->conversation, $this->ana, 'Where is the plan?');
-        thinkingBrain('Too late', fn () => app(ChatService::class)->remove($question));
+        $question = $this->messages->post($this->conversation, $this->ana, 'Where is the plan?');
+        thinkingBrain('Too late', fn () => app(MessageService::class)->remove($question));
 
         app(Assistant::class)->answer($question);
 
         expect($this->conversation->messages()->count())->toBe(0);
         thinkingBrain('Sure');
-        $again = $this->chat->post($this->conversation, $this->ana, 'Where are the units?');
+        $again = $this->messages->post($this->conversation, $this->ana, 'Where are the units?');
         app(Assistant::class)->answer($again);
         expect($this->conversation->messages()->where('from_assistant', true)->sole()->body)->toBe(__('chat.assistant_limit'));
     });
@@ -418,26 +420,26 @@ describe('With the Assistant', function () {
     it('never gives back a message of the day for one deleted', function () {
         config(['assistant.per_person_per_day' => 1]);
         $brain = thinkingBrain('Sure');
-        $question = $this->chat->post($this->conversation, $this->ana, 'Where is the plan?');
+        $question = $this->messages->post($this->conversation, $this->ana, 'Where is the plan?');
 
         deleteMessage($this, $this->ana, $question)->assertOk();
-        $this->chat->post($this->conversation, $this->ana, 'Where are the units?');
+        $this->messages->post($this->conversation, $this->ana, 'Where are the units?');
 
         expect($this->conversation->messages()->where('from_assistant', true)->sole()->body)->toBe(__('chat.assistant_limit'))
             ->and($brain->asked)->toBe(1);
 
         // A new day, new messages
         $this->travel(1)->days();
-        $this->chat->post($this->conversation, $this->ana, 'Where are the units?');
+        $this->messages->post($this->conversation, $this->ana, 'Where are the units?');
         expect($brain->asked)->toBe(2);
     });
 
     it('never gives back the deployment\'s messages of the day either', function () {
         config(['assistant.per_day' => 1]);
         $brain = thinkingBrain('Sure');
-        deleteMessage($this, $this->ana, $this->chat->post($this->conversation, $this->ana, 'Where is the plan?'))->assertOk();
+        deleteMessage($this, $this->ana, $this->messages->post($this->conversation, $this->ana, 'Where is the plan?'))->assertOk();
 
-        $this->chat->post(assistantChatOf($this->beto, $this->project), $this->beto, 'Where are the units?');
+        $this->messages->post(assistantChatOf($this->beto, $this->project), $this->beto, 'Where are the units?');
 
         expect(assistantChatOf($this->beto, $this->project)->messages()->where('from_assistant', true)->sole()->body)->toBe(__('chat.assistant_busy'))
             ->and($brain->asked)->toBe(1);
@@ -446,9 +448,9 @@ describe('With the Assistant', function () {
     it('takes nothing from the day for deleting what needed no model', function () {
         config(['assistant.per_person_per_day' => 1]);
         $brain = thinkingBrain('Sure');
-        deleteMessage($this, $this->ana, $this->chat->post($this->conversation, $this->ana, 'Thanks'))->assertOk();
+        deleteMessage($this, $this->ana, $this->messages->post($this->conversation, $this->ana, 'Thanks'))->assertOk();
 
-        $this->chat->post($this->conversation, $this->ana, 'Where is the plan?');
+        $this->messages->post($this->conversation, $this->ana, 'Where is the plan?');
 
         expect($brain->asked)->toBe(1)
             ->and($this->conversation->messages()->where('from_assistant', true)->sole()->body)->toBe('Sure');
@@ -456,7 +458,7 @@ describe('With the Assistant', function () {
 
     it('keeps a report already sent when its question goes, and nothing of the conversation', function () {
         Queue::fake([AnswerInChat::class]);
-        $question = $this->chat->post($this->conversation, $this->ana, 'The plan does not open on my phone');
+        $question = $this->messages->post($this->conversation, $this->ana, 'The plan does not open on my phone');
         $answer = app(Assistant::class)->say($this->conversation, 'I can tell the team', [
             ['type' => 'report', 'label' => 'Send', 'message' => 'The plan does not open'],
         ]);
@@ -470,7 +472,7 @@ describe('With the Assistant', function () {
 
     it('stops being possible after an hour, for the question and its answer', function () {
         thinkingBrain('Sure');
-        $question = $this->chat->post($this->conversation, $this->ana, 'Where is the plan?');
+        $question = $this->messages->post($this->conversation, $this->ana, 'Where is the plan?');
 
         $this->travel(61)->minutes();
         deleteMessage($this, $this->ana, $question)->assertStatus(409);
@@ -481,8 +483,8 @@ describe('With the Assistant', function () {
     it('works the same outside any project: deleted, never edited', function () {
         thinkingBrain('Sure');
         $luz = aUser(['firstname' => 'Luz']);
-        $own = $this->chat->assistantFor($luz);
-        $question = $this->chat->post($own, $luz, 'How do I join?');
+        $own = $this->conversations->assistantFor($luz);
+        $question = $this->messages->post($own, $luz, 'How do I join?');
 
         $this->as($luz)->putJson(route('account.chat.messages.update', $question), ['body' => 'Changed'])->assertForbidden();
         $this->as($luz)->deleteJson(route('account.chat.messages.destroy', $question))->assertOk();

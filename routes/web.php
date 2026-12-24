@@ -140,15 +140,10 @@ Route::middleware(['module:accounts', 'auth', 'verified'])->group(function () {
         ->name('password.link');
 
     /** The chat outside any project: someone's own conversation with the Assistant */
-    Route::prefix('chat')->name('account.chat.')->controller(AccountChatController::class)->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::get('panel', 'panel')->name('panel');
-        Route::post('welcomed', 'welcomed')->name('welcomed');
-        Route::put('{conversation}/pin', 'pin')->name('pin');
-        Route::post('{conversation}/messages', 'send')->middleware('throttle:120,1')->name('send');
-        Route::put('messages/{message}', 'updateMessage')->middleware('throttle:120,1')->name('messages.update');
-        Route::delete('messages/{message}', 'destroyMessage')->name('messages.destroy');
-        Route::post('messages/{message}/report', 'report')->middleware('throttle:10,1')->name('report');
+    Route::prefix('chat')->name('account.chat.')->group(function () {
+        Route::get('/', [AccountChatController::class, 'index'])->name('index');
+        Route::get('panel', [AccountChatController::class, 'panel'])->name('panel');
+        Route::group([], base_path('routes/chat.php'));
     });
 
     /** Notifications */
@@ -233,16 +228,11 @@ Route::middleware(['module:accounts', 'auth', 'verified'])->group(function () {
                     Route::get('chat', [Member\ChatController::class, 'index'])->name('chat.index');
                     Route::post('chat', [Member\ChatController::class, 'store'])->middleware('throttle:30,1')->name('chat.store');
                     Route::get('chat/panel', [Member\ChatController::class, 'panel'])->name('chat.panel');
-                    Route::post('chat/welcomed', [Member\ChatController::class, 'welcomed'])->name('chat.welcomed');
                     Route::get('chat/{conversation}', [Member\ChatController::class, 'show'])->name('chat.show');
                     Route::put('chat/{conversation}', [Member\ChatController::class, 'update'])->name('chat.update');
-                    Route::put('chat/{conversation}/pin', [Member\ChatController::class, 'pin'])->name('chat.pin');
                     Route::delete('chat/{conversation}', [Member\ChatController::class, 'leave'])->name('chat.leave');
-                    Route::post('chat/{conversation}/messages', [Member\ChatController::class, 'send'])->middleware('throttle:120,1')->name('chat.send');
-                    Route::put('chat/messages/{message}', [Member\ChatController::class, 'updateMessage'])->middleware('throttle:120,1')->name('chat.messages.update');
-                    Route::delete('chat/messages/{message}', [Member\ChatController::class, 'destroyMessage'])->name('chat.messages.destroy');
-                    Route::post('chat/messages/{message}/report', [Member\ChatController::class, 'report'])->middleware('throttle:10,1')->name('chat.report');
                     Route::post('chat/admin', [Member\ChatController::class, 'writeToAdmin'])->middleware('throttle:30,1')->name('chat.admin');
+                    Route::prefix('chat')->name('chat.')->group(base_path('routes/chat.php'));
                 });
 
                 /** The forum: topics, each a conversation */

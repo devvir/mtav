@@ -7,7 +7,7 @@ use App\Models\Conversation;
 use App\Models\Media;
 use App\Models\Project;
 use App\Models\User;
-use App\Services\ChatService;
+use App\Services\ConversationService;
 
 /** A project as its pages' frame shows it to someone: its state, their part in it, what they may do */
 class ProjectProps
@@ -39,7 +39,7 @@ class ProjectProps
             // The conversations with something new for them (the chat's place says so)
             'unread_messages' => $inChat ? Conversation::of($user, $project)->unreadBy($user)->count() : null,
             // Someone's first arrival: the Assistant's conversation, that opens to greet them
-            'welcome' => $inChat && $project->hasFeature(ProjectFeature::ASSISTANT) && ChatService::welcomes($user)
+            'welcome' => $inChat && $project->hasFeature(ProjectFeature::ASSISTANT) && ConversationService::welcomes($user)
                 ? Conversation::of($user, $project)->where('is_assistant', true)->value('id')
                 : null,
             'can' => [

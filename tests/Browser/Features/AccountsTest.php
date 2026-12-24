@@ -3,7 +3,8 @@
 use App\Models\User;
 use App\Notifications\ResetPasswordNotification;
 use App\Notifications\VerifyEmailNotification;
-use App\Services\ChatService;
+use App\Services\ConversationService;
+use App\Services\MessageService;
 use Illuminate\Support\Facades\Notification;
 
 /**
@@ -282,8 +283,9 @@ it('leaves the next person nothing of the last one in the tab', function () {
     $ana = aMemberOf(aFamily($project), ['firstname' => 'Ana', 'lastname' => 'Pérez']);
     $beto = aMemberOf(aFamily($project), ['firstname' => 'Beto', 'lastname' => 'Silva']);
     $carla = aMemberOf(aFamily($project), ['firstname' => 'Carla', 'lastname' => 'Díaz']);
-    $chat = app(ChatService::class);
-    $chat->post($chat->start($project, $ana, [$carla->id]), $ana, 'Solo para Carla');
+    $conversations = app(ConversationService::class);
+    $messages = app(MessageService::class);
+    $messages->post($conversations->start($project, $ana, [$carla->id]), $ana, 'Solo para Carla');
     $this->as($ana);
 
     $page = visit(route('projects.show', $project))

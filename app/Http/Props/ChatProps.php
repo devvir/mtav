@@ -5,7 +5,7 @@ namespace App\Http\Props;
 use App\Models\Conversation;
 use App\Models\Project;
 use App\Models\User;
-use App\Services\ChatService;
+use App\Services\ConversationService;
 use Illuminate\Http\Request;
 
 /**
@@ -22,7 +22,7 @@ class ChatProps
 
     private ?Project $framing = null;
 
-    public function __construct(private Request $request, private ProjectProps $projects, private ChatService $chat)
+    public function __construct(private Request $request, private ProjectProps $projects, private ConversationService $conversations)
     {
     }
 
@@ -51,7 +51,7 @@ class ChatProps
 
         return [
             'unread'  => Conversation::of($user, null)->unreadBy($user)->count(),
-            'welcome' => ChatService::welcomes($user) ? $this->chat->assistantFor($user)->id : null,
+            'welcome' => ConversationService::welcomes($user) ? $this->conversations->assistantFor($user)->id : null,
         ];
     }
 

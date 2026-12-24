@@ -23,8 +23,7 @@ class ResolveProject
 
     public function handle(Request $request, Closure $next): Response
     {
-        /** @var Project $project */
-        $project = $request->route('project');
+        $project = $this->project($request);
 
         abort_unless($request->user()?->canAccess($project), Response::HTTP_NOT_FOUND);
 
@@ -37,5 +36,21 @@ class ResolveProject
         }
 
         return $next($request);
+    }
+
+    /**
+     * Bound by the route's action; one that does not ask for it (what the chat does alike in a
+     * project and outside any, Chat\ChatActionsController) gets it here, by its id
+     */
+    private function project(Request $request): Project
+    {
+        $project = $request->route('project');
+
+        if (! $project instanceof Project) {
+            $project = Project::findOrFail($project);
+            $request->route()->setParameter('project', $project);
+        }
+
+        return $project;
     }
 }

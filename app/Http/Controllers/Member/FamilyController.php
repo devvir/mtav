@@ -2,18 +2,15 @@
 
 namespace App\Http\Controllers\Member;
 
-use App\Enums\NotificationType;
 use App\Http\Controllers\Controller;
+use App\Http\Props\OwnFamilyPageProps;
 use App\Http\Requests\FamilyRequest;
 use App\Http\Resources\FamilyResource;
 use App\Http\Resources\UnitTypeResource;
 use App\Models\Family;
-use App\Models\FamilyJoinRequest;
 use App\Models\Project;
-use App\Models\User;
 use App\Services\ArchiveService;
 use App\Services\FamilyService;
-use App\Services\NotificationService;
 use App\Services\PeopleSearch;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,10 +19,6 @@ use Inertia\Response;
 class FamilyController extends Controller
 {
     use Concerns\ShowsDetails;
-
-    public function __construct(private NotificationService $notifications)
-    {
-    }
 
     public function index(Request $request, Project $project, ArchiveService $archive): Response
     {
@@ -59,36 +52,11 @@ class FamilyController extends Controller
 
     /**
      * Finding one's family, or starting it: not joined yet (let in without guests it comes
-     * first: ResolveProject brings them here), or joined in the wrong one. Names only: nobody's contact
-     * details, to someone who may not belong here.
+     * first: ResolveProject brings them here), or joined in the wrong one.
      */
-    public function create(Request $request, Project $project): Response
+    public function create(Request $request, Project $project, OwnFamilyPageProps $page): Response
     {
-        $user = $request->user();
-        $own = $user->familyIn($project);
-        $asked = FamilyJoinRequest::where('user_id', $user->id)->where('project_id', $project->id)->get();
-
-        return inertia('Member/OwnFamily', [
-            'types' => $user->can('createOwnFamily', $project)
-                ? $project->unitTypes()->alphabetically()->get(['id', 'name'])
-                : null,
-            'families' => $project->families()->with('unitType:id,name', 'members:id,firstname,lastname')->alphabetically()->get()
-                ->reject(fn (Family $family) => $family->is($own))
-                ->values()
-                ->map(fn (Family $family) => [
-                    'id'        => $family->id,
-                    'name'      => $family->name,
-                    'unit_type' => $family->unitType?->name,
-                    'people'    => $family->members->map(fn (User $person) => $person->name),
-                    'request'   => $asked->firstWhere('family_id', $family->id)?->only('id', 'declined_at'),
-                ]),
-            'own' => $own ? [
-                'name'  => $own->name,
-                'alone' => $own->memberships()->count() === 1,
-            ] : null,
-            'can_leave_family' => (bool) $own && ($project->allows_guests || $user->membershipIn($project)->is_admin),
-            'locked'           => $project->lotteryLocked(),
-        ]);
+        return inertia('Member/OwnFamily', $page->of($project, $request->user()));
     }
 
     /** Out of their family, staying in the project: where guests are welcome, and for admins */
@@ -104,10 +72,7 @@ class FamilyController extends Controller
     {
         $this->authorize('createOwnFamily', $project);
 
-        $user = $request->user();
-        $families->start($user, $project, $request->validated());
-
-        $this->notifications->bundle($project, NotificationType::FAMILIES_ADDED, 'families_added', $user, route('families.index', $project));
+        $families->start($request->user(), $project, $request->validated());
 
         return to_route('projects.show', $project)->with('success', __('flash.family_created'));
     }

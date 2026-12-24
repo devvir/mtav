@@ -8,7 +8,7 @@ use App\Models\FamilyJoinRequest;
 use App\Models\JoinRequest;
 use App\Models\Membership;
 use App\Models\User;
-use App\Services\ChatService;
+use App\Services\ConversationService;
 use App\Services\FamilyService;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -20,7 +20,7 @@ use LogicException;
  */
 class MembershipObserver
 {
-    public function __construct(private ChatService $chat, private FamilyService $families)
+    public function __construct(private ConversationService $conversations, private FamilyService $families)
     {
     }
 
@@ -58,7 +58,7 @@ class MembershipObserver
         JoinRequest::where('user_id', $membership->user_id)->where('project_id', $membership->project_id)->delete();
         $this->communityGroup($membership)?->participants()->syncWithoutDetaching([$membership->user_id => ['pinned_at' => now()]]);
         // Their own conversation with the Assistant there
-        $this->chat->assistantFor($membership->user()->firstOrFail(), $membership->project()->withTrashed()->firstOrFail());
+        $this->conversations->assistantFor($membership->user()->firstOrFail(), $membership->project()->withTrashed()->firstOrFail());
     }
 
     public function updated(Membership $membership): void

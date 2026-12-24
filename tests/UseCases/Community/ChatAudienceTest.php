@@ -3,7 +3,8 @@
 use App\Events\MessageChanged;
 use App\Events\MessageSent;
 use App\Services\AccountService;
-use App\Services\ChatService;
+use App\Services\ConversationService;
+use App\Services\MessageService;
 use App\Services\Push\PushSender;
 use Illuminate\Support\Facades\Event;
 
@@ -19,8 +20,9 @@ beforeEach(function () {
     $this->ana = aMemberOf(aFamily($this->project), ['firstname' => 'Ana']);
     $this->beto = aMemberOf(aFamily($this->project), ['firstname' => 'Beto']);
     $this->carla = aMemberOf(aFamily($this->project), ['firstname' => 'Carla']);
-    $this->chat = app(ChatService::class);
-    $this->group = $this->chat->start($this->project, $this->ana, [$this->beto->id, $this->carla->id], 'Roof');
+    $this->conversations = app(ConversationService::class);
+    $this->messages = app(MessageService::class);
+    $this->group = $this->conversations->start($this->project, $this->ana, [$this->beto->id, $this->carla->id], 'Roof');
 
     $this->pushed = new class () implements PushSender {
         public array $to = [];
@@ -46,7 +48,7 @@ function reachedBy($test, string $body): array
 {
     Event::fake([MessageSent::class]);
     // Its devices too: the queue delivers at once here
-    $test->chat->post($test->group, $test->ana, $body);
+    $test->messages->post($test->group, $test->ana, $body);
 
     $channels = [];
     Event::assertDispatched(MessageSent::class, function (MessageSent $event) use (&$channels) {
@@ -86,12 +88,12 @@ it('reaches no blocked account, whose devices are forgotten', function () {
 });
 
 it('tells nobody who left of a message edited or deleted', function () {
-    $message = $this->chat->post($this->group, $this->ana, 'Hello');
+    $message = $this->messages->post($this->group, $this->ana, 'Hello');
     $this->carla->memberships()->where('project_id', $this->project->id)->first()->delete();
     Event::fake([MessageChanged::class]);
 
-    $this->chat->edit($message, 'Hello, all');
-    $this->chat->remove($message);
+    $this->messages->edit($message, 'Hello, all');
+    $this->messages->remove($message);
 
     Event::assertDispatchedTimes(MessageChanged::class, 2);
     Event::assertDispatched(MessageChanged::class, fn (MessageChanged $event) => ! in_array("private-users.{$this->carla->id}", collect($event->broadcastOn())->map->name->all(), true));
@@ -99,7 +101,7 @@ it('tells nobody who left of a message edited or deleted', function () {
 
 it('lets whoever left read nothing new', function () {
     $this->carla->memberships()->where('project_id', $this->project->id)->first()->delete();
-    $this->chat->post($this->group, $this->ana, 'After Carla left');
+    $this->messages->post($this->group, $this->ana, 'After Carla left');
 
     expect($this->as($this->carla->fresh(), $this->project)->getJson(route('chat.panel', ['conversation' => $this->group->id])))->toBeDenied();
 });

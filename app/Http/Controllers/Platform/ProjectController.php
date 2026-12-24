@@ -81,11 +81,7 @@ class ProjectController extends Controller
     {
         $request->validate(['confirmation' => ['required', Rule::in([$project->name])]]);
 
-        $project->holdingLottery(function () use ($project, $projects) {
-            // The run would end with no project to tell
-            $project->ensureLotteryNotRunning();
-            $projects->purge($project);
-        });
+        $projects->purge($project);
 
         return to_route('admin.projects.index', $project->trashed() ? ['show' => 'archived'] : [])
             ->with('success', __('flash.project_purged', ['project' => $project->name]));

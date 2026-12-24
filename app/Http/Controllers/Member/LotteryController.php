@@ -2,12 +2,8 @@
 
 namespace App\Http\Controllers\Member;
 
-use App\Enums\LotteryRunStatus;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\EventResource;
-use App\Http\Resources\LotteryRunResource;
-use App\Http\Resources\PlanResource;
-use App\Http\Resources\UnitResource;
+use App\Http\Props\LotteryPageProps;
 use App\Models\Family;
 use App\Models\LotteryRun;
 use App\Models\Project;
@@ -16,14 +12,11 @@ use App\Services\Lottery\AuditArchive;
 use App\Services\Lottery\Exceptions\LotteryExecutionException;
 use App\Services\Lottery\PreferencesService;
 use App\Services\Lottery\RunRecord;
-use App\Services\ProjectService;
-use App\Services\Queue\Workers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
-use Inertia\Inertia;
 use Inertia\Response;
 
 /**
@@ -39,50 +32,9 @@ class LotteryController extends Controller
     {
     }
 
-    public function show(Request $request, Project $project): Response
+    public function show(Request $request, Project $project, LotteryPageProps $page): Response
     {
-        $user = $request->user();
-        $family = $user->familyIn($project);
-        $activeRun = $project->activeLotteryRun;
-        // Every run's record, for everyone (invalidations are public) and for admins' tools alike
-        $runs = LotteryRunResource::collection($project->lotteryRuns()->with('starter', 'invalidator')->latest('id')->get());
-
-        return inertia('Member/Lottery', [
-            'lottery' => EventResource::make($project->lottery),
-            'status'  => $activeRun?->status->value,
-            /** Whether the server can run it now (nothing works its queue: held, and said) */
-            'runnable' => Workers::running(),
-            /** A run under way: when it began and when it ends, for its progress */
-            'pace' => $activeRun?->status === LotteryRunStatus::RUNNING
-                ? ['started_at' => $activeRun->started_at, 'reveal_at' => $activeRun->reveal_at]
-                : null,
-            'runs' => $runs,
-            /** Families see only their own ranking */
-            'family' => $family ? [
-                'id'           => $family->id,
-                'name'         => $family->name,
-                'unit_type'    => $family->unitType->name,
-                'unit_type_id' => $family->unit_type_id,
-            ] : null,
-            /** Where the family's possible units are: after the page, it is not needed to rank */
-            'plan'    => Inertia::defer(fn () => PlanResource::make($project->plan->load('items.unit.family'))),
-            'ranking' => $family ? UnitResource::collection($this->preferences->ranking($family)) : null,
-            /** Once decided, everyone sees which unit each family received */
-            'assignment' => $activeRun?->status === LotteryRunStatus::COMPLETED
-                ? Family::tellingApart($project->families()->with('unit:id,family_id,identifier')->alphabetically()->get()
-                    ->map(fn ($f) => ['id' => $f->id, 'name' => $f->name, 'unit' => $f->unit?->only('id', 'identifier')]))
-                : null,
-            'canRank' => $user->can('rankUnits', $project) && ! $activeRun,
-            'setup'   => Inertia::defer(fn () => app(ProjectService::class)->setupChecklist($project)),
-            // Admins run it from here: its readiness, every run's record
-            'admin' => $user->can('update', $project) ? [
-                // Waiting for someone invited: whether to run with them is for the admin to decide
-                'families_without_people' => $project->families()->doesntHave('memberships')->alphabetically()->pluck('name'),
-                'readiness'               => $project->unitTypes()->withCount('units', 'families')->alphabetically()->get()
-                    ->map(fn ($type) => $type->only('id', 'name', 'units_count', 'families_count')),
-                'runs' => $runs,
-            ] : null,
-        ]);
+        return inertia('Member/Lottery', $page->of($project, $request->user()));
     }
 
     /**

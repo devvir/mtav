@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Member;
 
 use App\Enums\MediaCategory;
-use App\Enums\NotificationType;
 use App\Enums\ProjectFeature;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MediaRequest;
@@ -12,7 +11,6 @@ use App\Models\Media;
 use App\Models\Project;
 use App\Services\ArchiveService;
 use App\Services\MediaService;
-use App\Services\NotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Response;
@@ -23,7 +21,7 @@ use Inertia\Response;
  */
 class MediaController extends Controller
 {
-    public function __construct(private MediaService $media, private NotificationService $notifications)
+    public function __construct(private MediaService $media)
     {
     }
 
@@ -80,7 +78,7 @@ class MediaController extends Controller
         $this->authorize('create', [Media::class, $project]);
 
         $stored = $this->media->store($project, $request->user(), $request->file('files'), $request->validated('description'));
-        $this->notifications->bundle($project, NotificationType::FILES_ADDED, 'files_added', $request->user(), route('media.index', count($stored) === 1 ? $this->tab($stored[0]) + ['project' => $project->id] : $project), count($stored));
+
         return to_route('media.index', count($stored) === 1 ? $this->tab($stored[0]) : [])
             ->with('success', trans_choice('flash.media_uploaded', count($stored), ['count' => count($stored)]));
     }

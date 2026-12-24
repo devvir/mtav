@@ -36,11 +36,7 @@ class SettingsController extends Controller
         $request->validate(['confirmation' => ['required', Rule::in([$project->name])]]);
 
         // Archived or deleted for good, it is gone for them either way
-        $project->holdingLottery(function () use ($project, $projects, $request) {
-            // The run would end with no project to tell
-            $project->ensureLotteryNotRunning();
-            $projects->remove($project, $request->user());
-        });
+        $projects->remove($project, $request->user());
 
         return to_route('projects.index')->with('success', __('flash.project_deleted'));
     }

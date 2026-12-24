@@ -7,7 +7,7 @@ use App\Models\Message;
 use App\Models\Project;
 use App\Models\Report;
 use App\Models\User;
-use App\Services\ChatService;
+use App\Services\MessageService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Localizable;
@@ -34,7 +34,7 @@ class Assistant
     /** Questions taken back that the day's messages still count: one person's (…<day>.<id>) and everyone's (…<day>) */
     private const TAKEN_BACK = 'assistant.taken_back.';
 
-    public function __construct(private Brain $brain, private Prompt $prompt, private Places $places, private ReadyAnswers $ready, private ChatService $chat)
+    public function __construct(private Brain $brain, private Prompt $prompt, private Places $places, private ReadyAnswers $ready, private MessageService $messages)
     {
     }
 
@@ -60,7 +60,7 @@ class Assistant
      */
     public function say(Conversation $conversation, string $text, array $actions = [], ?Message $answering = null): ?Message
     {
-        return $this->chat->post($conversation, null, $text, $actions ? ['actions' => $actions] : null, $answering);
+        return $this->messages->post($conversation, null, $text, $actions ? ['actions' => $actions] : null, $answering);
     }
 
     /**

@@ -74,6 +74,21 @@ class MembershipService
     }
 
     /**
+     * Someone leaving the project themselves.
+     *
+     * @throws ValidationException when a run is being solved, or they are its only admin
+     */
+    public function leave(Project $project, User $person): void
+    {
+        $membership = $person->membershipIn($project);
+
+        $project->holdingLottery(function () use ($project, $person, $membership) {
+            $project->ensureLotteryNotRunning();
+            $project->keepingAnAdmin($person, 'membership', fn () => $membership->delete());
+        });
+    }
+
+    /**
      * An admin giving the role up. They stay as they were otherwise: in their family, or as a
      * guest where the project has them; with neither, giving the role up is leaving the
      * project, which they say they mean (`$leaving`).

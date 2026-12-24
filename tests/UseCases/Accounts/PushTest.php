@@ -4,7 +4,8 @@ use App\Enums\NotificationTarget;
 use App\Enums\NotificationType;
 use App\Models\Notification;
 use App\Models\PushSubscription;
-use App\Services\ChatService;
+use App\Services\ConversationService;
+use App\Services\MessageService;
 use App\Services\NotificationService;
 use App\Services\Push\PushSender;
 use App\Services\Push\PushService;
@@ -194,8 +195,9 @@ describe('A chat message\'s title on a device', function () {
     });
 
     $writes = function (array $people, ?string $title = null) {
-        $chat = app(ChatService::class);
-        $chat->post($chat->start($this->project, $this->writer, $people, $title), $this->writer, 'Hello');
+        $conversations = app(ConversationService::class);
+        $messages = app(MessageService::class);
+        $messages->post($conversations->start($this->project, $this->writer, $people, $title), $this->writer, 'Hello');
 
         return collect($this->sender->sent)->firstWhere('endpoint', 'https://fcm.googleapis.com/reader')['title'];
     };
@@ -209,10 +211,11 @@ describe('A chat message\'s title on a device', function () {
     });
 
     it('ends on who wrote in a group of just the two of them, with no separator left over', function () use ($writes) {
-        $chat = app(ChatService::class);
-        $group = $chat->start($this->project, $this->writer, [$this->reader->id, $this->third->id]);
-        $chat->leave($group, $this->third);
-        $chat->post($group, $this->writer, 'Hello');
+        $conversations = app(ConversationService::class);
+        $messages = app(MessageService::class);
+        $group = $conversations->start($this->project, $this->writer, [$this->reader->id, $this->third->id]);
+        $conversations->leave($group, $this->third);
+        $messages->post($group, $this->writer, 'Hello');
 
         expect(collect($this->sender->sent)->firstWhere('endpoint', 'https://fcm.googleapis.com/reader')['title'])->toBe($this->writer->name);
     });
@@ -274,8 +277,8 @@ describe('A device in trouble', function () {
         allowDevice($this, $other, 'https://fcm.googleapis.com/other');
         $sender = senderThrowingFor($bad->endpoint);
 
-        app(ChatService::class)->post(
-            app(ChatService::class)->start($this->project, $this->admin, [$this->member->id, $other->id]),
+        app(MessageService::class)->post(
+            app(ConversationService::class)->start($this->project, $this->admin, [$this->member->id, $other->id]),
             $this->admin,
             'Hello',
         );

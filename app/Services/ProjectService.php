@@ -14,6 +14,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class ProjectService
 {
@@ -112,24 +113,30 @@ class ProjectService
     /**
      * Its admins delete it: archived when it has a history (kept for audits, gone for
      * everyone but superadmins), else deleted for good. Whether it was archived.
+     *
+     * @throws ValidationException when a run is being solved: it would end with no project to tell
      */
     public function remove(Project $project, User $by): bool
     {
-        // Unapproved, it still counts for a while towards the projects its creator may start
-        if (! $project->isApproved() && $project->created_by) {
-            RateLimiter::hit(self::removedBy($project->created_by), config('limits.removed_projects_count_hours') * 3600);
-        }
+        return $project->holdingLottery(function () use ($project, $by) {
+            $project->ensureLotteryNotRunning();
 
-        if (! $project->hasHistory()) {
-            $this->purge($project);
+            // Unapproved, it still counts for a while towards the projects its creator may start
+            if (! $project->isApproved() && $project->created_by) {
+                RateLimiter::hit(self::removedBy($project->created_by), config('limits.removed_projects_count_hours') * 3600);
+            }
 
-            return false;
-        }
+            if (! $project->hasHistory()) {
+                $this->erase($project);
 
-        $project->forceFill(['archived_by' => $by->id])->save();
-        $project->delete();
+                return false;
+            }
 
-        return true;
+            $project->forceFill(['archived_by' => $by->id])->save();
+            $project->delete();
+
+            return true;
+        });
     }
 
     /** What counts the projects someone started and deleted lately (see ProjectPolicy::create) */
@@ -145,18 +152,17 @@ class ProjectService
         $project->restore();
     }
 
-    /** Deleted for good: everything in it, its files and its notifications */
+    /**
+     * Deleted for good: everything in it, its files and its notifications.
+     *
+     * @throws ValidationException when a run is being solved: it would end with no project to tell
+     */
     public function purge(Project $project): void
     {
-        DB::transaction(function () use ($project) {
-            Notification::where('target', NotificationTarget::PROJECT)->where('target_id', $project->id)->delete();
-            // A unit type refuses to go while a unit or family holds it: these first, archived or not
-            DB::table('units')->where('project_id', $project->id)->delete();
-            DB::table('families')->where('project_id', $project->id)->delete();
-            $project->forceDelete();
+        $project->holdingLottery(function () use ($project) {
+            $project->ensureLotteryNotRunning();
+            $this->erase($project);
         });
-        // Once it is gone for good: a deletion taken back keeps its files
-        DB::afterCommit(fn () => Storage::disk(Media::DISK)->deleteDirectory("projects/{$project->id}"));
     }
 
     /**
@@ -174,5 +180,18 @@ class ProjectService
             'scheduled' => (bool) $project->lottery->start_date,
             'lottery'   => $project->activeLotteryRun?->status === LotteryRunStatus::COMPLETED,
         ];
+    }
+
+    private function erase(Project $project): void
+    {
+        DB::transaction(function () use ($project) {
+            Notification::where('target', NotificationTarget::PROJECT)->where('target_id', $project->id)->delete();
+            // A unit type refuses to go while a unit or family holds it: these first, archived or not
+            DB::table('units')->where('project_id', $project->id)->delete();
+            DB::table('families')->where('project_id', $project->id)->delete();
+            $project->forceDelete();
+        });
+        // Once it is gone for good: a deletion taken back keeps its files
+        DB::afterCommit(fn () => Storage::disk(Media::DISK)->deleteDirectory("projects/{$project->id}"));
     }
 }

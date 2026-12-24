@@ -4,7 +4,7 @@ use App\Events\MessageChanged;
 use App\Events\MessageSent;
 use App\Models\Conversation;
 use App\Models\Message;
-use App\Services\ChatService;
+use App\Services\ConversationService;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -137,7 +137,7 @@ it('lets those in a group rename it, add people, and leave it; one on one stays 
 describe('A group with no name of its own', function () {
     beforeEach(function () {
         $this->dora = aMemberOf(aFamily($this->project), ['firstname' => 'Dora']);
-        $this->group = app(ChatService::class)->start($this->project, $this->ana, [$this->beto->id, $this->carla->id]);
+        $this->group = app(ConversationService::class)->start($this->project, $this->ana, [$this->beto->id, $this->carla->id]);
         $this->update = fn (array $data) => $this->as($this->ana, $this->project)->putJson(route('chat.update', $this->group), $data);
     });
 
@@ -176,7 +176,7 @@ describe('A group with no name of its own', function () {
     });
 
     it('changes nothing when someone added is refused', function () {
-        app(ChatService::class)->start($this->project, $this->dora, [$this->beto->id, $this->carla->id]);
+        app(ConversationService::class)->start($this->project, $this->dora, [$this->beto->id, $this->carla->id]);
         config(['limits.chat_groups_per_person' => 1]);
 
         ($this->update)(['title' => 'Roof', 'people' => [$this->dora->id]])->assertUnprocessable();
@@ -237,11 +237,11 @@ it('takes the double of a conversation being started as the same one, whoever ca
         static $once = false;
         if (! $once && str_starts_with($query->sql, 'select') && str_contains($query->sql, '`pair`')) {
             $once = true;
-            app(ChatService::class)->start($this->project, $this->beto, [$this->ana->id]);
+            app(ConversationService::class)->start($this->project, $this->beto, [$this->ana->id]);
         }
     });
 
-    $conversation = app(ChatService::class)->start($this->project, $this->ana, [$this->beto->id]);
+    $conversation = app(ConversationService::class)->start($this->project, $this->ana, [$this->beto->id]);
 
     expect($conversation->created_by)->toBe($this->beto->id)
         ->and(Conversation::where('pair', $conversation->pair)->count())->toBe(1)
@@ -320,7 +320,7 @@ describe('The Community group', function () {
         $sender->shouldNotReceive('send');
         app()->instance(App\Services\Push\PushSender::class, $sender);
 
-        $message = app(App\Services\ChatService::class)->post($community($project), $author, 'Hello everyone');
+        $message = app(App\Services\MessageService::class)->post($community($project), $author, 'Hello everyone');
         app(App\Services\Push\PushService::class)->deliverMessage($message);
     });
 });
@@ -330,11 +330,11 @@ describe('The window', function () {
         $this->windowed = aProject();
         $this->one = aMemberOf(aFamily($this->windowed));
         $this->two = aMemberOf(aFamily($this->windowed));
-        $this->pair = app(App\Services\ChatService::class)->start($this->windowed, $this->one, [$this->two->id]);
+        $this->pair = app(App\Services\ConversationService::class)->start($this->windowed, $this->one, [$this->two->id]);
     });
 
     it('gets the list, and a conversation it opens, marking it read', function () {
-        app(App\Services\ChatService::class)->post($this->pair, $this->one, 'Hola');
+        app(App\Services\MessageService::class)->post($this->pair, $this->one, 'Hola');
 
         $list = $this->as($this->two, $this->windowed)->getJson(route('chat.panel'))->assertOk();
         expect($list->json('conversation'))->toBeNull()
@@ -384,13 +384,13 @@ describe('Groups', function () {
         $this->one = aMemberOf(aFamily($this->crowded));
         $this->two = aMemberOf(aFamily($this->crowded));
         $this->three = aMemberOf(aFamily($this->crowded));
-        $this->service = app(App\Services\ChatService::class);
+        $this->conversations = app(App\Services\ConversationService::class);
         config(['limits.chat_groups_per_person' => 2]);
     });
 
     it('are not started past the limit: they say to leave one', function () {
         foreach (['A', 'B'] as $name) {
-            $this->service->start($this->crowded, $this->one, [$this->two->id, $this->three->id], $name);
+            $this->conversations->start($this->crowded, $this->one, [$this->two->id, $this->three->id], $name);
         }
 
         $this->as($this->one, $this->crowded)->postJson(route('chat.store'), ['people' => [$this->two->id, $this->three->id], 'title' => 'C'])
@@ -401,9 +401,9 @@ describe('Groups', function () {
     it('take nobody already in as many as there can be', function () {
         $four = aMemberOf(aFamily($this->crowded));
         foreach (['A', 'B'] as $name) {
-            $this->service->start($this->crowded, $this->two, [$this->three->id, $four->id], $name);
+            $this->conversations->start($this->crowded, $this->two, [$this->three->id, $four->id], $name);
         }
-        $mine = $this->service->start($this->crowded, $this->one, [aMemberOf(aFamily($this->crowded))->id, aMemberOf(aFamily($this->crowded))->id], 'Mine');
+        $mine = $this->conversations->start($this->crowded, $this->one, [aMemberOf(aFamily($this->crowded))->id, aMemberOf(aFamily($this->crowded))->id], 'Mine');
 
         $this->as($this->one, $this->crowded)->putJson(route('chat.update', $mine), ['title' => 'Mine', 'people' => [$this->two->id]])
             ->assertUnprocessable();
@@ -411,25 +411,25 @@ describe('Groups', function () {
     });
 
     it('leave Community out of the count, and one-on-one chats too', function () {
-        $this->service->start($this->crowded, $this->one, [$this->two->id]);
-        $this->service->start($this->crowded, $this->one, [$this->three->id]);
+        $this->conversations->start($this->crowded, $this->one, [$this->two->id]);
+        $this->conversations->start($this->crowded, $this->one, [$this->three->id]);
         foreach (['A', 'B'] as $name) {
-            $this->service->start($this->crowded, $this->one, [$this->two->id, $this->three->id], $name);
+            $this->conversations->start($this->crowded, $this->one, [$this->two->id, $this->three->id], $name);
         }
 
         expect(Conversation::where('project_id', $this->crowded->id)->where('title', 'B')->exists())->toBeTrue();
     });
 
     it('stay with one person left, who may bring others in, and go with the last', function () {
-        $group = $this->service->start($this->crowded, $this->one, [$this->two->id, $this->three->id], 'Few');
+        $group = $this->conversations->start($this->crowded, $this->one, [$this->two->id, $this->three->id], 'Few');
 
-        $this->service->leave($group, $this->one);
-        $this->service->leave($group, $this->two);
+        $this->conversations->leave($group, $this->one);
+        $this->conversations->leave($group, $this->two);
 
         expect(Conversation::find($group->id))->not->toBeNull()
             ->and($this->three->can('manageGroup', $group->fresh()))->toBeTrue();
 
-        $this->service->leave($group->fresh(), $this->three);
+        $this->conversations->leave($group->fresh(), $this->three);
 
         expect(Conversation::find($group->id))->toBeNull();
     });
@@ -440,7 +440,7 @@ describe('Pins', function () {
         $this->pinning = aProject();
         $this->one = aMemberOf(aFamily($this->pinning));
         $this->two = aMemberOf(aFamily($this->pinning));
-        $this->pair = app(App\Services\ChatService::class)->start($this->pinning, $this->one, [$this->two->id]);
+        $this->pair = app(App\Services\ConversationService::class)->start($this->pinning, $this->one, [$this->two->id]);
     });
 
     $listed = fn ($test, $user) => collect($test->as($user, $test->pinning)->getJson(route('chat.panel'))->json('conversations'));

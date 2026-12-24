@@ -14,7 +14,6 @@ use App\Notifications\InvitationNotification;
 use App\Notifications\JoinedNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -27,7 +26,7 @@ use Illuminate\Validation\ValidationException;
  */
 class InvitationService
 {
-    public function __construct(private NotificationService $notifications)
+    public function __construct(private NotificationService $notifications, private InvitationLimits $limits)
     {
     }
 
@@ -57,7 +56,7 @@ class InvitationService
             : null;
 
         // Limits first: a refused invitation brings no archived family back, empty
-        $joinsAtOnce || $this->ensureWithinLimits($project, $email);
+        $joinsAtOnce || $this->limits->ensureWithin($project, $email);
         $family && $this->ensureFamilyTakes($family, $email, $inviter);
 
         if ($joinsAtOnce) {
@@ -88,35 +87,12 @@ class InvitationService
             return $invitation;
         });
 
-        // What is sent counts, whatever becomes of it: replaced or revoked, it was mailed all the same
-        RateLimiter::hit(self::sentToday($project), 24 * 3600);
-        RateLimiter::hit(self::sentToAddress($project, $email), 3600);
+        $this->limits->count($project, $email);
 
         // Nothing else happens the moment it expires
         $family && DiscardFamilyIfEmpty::dispatch($family->id)->delay(now()->addDays(config('limits.invitation_days'))->addMinute());
 
-        // A support account's address is nobody's business: the invitation looks sent, and stays
-        // unanswered (no email, no notice; it can never be accepted)
-        $invitee = User::firstWhere('email', $email);
-        if ($invitee?->isSuperadmin()) {
-            return $invitation;
-        }
-
-        Notification::route('mail', $email)->notify(new InvitationNotification($invitation, $token));
-
-        // An account never confirmed may not be the address's owner: the email reaches them alone
-        if ($invitee?->hasVerifiedEmail()) {
-            $this->notifications->send(
-                NotificationTarget::PRIVATE,
-                NotificationType::INVITATION_RECEIVED,
-                title: 'notifications.invitation_received_title',
-                message: 'notifications.invitation_received_message',
-                params: ['name' => $inviter->name, 'project' => $project->name],
-                url: route('projects.index'),
-                trigger: $inviter,
-                targetId: $invitee->id,
-            );
-        }
+        $this->tellInvited($invitation->setRelation('project', $project), $token, $inviter);
 
         return $invitation;
     }
@@ -206,6 +182,35 @@ class InvitationService
     }
 
     /**
+     * The invitation by email, and in the app for an account whose address was confirmed (one
+     * never confirmed may not be the address's owner: the email reaches them alone). A support
+     * account's address is nobody's business: its invitation looks sent, and stays unanswered
+     * (no email, no notice; it can never be accepted).
+     */
+    private function tellInvited(Invitation $invitation, string $token, User $inviter): void
+    {
+        $invitee = User::firstWhere('email', $invitation->email);
+        if ($invitee?->isSuperadmin()) {
+            return;
+        }
+
+        Notification::route('mail', $invitation->email)->notify(new InvitationNotification($invitation, $token));
+
+        if ($invitee?->hasVerifiedEmail()) {
+            $this->notifications->send(
+                NotificationTarget::PRIVATE,
+                NotificationType::INVITATION_RECEIVED,
+                title: 'notifications.invitation_received_title',
+                message: 'notifications.invitation_received_message',
+                params: ['name' => $inviter->name, 'project' => $invitation->project->name],
+                url: route('projects.index'),
+                trigger: $inviter,
+                targetId: $invitee->id,
+            );
+        }
+    }
+
+    /**
      * A family's decline stands against admins too, and only its own members can lift it: one
      * inviting the person does. An archived family comes back with someone on the way.
      */
@@ -256,46 +261,5 @@ class InvitationService
         if ($alreadyIn) {
             throw ValidationException::withMessages(['email' => __('validation.already_in_project')]);
         }
-    }
-
-    /**
-     * Room for one more person, and mail within bounds. Someone already in the project, or on
-     * their way (asked again, or to more), adds nobody: only the others count against room.
-     * Invitations count as sent, so that resending or revoking never lets more mail go out.
-     */
-    private function ensureWithinLimits(Project $project, string $email): void
-    {
-        $maxMembers = $project->limit('members');
-        $perDay = $project->limit('invitations_per_day');
-        $perAddress = config('limits.invitations_per_address_per_hour');
-
-        if ($maxMembers !== null) {
-            $people = $project->memberships()->whereDoesntHaveRelation('user', 'email', $email)->count()
-                + $project->invitations()->pending()->where('email', '!=', $email)->count();
-            $alreadyCounted = $project->memberships()->whereRelation('user', 'email', $email)->exists()
-                || $project->invitations()->pending()->where('email', $email)->exists();
-
-            if (! $alreadyCounted && $people >= $maxMembers) {
-                throw ValidationException::withMessages(['email' => __('validation.limit_members', ['max' => $maxMembers])]);
-            }
-        }
-
-        if ($perDay !== null && RateLimiter::attempts(self::sentToday($project)) >= $perDay) {
-            throw ValidationException::withMessages(['email' => __('validation.limit_invitations', ['max' => $perDay])]);
-        }
-
-        if ($perAddress !== null && RateLimiter::attempts(self::sentToAddress($project, $email)) >= $perAddress) {
-            throw ValidationException::withMessages(['email' => __('validation.limit_invitations_address')]);
-        }
-    }
-
-    private static function sentToday(Project $project): string
-    {
-        return "invitations-sent:{$project->id}";
-    }
-
-    private static function sentToAddress(Project $project, string $email): string
-    {
-        return "invitations-sent:{$project->id}:" . sha1($email);
     }
 }
