@@ -5,7 +5,10 @@ import type { PlanModel } from './model';
 
 export type SaveStatus = 'saved' | 'unsaved' | 'saving' | 'failed';
 
-/** A save the server refused: said as it is (an empty message says nothing more), never sent again as it was */
+/**
+ * A save the server refused: said as it is (an empty message says nothing more), never sent
+ * again as it was (exported for its tests)
+ */
 export class SaveRefused extends Error {}
 
 /** How long after the last change the plan saves itself (changes made meanwhile go along) */

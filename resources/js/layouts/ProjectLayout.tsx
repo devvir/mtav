@@ -1,4 +1,5 @@
-import { AppShell, type NavEntry, type NavGroup } from '@/components/layout/AppShell';
+import { AppShell } from '@/components/layout/AppShell';
+import type { NavEntry, NavGroup } from '@/components/layout/Navigation';
 import { useCurrentPage } from '@/components/layout/page';
 import { keepPlaces } from '@/lib/offline';
 import { route, routeIs } from '@/lib/route';
@@ -132,7 +133,7 @@ export function projectPlaces(project: {
 }
 
 /** What only admins have: the project's settings (setting it up, invitations, the project) */
-export function adminPlaces(project: { id: number }): NavEntry[] {
+function adminPlaces(project: { id: number }): NavEntry[] {
   return [
     {
       label: _('Settings'),
@@ -157,7 +158,10 @@ export function projectNav(
 /** Once the page has settled: the background loading never competes with it */
 const KEEP_PLACES_AFTER_MS = 4000;
 
-/** The places kept on the device: a project's every place it has on, but its actions */
+/**
+ * The places kept on the device: a project's every place it has on, but its actions (exported
+ * for its tests)
+ */
 export const keptPlaces = (id: number, features?: Partial<ProjectFeatures>) =>
   projectPlaces({ id, features })
     .filter((item) => !item.action)

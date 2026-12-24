@@ -1,13 +1,13 @@
 import { around, PlanView } from '@/components/domain/PlanView';
 import { UnitForm } from '@/components/forms/UnitForm';
-import { confirm } from '@/lib/dialogs';
 import { route } from '@/lib/route';
 import { _ } from '@/lib/translations';
+import { useEditing } from '@/lib/useEditing';
+import { useRemoval } from '@/lib/useRemoval';
 import type { Plan, Unit, UnitType } from '@/types/models';
-import { Link, router } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import { Anchor, Button, Divider, Group, Text, Tooltip } from '@mantine/core';
 import { IconPencil, IconTrash } from '@tabler/icons-react';
-import { useState } from 'react';
 
 /** A unit: where it is, its type and who received it; admins edit or remove it */
 export function UnitDetails({
@@ -21,21 +21,16 @@ export function UnitDetails({
   /** The project's plan: the unit shows among its neighbours, when it is on it */
   plan?: Plan;
 }) {
-  const [editing, setEditing] = useState(false);
-  const remove = async () => {
-    if (
-      await confirm({
-        title: _('Remove unit {name}?', { name: unit.identifier }),
-        confirmLabel: _('Remove'),
-        danger: true,
-      })
-    )
-      router.delete(route('manage.units.destroy', unit.id));
-  };
+  const { editing, edit, done } = useEditing();
+  const removal = useRemoval();
+  const remove = () =>
+    void removal.remove(route('manage.units.destroy', unit.id), {
+      title: _('Remove unit {name}?', { name: unit.identifier }),
+      confirmLabel: _('Remove'),
+    });
 
   // Editing replaces the details in the same dialog (one dialog at a time)
-  if (editing && unitTypes)
-    return <UnitForm unit={unit} unitTypes={unitTypes} onDone={() => setEditing(false)} />;
+  if (editing && unitTypes) return <UnitForm unit={unit} unitTypes={unitTypes} onDone={done} />;
 
   return (
     <>
@@ -66,11 +61,7 @@ export function UnitDetails({
         <>
           <Divider my="lg" />
           <Group gap="sm" justify="flex-end">
-            <Button
-              variant="default"
-              leftSection={<IconPencil size={18} />}
-              onClick={() => setEditing(true)}
-            >
+            <Button variant="default" leftSection={<IconPencil size={18} />} onClick={edit}>
               {_('Edit')}
             </Button>
             <Tooltip label={_('A family received it')} disabled={!unit.family} withinPortal>

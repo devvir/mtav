@@ -13,6 +13,7 @@ const LANGUAGES = import.meta.glob<Words>('/lang/*.json', { import: 'default' })
 let locale = 'en';
 let words: Words = {};
 
+/** The language in use, with its words (exported for its tests; the app goes by loadLocale) */
 export function setLocale(next: string, dictionary: Words = {}) {
   locale = next.replace('-', '_');
   words = dictionary;

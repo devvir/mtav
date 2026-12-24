@@ -1,15 +1,14 @@
 import { DateTime } from '@/components/feedback/DateTime';
 import { EventForm } from '@/components/forms/EventForm';
 import { PersonAvatar } from '@/design';
-import { confirm } from '@/lib/dialogs';
 import { route } from '@/lib/route';
-import { useRsvp } from '@/lib/rsvp';
 import { _ } from '@/lib/translations';
+import { useEditing } from '@/lib/useEditing';
+import { useRemoval } from '@/lib/useRemoval';
+import { useRsvp } from '@/lib/useRsvp';
 import type { ProjectEvent } from '@/types/models';
-import { router } from '@inertiajs/react';
 import { Anchor, Badge, Button, Card, Divider, Group, Stack, Text, Title } from '@mantine/core';
 import { IconClock, IconMapPin, IconPencil, IconTrash, IconVideo } from '@tabler/icons-react';
-import { useState } from 'react';
 import { RsvpButtons } from './RsvpButtons';
 
 /**
@@ -17,21 +16,19 @@ import { RsvpButtons } from './RsvpButtons';
  * admins edit or cancel it.
  */
 export function EventDetails({ event }: { event: ProjectEvent }) {
-  const [editing, setEditing] = useState(false);
-  const cancel = async () => {
-    const ok = await confirm({
+  const { editing, edit, done } = useEditing();
+  const { remove } = useRemoval();
+  const cancel = () =>
+    void remove(route('manage.events.destroy', event.id), {
       title: _('Cancel {title}?', { title: event.title }),
       message: _('The event is removed for everyone.'),
       confirmLabel: _('Cancel the event'),
       cancelLabel: _('Keep it'),
-      danger: true,
     });
-    if (ok) router.delete(route('manage.events.destroy', event.id));
-  };
   const { attending, answer } = useRsvp(event);
 
   // Editing replaces the details in the same dialog (one dialog at a time)
-  if (editing) return <EventForm event={event} onDone={() => setEditing(false)} />;
+  if (editing) return <EventForm event={event} onDone={done} />;
 
   return (
     <>
@@ -105,11 +102,7 @@ export function EventDetails({ event }: { event: ProjectEvent }) {
         <>
           <Divider my="lg" />
           <Group gap="sm">
-            <Button
-              variant="default"
-              leftSection={<IconPencil size={18} />}
-              onClick={() => setEditing(true)}
-            >
+            <Button variant="default" leftSection={<IconPencil size={18} />} onClick={edit}>
               {_('Edit')}
             </Button>
             {event.can.delete ? (

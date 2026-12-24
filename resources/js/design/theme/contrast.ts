@@ -13,7 +13,7 @@ const toHex = (rgb: number[]) =>
   `#${rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')}`;
 
 /** A colour's relative luminance */
-export const luminance = (hex: string) => {
+const luminance = (hex: string) => {
   const [r, g, b] = channels(hex).map((v) => {
     const c = v / 255;
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;

@@ -1,4 +1,5 @@
-import { AppShell, type NavGroup } from '@/components/layout/AppShell';
+import { AppShell } from '@/components/layout/AppShell';
+import type { NavGroup } from '@/components/layout/Navigation';
 import { useCurrentPage } from '@/components/layout/page';
 import { route, routeIs } from '@/lib/route';
 import { _ } from '@/lib/translations';

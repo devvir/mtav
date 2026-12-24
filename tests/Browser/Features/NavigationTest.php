@@ -141,9 +141,9 @@ it('opens a family, a person or a unit over home, and leaves it there on closing
     ] as $card => $title) {
         visit(route('projects.show', $this->project))
             ->click($card)
-            ->assertSeeIn('[role="dialog"] .mantine-Modal-title', $title)
+            ->assertSeeIn('[role="dialog"] header h2', $title)
             ->assertPathIs(pathOf('projects.show', $this->project))
-            ->click('[role="dialog"] .mantine-Modal-close')
+            ->click('[role="dialog"] header [aria-label="Close"]')
             ->assertNotPresent('[role="dialog"]')
             ->assertPathIs(pathOf('projects.show', $this->project));
     }
@@ -268,7 +268,7 @@ it('names the deployment in the way back from a public document', function () {
 
 it('says a message once: going back to where it showed does not bring it again', function () {
     $this->as($this->member);
-    $toasts = '() => document.querySelectorAll(".mantine-Notification-root").length';
+    $toasts = '() => document.querySelectorAll("[data-toast]").length';
 
     $page = fakeClock(visit(route('profile.edit')))
         ->click(button('Save'))

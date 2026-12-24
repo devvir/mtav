@@ -1,7 +1,10 @@
 import { _ } from '@/lib/translations';
 import { layered } from './kinds';
 
-/** The floors a plan holds, as the server takes them: five basements, a hundred floors up */
+/**
+ * The floors a plan holds, as the server takes them: five basements, a hundred floors up (the
+ * lowest exported for its tests)
+ */
 export const LOWEST_FLOOR = -5;
 export const HIGHEST_FLOOR = 100;
 

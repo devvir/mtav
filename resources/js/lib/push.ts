@@ -70,7 +70,7 @@ const tell = (
     });
   });
 
-/** How long the worker, registered but still starting, is waited for */
+/** How long the worker, registered but still starting, is waited for (exported for its tests) */
 export const WORKER_READY_MS = 10000;
 
 /** The worker that shows them, once working; none if it never registered, or never starts */

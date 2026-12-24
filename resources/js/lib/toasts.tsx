@@ -47,5 +47,7 @@ export function toast({
       message
     ),
     autoClose: tone === 'error' ? false : title ? 8000 : 5000,
+    // What finds a toast on the page (its tests), whatever the library calls its parts
+    'data-toast': tone,
   });
 }

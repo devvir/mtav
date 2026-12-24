@@ -1,5 +1,5 @@
-import { useDetailsInAddress } from '@/lib/detailsInAddress';
 import { connection } from '@/lib/offline';
+import { useDetailsInAddress } from '@/lib/useDetailsInAddress';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { get, replace } = vi.hoisted(() => ({ get: vi.fn(), replace: vi.fn() }));

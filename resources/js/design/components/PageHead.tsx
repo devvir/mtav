@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react';
 
-/** A page's head: where it comes from, its title (and a help mark), a line on it, its actions */
-export function PageHeader({
+/**
+ * A page's head: where it comes from, its title (and a help mark), a line on it, its actions.
+ * Pages use the layout's PageHeader, which sets the browser's title and plays the page's tour
+ */
+export function PageHead({
   title,
   description,
   help,

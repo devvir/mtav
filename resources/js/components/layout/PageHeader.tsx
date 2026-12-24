@@ -1,4 +1,4 @@
-import { PageHeader as Header } from '@/design';
+import { PageHead } from '@/design';
 import { autoTour, hasTour } from '@/lib/tour';
 import { Head, Link } from '@inertiajs/react';
 import { Anchor } from '@mantine/core';
@@ -29,7 +29,7 @@ export function PageHeader({
   return (
     <>
       <Head title={title} />
-      <Header
+      <PageHead
         title={title}
         description={description}
         help={help}

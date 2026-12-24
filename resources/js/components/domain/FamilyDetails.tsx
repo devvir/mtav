@@ -4,6 +4,8 @@ import { FamilyMark, PersonAvatar } from '@/design';
 import { confirm } from '@/lib/dialogs';
 import { route } from '@/lib/route';
 import { _, _n } from '@/lib/translations';
+import { useEditing } from '@/lib/useEditing';
+import { useRemoval } from '@/lib/useRemoval';
 import type { Family, UnitType } from '@/types/models';
 import { Link, router, usePage } from '@inertiajs/react';
 import {
@@ -90,7 +92,8 @@ export function FamilyDetails({
   const project = usePage().props.project;
   const isOwn = project?.family?.id === family.id;
   const canInvite = isOwn || Boolean(project?.can.manage);
-  const [editing, setEditing] = useState(false);
+  const { editing, edit, done } = useEditing();
+  const removal = useRemoval();
   const [inviting, setInviting] = useState(false);
   /** Why it cannot be removed, if so */
   const notRemovable = family.unit
@@ -98,19 +101,16 @@ export function FamilyDetails({
     : family.members?.length
       ? _('It still has people: move or remove them first')
       : null;
-  const remove = async () => {
-    const ok = await confirm({
+  const remove = () =>
+    void removal.remove(route('manage.families.destroy', family.id), {
       title: _('Remove the {name} family?', { name: family.name }),
       message: _('Invitations waiting to be accepted are withdrawn. It stays archived.'),
       confirmLabel: _('Remove'),
-      danger: true,
     });
-    if (ok) router.delete(route('manage.families.destroy', family.id));
-  };
 
   // Editing replaces the details in the same dialog (one dialog at a time)
   if (editing && unitTypes)
-    return <FamilyForm family={family} unitTypes={unitTypes} onDone={() => setEditing(false)} />;
+    return <FamilyForm family={family} unitTypes={unitTypes} onDone={done} />;
   if (inviting) return <FamilyInvitationForm family={family} onDone={() => setInviting(false)} />;
 
   return (
@@ -166,11 +166,7 @@ export function FamilyDetails({
             ) : null}
             {unitTypes ? (
               <>
-                <Button
-                  variant="default"
-                  leftSection={<IconPencil size={18} />}
-                  onClick={() => setEditing(true)}
-                >
+                <Button variant="default" leftSection={<IconPencil size={18} />} onClick={edit}>
                   {_('Edit')}
                 </Button>
                 <Tooltip

@@ -9,7 +9,8 @@ import { confirm } from '@/lib/dialogs';
 import { useProjectChanges } from '@/lib/realtime';
 import { route } from '@/lib/route';
 import { _, _n, _nodes } from '@/lib/translations';
-import { Link, router, usePage } from '@inertiajs/react';
+import { useProject } from '@/lib/useProject';
+import { Link, router } from '@inertiajs/react';
 import { Button, Card, Collapse, Group, Progress, Stack, Text } from '@mantine/core';
 import { IconGauge, IconLayoutGrid, IconUsers, IconUsersGroup } from '@tabler/icons-react';
 import { useState } from 'react';
@@ -28,7 +29,7 @@ interface Props {
 }
 
 export default function Overview({ counts, checklist, approval }: Props) {
-  const project = usePage().props.project!;
+  const project = useProject();
 
   useProjectChanges({
     unit_types: ['counts', 'checklist'],

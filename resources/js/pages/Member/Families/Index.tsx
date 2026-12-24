@@ -14,13 +14,13 @@ import { FamilyInvitationForm } from '@/components/forms/FamilyInvitationForm';
 import { InfoTip } from '@/components/help/InfoTip';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { EmptyState } from '@/design';
-import { useAddressedDialog } from '@/lib/addressedDialog';
-import { useDetailsInAddress } from '@/lib/detailsInAddress';
 import { useProjectChanges } from '@/lib/realtime';
 import { route } from '@/lib/route';
 import { _ } from '@/lib/translations';
+import { useAddressedDialog } from '@/lib/useAddressedDialog';
+import { useDetailsInAddress } from '@/lib/useDetailsInAddress';
+import { useProject } from '@/lib/useProject';
 import type { Family, Paginated, Ref, UnitType } from '@/types/models';
-import { usePage } from '@inertiajs/react';
 import { Button, Group, Modal, SimpleGrid, Text } from '@mantine/core';
 import { IconPlus, IconUsersGroup } from '@tabler/icons-react';
 import { useState } from 'react';
@@ -53,7 +53,7 @@ export default function FamiliesIndex({
   const [looking, setLooking] = useState<ArchivedItem | null>(null);
   // The family's details, and who asks to join it (shown to its own people)
   const details = useDetailsInAddress('family', ['requests']);
-  const project = usePage().props.project!;
+  const project = useProject();
   const own = project.family?.id;
   const canManage = project.can.manage;
   const nothingYet = !families.data.length && !filters.q;

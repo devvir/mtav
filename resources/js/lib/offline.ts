@@ -14,7 +14,7 @@ export const connection = createStore<{ online: boolean }>({ online: true });
 export const useOnline = () => useStore(connection).online;
 
 /** How often, while it seems out of reach, the server is asked whether it is back */
-export const PROBE_EVERY_MS = 3000;
+const PROBE_EVERY_MS = 3000;
 let probing: ReturnType<typeof setInterval> | undefined;
 
 /**

@@ -10,7 +10,7 @@ export { FileDrop } from './components/FileDrop';
 export { Glyph } from './components/Glyph';
 export { Logo } from './components/Logo';
 export { NavItem } from './components/NavItem';
-export { PageHeader } from './components/PageHeader';
+export { PageHead } from './components/PageHead';
 export { Panel } from './components/Panel';
 export { PersonAvatar, hueOf } from './components/PersonAvatar';
 export { SearchField } from './components/SearchField';

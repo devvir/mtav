@@ -6,12 +6,13 @@ import { UnitTypeForm } from '@/components/forms/UnitTypeForm';
 import { InfoTip } from '@/components/help/InfoTip';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { EmptyState } from '@/design';
-import { useAddressedDialog } from '@/lib/addressedDialog';
-import { useDetailsInAddress } from '@/lib/detailsInAddress';
 import { useProjectChanges } from '@/lib/realtime';
 import { _ } from '@/lib/translations';
+import { useAddressedDialog } from '@/lib/useAddressedDialog';
+import { useDetailsInAddress } from '@/lib/useDetailsInAddress';
+import { useProject } from '@/lib/useProject';
 import type { Plan, Unit, UnitType } from '@/types/models';
-import { Deferred, usePage } from '@inertiajs/react';
+import { Deferred } from '@inertiajs/react';
 import { Button, Group, Modal, Skeleton, Stack } from '@mantine/core';
 import { IconBuildingCommunity, IconPlus, IconStack2 } from '@tabler/icons-react';
 import { useState } from 'react';
@@ -33,7 +34,7 @@ interface Props {
  */
 export default function UnitsIndex({ unitTypes, plan, family, unit: shown, editPlan }: Props) {
   const details = useDetailsInAddress('unit');
-  const canManage = usePage().props.project!.can.manage;
+  const canManage = useProject().can.manage;
   const noUnits = unitTypes.every((type) => !type.units?.length);
   const addingType = useAddressedDialog('new_type', canManage);
   const addingUnits = useAddressedDialog('new_unit', canManage);
