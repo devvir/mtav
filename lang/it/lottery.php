@@ -40,10 +40,10 @@ return [
     'audit_readme_files'       => 'Cosa c’è qui:
 - input.json: ciò che il sorteggio ha letto, per tipo di alloggio: i suoi alloggi e le sue famiglie, l’ordine di ogni famiglia, il più desiderato per primo.
 - result.csv: l’alloggio ricevuto da ogni famiglia, e il posto che occupava nel suo ordine (1 è la prima scelta).
-- ranking-changes.csv: come è cambiato ogni ordine prima del sorteggio: chi l’ha lasciato come, e quando.
-- models/: i modelli GLPK con cui si risolve il sorteggio (GMPL). La fase 1 rende il posto peggiore il migliore possibile; la fase 2 lo conserva e rende tutti i posti i migliori possibili nell’insieme.
+- ranking-changes.csv: come è cambiato ogni ordine prima del sorteggio: chi l’ha cambiato, come l’ha lasciato e quando.
+- models/: i modelli GLPK con cui si risolve il sorteggio (GMPL). La fase 1 rende il posto peggiore il migliore possibile; la fase 2 non dà a nessuna famiglia un posto peggiore di quello e rende la somma di tutti i posti la più bassa possibile.
 - solves/: ogni risoluzione del solver, in ordine: cosa gli è stato chiesto e cosa ha trovato (solve.json), e i file di modello, dati e soluzione scambiati con GLPK.
-- record.json: la traccia grezza scritta dalla piattaforma mentre il sorteggio girava, mai modificata, con il manifesto (id), ogni passo e il risultato.',
-    'audit_readme_how'     => 'Per verificare il risultato, leggi input.json accanto a result.csv: a nessuna famiglia si poteva dare un posto peggiore migliore e, mantenuto questo, non ci sono posti migliori nell’insieme. Per rieseguirlo, GLPK (glpsol) prende i file di modello e dati di ogni risoluzione: glpsol --math modello.mod --data dati.dat. Dove gli ordini sono in parità, il solver può scegliere un’altra assegnazione altrettanto buona.',
+- record.json: la traccia grezza scritta dalla piattaforma durante il sorteggio, mai modificata, con il manifesto (id), ogni passo e il risultato.',
+    'audit_readme_how'     => 'Per verificare il risultato, leggi input.json accanto a result.csv. Ogni tipo di alloggio si risolve a parte, e ciò che avanza di tutti i tipi in un ultimo giro. In ciascun caso, nessuna assegnazione poteva dare a tutte le famiglie un posto migliore del posto peggiore di questo risultato; e, tra le assegnazioni che non danno a nessuna famiglia un posto peggiore di quello, nessuna ha una somma dei posti più bassa. Per rifare una risoluzione, dai a GLPK (glpsol) i file di modello e di dati della sua cartella: glpsol --math model.mod --data data.dat, con i nomi dei file di quella cartella. Dove gli ordini sono in parità, il solver può scegliere un’altra assegnazione altrettanto buona.',
     'audit_readme_privacy' => 'Niente di questo è l’email, il telefono o il documento di qualcuno: il registro nomina persone e famiglie, e tanto gli basta.',
 ];

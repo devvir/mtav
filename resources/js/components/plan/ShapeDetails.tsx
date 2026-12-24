@@ -45,7 +45,7 @@ export function ShapeDetails({ model }: { model: PlanModel }) {
           ) : null}
           {TINTED.includes(selectedItem.type) ? (
             <ColorInput
-              label={_('Colour')}
+              label={_('Color')}
               name="shape_color"
               value={selectedItem.color}
               onChange={(color) => {

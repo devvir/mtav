@@ -95,7 +95,7 @@ export function ShareFilesForm({
       />
       {storage ? (
         <Text className="ds-caption">
-          {_('The project uses {used} of its {limit}.', {
+          {_('The project uses {used} of {limit}.', {
             used: megabytes(storage.used_mb),
             limit: megabytes(storage.limit_mb),
           })}

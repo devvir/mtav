@@ -222,7 +222,7 @@ return [
     */
 
     'already_in_project'        => 'Questa persona partecipa già al progetto con quel ruolo.',
-    'cannot_revoke_self'        => 'Non puoi togliere il tuo stesso ruolo di superamministratore.',
+    'cannot_revoke_self'        => 'Non puoi togliere il tuo ruolo di superamministratore.',
     'no_account_with_email'     => 'Non c’è nessun account con questa email.',
     'email_taken'               => 'Un altro account usa già questa email.',
     'family_has_unit'           => 'Questa famiglia ha già ricevuto un alloggio nel sorteggio: non si può togliere.',

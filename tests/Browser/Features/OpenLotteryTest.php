@@ -87,7 +87,7 @@ it('lets people join, rank, come back and leave, the organizer change what is sh
     $ana->refresh()->assertSee('New ones were added since you ranked');
 
     // Beto joins and leaves on his own; the organizer takes Carla out, and she is told
-    joins($share, 'Beto')->click('Leave this lottery')->click(inDialog('Leave'))->assertSee('Join in');
+    joins($share, 'Beto')->click('Leave this lottery')->click(inDialog('Leave this lottery'))->assertSee('Join in');
     $carla = joins($share, 'Carla');
     $organizer->refresh()->click('[aria-label="Take Carla out"]')->click(inDialog('Take out'))->assertDontSee('Carla');
     $carla->refresh()->assertSee('The organizer took you out of this lottery');

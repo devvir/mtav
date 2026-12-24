@@ -14,7 +14,7 @@ return [
     'signed_up'               => 'Abbiamo inviato un’email a :email. Apri il link che contiene per andare avanti.',
     'profile_updated'         => 'Il tuo profilo è stato salvato.',
     'password_updated'        => 'La tua password è stata cambiata.',
-    'password_confirmed'      => 'Confermato. Ora rifallo.',
+    'password_confirmed'      => 'Confermato. Puoi continuare con quello che stavi facendo.',
     'avatar_updated'          => 'La tua foto è stata cambiata.',
 
     /** Projects */
@@ -22,7 +22,7 @@ return [
     'project_updated'    => 'Il progetto è stato salvato.',
     'project_deleted'    => 'Il progetto è stato eliminato.',
     'project_left'       => 'Non fai più parte di :project.',
-    'role_renounced'     => 'Non sei più amministratore qui.',
+    'role_renounced'     => 'Non amministri più questo progetto.',
     'approval_requested' => 'Abbiamo chiesto al team di :app di togliere i limiti al tuo progetto. Ti faremo sapere presto.',
     'project_approved'   => ':project è approvato: i limiti sono stati tolti.',
     'project_restored'   => ':project è tornato, com’era.',
@@ -35,7 +35,7 @@ return [
     'invitation_declined' => 'Hai rifiutato l’invito.',
     'invitation_sign_in'  => 'Questo invito è per :email. Accedi con quell’account per accettarlo.',
     'restored'            => 'È di nuovo qui.',
-    'account_blocked'     => ':name è bloccato: fuori da tutti i progetti e senza accesso.',
+    'account_blocked'     => 'L’account di :name è bloccato: fuori da tutti i progetti e senza accesso.',
     'account_unblocked'   => ':name può accedere di nuovo.',
     'account_deleted'     => 'L’account di :name è stato eliminato.',
 
@@ -74,7 +74,7 @@ return [
     /** Lottery */
     'lottery_scheduled'   => 'La data del sorteggio è stata fissata.',
     'lottery_started'     => 'Il sorteggio è in corso. I risultati compaiono qui tra un momento.',
-    'lottery_invalidated' => 'Il sorteggio è stato annullato. Tutti nel progetto possono leggere perché.',
+    'lottery_invalidated' => 'Il sorteggio è stato invalidato. Tutti nel progetto possono leggere perché.',
 
     'notifications_read' => 'Tutte le notifiche sono segnate come lette.',
 

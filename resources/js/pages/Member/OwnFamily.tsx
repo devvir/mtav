@@ -65,7 +65,7 @@ export default function OwnFamily({
       message: own!.alone
         ? _('You are the only one in it, so it is removed. You stay in the project.')
         : _('You stay in the project.'),
-      confirmLabel: _('Leave'),
+      confirmLabel: _('Leave the family'),
       danger: true,
     });
     if (ok) router.delete(route('family.leave'));
@@ -73,7 +73,7 @@ export default function OwnFamily({
   const leaveProject = async () => {
     const ok = await confirm({
       title: _('Leave {project}?', { project: project.name }),
-      confirmLabel: _('Leave'),
+      confirmLabel: _('Leave the project'),
       danger: true,
     });
     if (ok)
@@ -156,7 +156,7 @@ export default function OwnFamily({
       </SimpleGrid>
       {!listed.length ? (
         <Text ta="center" c="dimmed" py="xl">
-          {query ? _('No family or person matches “{q}”.', { q: query }) : _('No families yet.')}
+          {query ? _('No family or person matches “{q}”.', { q: query }) : _('No families yet')}
         </Text>
       ) : null}
       <Group mt="xl" gap="sm">

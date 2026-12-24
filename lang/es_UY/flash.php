@@ -14,7 +14,7 @@ return [
     'signed_up'               => 'Te mandamos un correo a :email. Abre el enlace que trae para seguir.',
     'profile_updated'         => 'Tu perfil quedó guardado.',
     'password_updated'        => 'Tu contraseña cambió.',
-    'password_confirmed'      => 'Listo. Ahora vuelve a hacerlo.',
+    'password_confirmed'      => 'Listo. Ya puedes seguir con lo que estabas haciendo.',
     'avatar_updated'          => 'Tu foto cambió.',
 
     /** Proyectos */
@@ -22,7 +22,7 @@ return [
     'project_updated'    => 'El proyecto quedó guardado.',
     'project_deleted'    => 'Se borró el proyecto.',
     'project_left'       => 'Saliste de :project.',
-    'role_renounced'     => 'Ya no eres administrador aquí.',
+    'role_renounced'     => 'Ya no administras este proyecto.',
     'approval_requested' => 'Le pedimos al equipo de :app que haga ilimitado tu proyecto. Pronto vas a tener novedades.',
     'project_approved'   => ':project está aprobado: ya no tiene límites.',
     'project_restored'   => ':project volvió, tal como estaba.',
@@ -35,7 +35,7 @@ return [
     'invitation_declined' => 'Rechazaste la invitación.',
     'invitation_sign_in'  => 'Esta invitación es para :email. Entra con esa cuenta para aceptarla.',
     'restored'            => 'Ya está de vuelta.',
-    'account_blocked'     => ':name quedó bloqueado: fuera de todos los proyectos y sin poder entrar.',
+    'account_blocked'     => 'La cuenta de :name quedó bloqueada: fuera de todos los proyectos y sin poder entrar.',
     'account_unblocked'   => ':name puede volver a entrar.',
     'account_deleted'     => 'Se borró la cuenta de :name.',
 
@@ -52,7 +52,7 @@ return [
     'family_created'          => 'Se agregó la familia.',
     'family_updated'          => 'La familia quedó guardada.',
     'family_deleted'          => 'Se quitó la familia.',
-    'family_deleted_for_good' => 'La familia se eliminó definitivamente.',
+    'family_deleted_for_good' => 'La familia se borró para siempre.',
     'unit_type_created'       => 'Se agregó el tipo de vivienda.',
     'unit_type_updated'       => 'El tipo de vivienda quedó guardado.',
     'unit_type_deleted'       => 'Se quitó el tipo de vivienda.',

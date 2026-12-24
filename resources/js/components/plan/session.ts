@@ -98,7 +98,7 @@ export function useEditingSession(plan: Plan) {
       !saved &&
       !(await confirm({
         title: _('Leave without saving the plan?'),
-        confirmLabel: _('Leave'),
+        confirmLabel: _('Leave without saving'),
         cancelLabel: _('Keep editing'),
         danger: true,
       }))

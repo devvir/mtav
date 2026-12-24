@@ -40,10 +40,10 @@ return [
     'audit_readme_files'       => 'What is here:
 - input.json: what the lottery read, per unit type: its units and its families, each family\'s ranking, most wanted first.
 - result.csv: the unit each family received, and where it stood in the family\'s ranking (1 is a first choice).
-- ranking-changes.csv: how each ranking changed before the run: who left it as what, and when.
-- models/: the GLPK models the lottery is solved with (GMPL). Phase 1 makes the worst place as good as it can; Phase 2 keeps that and makes every place as good as possible together.
+- ranking-changes.csv: how each ranking changed before the run: who changed it, what they left it as, and when.
+- models/: the GLPK models the lottery is solved with (GMPL). Phase 1 makes the worst place as good as it can be; Phase 2 gives no family a worse place than that and makes the sum of all places as low as it can be.
 - solves/: each resolution of the solver, in order: what it was asked and what it found (solve.json), and the model, data and solution files it exchanged with GLPK.
 - record.json: the raw trail the platform wrote as the lottery ran, never changed, with the manifest (ids), each step and the result.',
-    'audit_readme_how'     => 'To check the result, read input.json next to result.csv: no family could be given a better worst place, and, that kept, no better places overall. To re-run it, GLPK (glpsol) takes each solve\'s model and data files: glpsol --math model.mod --data data.dat. Where rankings tie, the solver may pick another assignment as good as this one.',
+    'audit_readme_how'     => 'To check the result, read input.json next to result.csv. Each unit type is solved on its own, and whatever is left over of every type in one last round. In each, no assignment could give every family a better place than the worst place in this result; and, among the assignments that give no family a worse place than that, none has a lower sum of places. To re-run a solve, give GLPK (glpsol) the model and data files in its folder: glpsol --math model.mod --data data.dat, with that folder\'s file names. Where rankings tie, the solver may pick another assignment just as good as this one.',
     'audit_readme_privacy' => 'Nothing here is anyone\'s email, phone or ID number: the record names people and families, and that is all it needs.',
 ];

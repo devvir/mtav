@@ -62,7 +62,7 @@ export default function ProjectsCreate({
               withAsterisk
               autosize
               minRows={3}
-              placeholder={_('What the project is about, how many dwellings…')}
+              placeholder={_('What the project is about, how many units…')}
               {...field(form, 'description')}
             />
             <OrganizationField
@@ -74,7 +74,7 @@ export default function ProjectsCreate({
             {/* A support account takes no place in it: someone is invited to run it */}
             {asksFirstAdmin ? (
               <TextInput
-                label={_('Its first admin’s email')}
+                label={_('The first admin’s email')}
                 description={_('They receive an invitation to run it')}
                 withAsterisk
                 type="email"

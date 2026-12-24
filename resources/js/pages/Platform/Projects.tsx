@@ -8,7 +8,7 @@ import { Stat, Status } from '@/design';
 import { fileSize } from '@/lib/app';
 import { confirm } from '@/lib/dialogs';
 import { route } from '@/lib/route';
-import { _, _n, languageTag } from '@/lib/translations';
+import { _, _n, _nodes, languageTag } from '@/lib/translations';
 import type { Paginated, Project } from '@/types/models';
 import { Link, router } from '@inertiajs/react';
 import {
@@ -60,6 +60,13 @@ function lifetime(project: Row) {
   return _n('{count} day', '{count} days', Math.max(days, 1));
 }
 
+/** Its lifetime and the dates it began and was archived, as the sentences about it need them */
+const lifespan = (project: Row) => ({
+  time: lifetime(project),
+  start: new Date(project.created_at).toLocaleDateString(languageTag()),
+  end: project.archived_at ? new Date(project.archived_at).toLocaleDateString(languageTag()) : '—',
+});
+
 /**
  * Deleting an archived project for good: what goes with it, before anything is done, and
  * its name typed to confirm (the one place nothing can be undone)
@@ -105,14 +112,12 @@ function PurgeDialog({ project, onClose }: { project: Row | null; onClose: () =>
             <Stat label={_('Lottery runs')} value={project.lottery_runs} />
           </SimpleGrid>
           <Text className="ds-caption">
-            {_('Active for {time}: started on {start}, archived on {end}{by}.', {
-              time: lifetime(project),
-              start: new Date(project.created_at).toLocaleDateString(languageTag()),
-              end: project.archived_at
-                ? new Date(project.archived_at).toLocaleDateString(languageTag())
-                : '—',
-              by: project.archived_by ? ` ${_('by {name}', { name: project.archived_by })}` : '',
-            })}
+            {project.archived_by
+              ? _('Active for {time}: started on {start}, archived on {end} by {name}.', {
+                  ...lifespan(project),
+                  name: project.archived_by,
+                })
+              : _('Active for {time}: started on {start}, archived on {end}.', lifespan(project))}
           </Text>
           <TextInput
             label={_('Type {text} to confirm', { text: project.name })}
@@ -257,10 +262,14 @@ export default function PlatformProjects({ projects, counts, filters }: Props) {
               </Text>
               {project.archived_at ? (
                 <Text className="ds-caption" mt={2}>
-                  {_('Archived')} <DateTime value={project.archived_at} time={false} />
                   {project.archived_by
-                    ? ` · ${_('by {name}', { name: project.archived_by })}`
-                    : null}
+                    ? _nodes('Archived on {date} by {name}', {
+                        date: <DateTime value={project.archived_at} time={false} />,
+                        name: project.archived_by,
+                      })
+                    : _nodes('Archived on {date}', {
+                        date: <DateTime value={project.archived_at} time={false} />,
+                      })}
                 </Text>
               ) : null}
             </div>

@@ -4,7 +4,7 @@ import { PersonAvatar } from '@/design';
 import { confirm } from '@/lib/dialogs';
 import { route } from '@/lib/route';
 import { toast } from '@/lib/toasts';
-import { _ } from '@/lib/translations';
+import { _, _nodes } from '@/lib/translations';
 import type { Person, Ref } from '@/types/models';
 import { Link, router, usePage } from '@inertiajs/react';
 import { Anchor, Badge, Button, Divider, Group, Stack, Text, Tooltip } from '@mantine/core';
@@ -57,7 +57,7 @@ export function PersonDetails({
     const ok = await confirm({
       title: _('Leave {project}?', { project }),
       message: _('You will stop seeing the project. Someone has to invite you again to come back.'),
-      confirmLabel: _('Leave'),
+      confirmLabel: _('Leave the project'),
       danger: true,
     });
     if (ok) router.delete(route('membership.leave'), { onError: showRefusal });
@@ -76,7 +76,7 @@ export function PersonDetails({
               'You have no family here and the project takes no guests, so you would leave the project. Someone has to invite you again to come back.',
             )
           : _('You stay in the project, as a guest.'),
-      confirmLabel: leaves ? _('Leave') : _('Give the role up'),
+      confirmLabel: leaves ? _('Leave the project') : _('Give the role up'),
       danger: true,
     });
     if (ok)
@@ -116,7 +116,9 @@ export function PersonDetails({
             </Group>
             {person.joined_at ? (
               <Text className="ds-caption">
-                {_('Joined')} <DateTime value={person.joined_at} time={false} />
+                {_nodes('Joined on {date}', {
+                  date: <DateTime value={person.joined_at} time={false} />,
+                })}
               </Text>
             ) : null}
           </Stack>

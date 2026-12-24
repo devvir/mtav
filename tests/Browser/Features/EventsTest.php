@@ -113,7 +113,7 @@ it('cancels an event', function () {
     visit(route('events.show', [$this->project, $event]))
         ->click('Cancel the event')
         ->click(inDialog('Cancel the event'))
-        ->assertSee('The event was cancelled.');
+        ->assertSee('The event was canceled.');
 
     expect(Event::find($event->id))->toBeNull();
 });

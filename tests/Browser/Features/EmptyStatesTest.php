@@ -15,7 +15,7 @@ it('walks admins from the home page to their first unit type', function () {
 
     visit(route('projects.show', $this->project))
         ->assertSee('Getting to the lottery')
-        ->assertSee('No events coming up')
+        ->assertSee('No upcoming events')
         ->assertSee('Nothing shared yet')
         ->assertNotPresent('.ds-stat');
 

@@ -111,7 +111,7 @@ export default function LotteryRecord({
         )}
         <Text className="ds-caption">
           <DateTime value={run.finished_at ?? run.started_at} />
-          {run.by ? ` · ${_('run by {name}', { name: run.by })}` : null}
+          {run.by ? ` · ${_('Started by {name}', { name: run.by })}` : null}
         </Text>
       </Group>
 

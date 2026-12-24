@@ -34,7 +34,7 @@ export default function Lab() {
       />
       <div className="lab-head">
         <Select
-          aria-label={_('Colours')}
+          aria-label={_('Colors')}
           value={palette}
           onChange={(value) => value && setPalette(value)}
           data={PALETTES.map((item) => ({ value: item.id, label: _(item.label) }))}

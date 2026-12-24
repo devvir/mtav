@@ -16,14 +16,14 @@ return [
 
     // What the Assistant answers with no model: greetings, thanks, and the questions it offers
     'ready' => [
-        'hello_words'    => 'ola|oi|bom dia|boa tarde|boa noite',
+        'hello_words'    => 'ola|oi|e ai|bom dia|boa tarde|boa noite',
         'thanks_words'   => 'obrigado|obrigada|muito obrigado|muito obrigada|valeu',
         'hello'          => 'Olá! O que você quer saber?',
         'thanks'         => 'De nada. Estou aqui quando você precisar.',
         'can_do'         => 'Aqui você acompanha o seu projeto: as pessoas, as moradias e o sorteio, tudo em um só lugar.',
         'can_do_rank'    => 'Você também pode ordenar as moradias que a sua família gostaria de receber.',
         'can_do_manage'  => 'Como administrador, você também prepara o projeto e convida as pessoas.',
-        'can_do_action'  => 'Mostre mais',
+        'can_do_action'  => 'Mostre o projeto',
         'outside'        => 'Fora de um projeto, você encontra um para participar, começa o seu ou ajusta a sua conta. Abra um projeto para ver tudo o que ele tem.',
         'outside_action' => 'Encontrar um projeto',
         'lottery'        => 'Cada família ordena as moradias do seu tipo, da que mais quer para a que menos quer. Na data marcada, um administrador faz o sorteio. O sorteio cuida primeiro da família que ficaria em pior situação e dá a ela o melhor possível. Depois, busca a maior satisfação de todo o projeto. Só os empates são decididos ao acaso.',

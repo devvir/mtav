@@ -42,7 +42,7 @@ it('walks an admin through running the lottery, and someone in both roles throug
         ->click('Tell me more')
         ->click('Next')
         ->click('Next')
-        ->assertSee('Its date')
+        ->assertSee('The lottery’s date')
         ->assertDontSee('On the plan');
 
     App\Models\Membership::where('user_id', $admin->id)->update(['family_id' => aFamily($project, $type)->id]);

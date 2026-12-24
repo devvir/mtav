@@ -32,7 +32,7 @@ return [
     'units_added_many'            => ':name a ajouté :count logements.',
 
     'added_to_family_title'   => 'Vous faites partie d’une famille',
-    'added_to_family_message' => ':name vous a ajouté à la famille :family dans :project.',
+    'added_to_family_message' => ':name vous a fait entrer dans la famille :family, dans :project.',
     'join_requested_title'    => 'Quelqu’un demande à rejoindre le projet',
     'join_requested_message'  => ':name demande à rejoindre :project.',
     'join_accepted_title'     => 'Vous êtes dans le projet',
@@ -47,19 +47,19 @@ return [
 
     'lottery_failed_message' => 'Regardez sur la page du tirage ce qui s’est passé. Il peut être relancé.',
 
-    'lottery_invalidated_title'   => 'Le tirage a été annulé',
-    'lottery_invalidated_message' => ':name a annulé le tirage : « :reason ». Il sera relancé.',
+    'lottery_invalidated_title'   => 'Le tirage a été invalidé',
+    'lottery_invalidated_message' => ':name a invalidé le tirage : « :reason ». Il sera relancé.',
 
     'forum_topic_title'        => 'Nouveau sujet dans le forum',
-    'forum_topic_message'      => ':name a ouvert « :title ».',
+    'forum_topic_message'      => ':name a ouvert « :title ».',
     'forum_reply_title'        => 'Une réponse dans le forum',
-    'forum_reply_message'      => ':name a répondu dans « :title ».',
+    'forum_reply_message'      => ':name a répondu dans « :title ».',
     'family_requested_title'   => 'Quelqu’un demande à rejoindre votre famille',
     'family_requested_message' => ':name demande à rejoindre la famille :family.',
     'family_declined_title'    => 'Votre demande a été refusée',
     'family_declined_message'  => 'La famille :family a refusé votre demande.',
     'family_gone_title'        => 'Une famille n’est plus là',
-    'family_gone_message'      => 'La famille :family n’a plus personne : votre demande est close. Recherchez la vôtre, ou créez-la.',
+    'family_gone_message'      => 'La famille :family n’a plus personne : votre demande est close. Cherchez la vôtre, ou créez-la.',
     'family_discarded_title'   => 'Une famille est restée vide',
-    'family_discarded_message' => 'La famille :family n’a plus personne ni invitation en cours : elle a été archivée. Invitez quelqu’un pour la faire revenir.',
+    'family_discarded_message' => 'La famille :family n’a plus personne ni invitation en cours : elle a été archivée. Invitez quelqu’un pour la faire revenir.',
 ];

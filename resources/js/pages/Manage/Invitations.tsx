@@ -223,12 +223,14 @@ export default function ManageInvitations({
                   </Group>
                   <Text className="ds-caption ds-truncate">
                     {invitation.family ? `${invitation.family.name} · ` : null}
-                    {_nodes('Until {date}', {
-                      date: <DateTime value={invitation.expires_at} time={false} />,
-                    })}
                     {invitation.inviter
-                      ? ` · ${_('by {name}', { name: invitation.inviter })}`
-                      : null}
+                      ? _nodes('Until {date}, sent by {name}', {
+                          date: <DateTime value={invitation.expires_at} time={false} />,
+                          name: invitation.inviter,
+                        })
+                      : _nodes('Until {date}', {
+                          date: <DateTime value={invitation.expires_at} time={false} />,
+                        })}
                   </Text>
                 </div>
                 <ActionIcon

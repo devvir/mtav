@@ -101,7 +101,7 @@ export function ShapeMenu({
               {_('Rotate')}
             </Menu.Item>
             {TINTED.includes(selectedItem.type) ? (
-              <div className="plan-swatches" role="group" aria-label={_('Colour')}>
+              <div className="plan-swatches" role="group" aria-label={_('Color')}>
                 {SWATCHES.map((color) => (
                   <ColorSwatch
                     key={color}

@@ -14,7 +14,7 @@ return [
     'signed_up'               => 'Nous avons envoyé un e-mail à :email. Ouvrez le lien qu’il contient pour continuer.',
     'profile_updated'         => 'Votre profil a été enregistré.',
     'password_updated'        => 'Votre mot de passe a été changé.',
-    'password_confirmed'      => 'C’est confirmé. Recommencez maintenant.',
+    'password_confirmed'      => 'C’est confirmé. Vous pouvez reprendre ce que vous faisiez.',
     'avatar_updated'          => 'Votre photo a été changée.',
 
     /** Projects */
@@ -22,9 +22,9 @@ return [
     'project_updated'    => 'Le projet a été enregistré.',
     'project_deleted'    => 'Le projet a été supprimé.',
     'project_left'       => 'Vous avez quitté :project.',
-    'role_renounced'     => 'Vous n’êtes plus administrateur ici.',
+    'role_renounced'     => 'Vous n’administrez plus ce projet.',
     'approval_requested' => 'Nous avons demandé à l’équipe :app de rendre votre projet illimité. Vous aurez bientôt de nos nouvelles.',
-    'project_approved'   => ':project est approuvé : ses limites sont levées.',
+    'project_approved'   => ':project est approuvé : ses limites sont levées.',
     'project_restored'   => ':project est de retour, tel qu’il était.',
     'project_purged'     => ':project a été supprimé définitivement.',
 
@@ -35,7 +35,7 @@ return [
     'invitation_declined' => 'Vous avez refusé l’invitation.',
     'invitation_sign_in'  => 'Cette invitation est pour :email. Connectez-vous avec ce compte pour l’accepter.',
     'restored'            => 'C’est de retour.',
-    'account_blocked'     => ':name est bloqué : hors de tous les projets, sans pouvoir se connecter.',
+    'account_blocked'     => 'Compte de :name bloqué : hors de tous les projets, sans connexion possible.',
     'account_unblocked'   => ':name peut de nouveau se connecter.',
     'account_deleted'     => 'Le compte de :name a été supprimé.',
 
@@ -74,16 +74,16 @@ return [
     /** Lottery */
     'lottery_scheduled'   => 'La date du tirage a été fixée.',
     'lottery_started'     => 'Le tirage est en cours. Les résultats apparaissent ici dans un instant.',
-    'lottery_invalidated' => 'Le tirage a été annulé. Tout le monde dans le projet peut lire pourquoi.',
+    'lottery_invalidated' => 'Le tirage a été invalidé. Tout le monde dans le projet peut lire pourquoi.',
 
     'notifications_read' => 'Toutes les notifications sont marquées comme lues.',
 
     'deploy_dev'              => 'Dev est en cours de déploiement depuis :branch. Suivez-le ci-dessous.',
-    'deploy_production'       => ':environment est en cours de déploiement : il attend l’approbation sur GitHub.',
+    'deploy_production'       => ':environment est en cours de déploiement : il attend l’approbation sur GitHub.',
     'deploy_rollback'         => ':environment revient à la version précédente.',
     'deploy_fresh'            => ':environment repart de zéro, avec les données de démo. Suivez-le ci-dessous.',
     'deploy_refused'          => 'GitHub ne l’a pas lancé (:status). Vérifiez le jeton de déploiement.',
-    'deploy_unreachable'      => 'GitHub n’a pas répondu : rien n’a été lancé. Réessayez dans un instant.',
+    'deploy_unreachable'      => 'GitHub n’a pas répondu : rien n’a été lancé. Réessayez dans un instant.',
     'upload_too_large'        => 'C’était trop à envoyer d’un coup. Partagez moins de fichiers, ou des fichiers plus légers.',
     'platform_settings_saved' => 'Les paramètres de la plateforme ont été enregistrés.',
     'page_expired'            => 'La page est restée ouverte longtemps. Réessayez.',

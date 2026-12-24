@@ -47,7 +47,7 @@ export function ThreadHeader({
       await confirm({
         title: _('Leave {name}?', { name: conversation.title }),
         message: _('You will no longer see its messages.'),
-        confirmLabel: _('Leave'),
+        confirmLabel: _('Leave the conversation'),
         danger: true,
       })
     ) {

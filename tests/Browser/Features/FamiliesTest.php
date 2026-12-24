@@ -62,7 +62,7 @@ it('lets a guest ask to join their family, think better of it and ask again; its
     $this->as($this->guest->fresh());
     visit(route('family.create', $this->project))
         ->click('button:has-text("Leave my family")')
-        ->click(inDialog('Leave'))
+        ->click(inDialog('Leave the family'))
         ->assertNoSmoke();
 
     expect($this->guest->fresh()->familyIn($this->project))->toBeNull()

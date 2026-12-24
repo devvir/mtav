@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'greeting'      => 'Bonjour !',
-    'greeting_name' => 'Bonjour :name !',
+    'greeting'      => 'Bonjour !',
+    'greeting_name' => 'Bonjour :name !',
 
     'invitation_subject'      => 'Invitation à rejoindre :project',
     'invitation_family'       => ':inviter vous invite à rejoindre la famille :family dans :project.',
@@ -14,9 +14,9 @@ return [
     'invitation_ignore'       => 'Si vous ne vous y attendiez pas, vous pouvez ignorer cet e-mail.',
 
     'joined_project_subject' => 'Vous faites partie de :project',
-    'joined_project'         => 'Les administrateurs de :project ont accepté votre demande : vous en faites partie. Créez-y votre famille, ou quelqu’un de votre famille peut vous ajouter.',
+    'joined_project'         => 'Les administrateurs de :project ont accepté votre demande : vous en faites partie. Créez-y votre famille, ou quelqu’un de votre famille peut vous ajouter.',
     'joined_family_subject'  => 'Vous faites partie de la famille :family',
-    'joined_family'          => ':name vous a ajouté à la famille :family dans :project. Vous n’avez rien d’autre à faire.',
+    'joined_family'          => ':name vous a fait entrer dans la famille :family, dans :project. Vous n’avez rien d’autre à faire.',
     'joined_action'          => 'Ouvrir le projet',
 
     'reset_password_subject' => 'Choisissez un nouveau mot de passe',
@@ -33,23 +33,23 @@ return [
 
     'email_change_subject' => 'L’e-mail de votre compte va changer',
     'email_change_intro'   => 'Quelqu’un a demandé à remplacer l’e-mail de votre compte par :email. Il change une fois cette adresse confirmée.',
-    'email_change_ignore'  => 'Si ce n’était pas vous, changez votre mot de passe maintenant : votre compte garde cette adresse d’ici là.',
+    'email_change_ignore'  => 'Si ce n’était pas vous, changez votre mot de passe maintenant : votre compte garde cette adresse d’ici là.',
 
     'new_error_subject'          => 'Un problème dans :app',
-    'new_error_intro'            => 'L’application a rencontré une erreur jamais vue auparavant :',
+    'new_error_intro'            => 'L’application a rencontré une erreur jamais vue auparavant :',
     'new_error_action'           => 'Voir les erreurs',
-    'new_report_subject'         => 'Un signalement dans :app',
-    'new_report_intro'           => ':name, de :project, signale à l’équipe :',
-    'new_report_action'          => 'Voir les signalements',
+    'new_report_subject'         => 'Un retour dans :app',
+    'new_report_intro'           => ':name, de :project, dit à l’équipe :',
+    'new_report_action'          => 'Voir les retours',
     'family_request_subject'     => ':name demande à rejoindre la famille :family',
     'family_request'             => ':name demande à rejoindre la famille :family dans :project. Chaque membre de la famille peut répondre.',
     'family_request_action'      => 'Répondre',
     'support_invitation_subject' => 'Un compte de support dans :app',
-    'support_invitation_intro'   => ':inviter vous invite à apporter du support dans :app, avec un compte à part : il voit tous les projets, pour aider leurs membres.',
+    'support_invitation_intro'   => ':inviter vous invite à apporter du support dans :app, avec un compte à part : il voit tous les projets, pour aider leurs membres.',
     'support_invitation_action'  => 'Créer le compte',
     'account_exists_subject'     => 'Vous avez déjà un compte sur :app',
-    'account_exists_intro'       => 'Quelqu’un, peut-être vous, a voulu créer un compte sur :app avec cette adresse. Elle en a déjà un : connectez-vous avec.',
+    'account_exists_intro'       => 'Quelqu’un, peut-être vous, a voulu créer un compte sur :app avec cette adresse. Elle en a déjà un : connectez-vous avec ce compte.',
     'account_exists_action'      => 'Se connecter',
     'account_exists_forgot'      => 'Si vous avez oublié votre mot de passe, la page de connexion vous permet d’en choisir un nouveau.',
-    'account_exists_ignore'      => 'Si ce n’était pas vous, ignorez cet e-mail : rien n’a changé.',
+    'account_exists_ignore'      => 'Si ce n’était pas vous, ignorez cet e-mail : rien n’a changé.',
 ];

@@ -333,7 +333,7 @@ function SaveNote({ state }: { state: RankingSave }) {
           <span style={styles}>
             {word === 'saving' ? (
               <Status tone="info" live>
-                {_('Saving')}
+                {_('Saving…')}
               </Status>
             ) : (
               <Status tone="positive">{_('Saved')}</Status>

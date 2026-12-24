@@ -32,7 +32,7 @@ const lotteryIntro = (): TourStep[] => [
 const lotteryAdmin = (): TourStep[] => [
   {
     target: 'lottery.schedule',
-    title: _('Its date'),
+    title: _('The lottery’s date'),
     body: _(
       'From this date on, the lottery can run. Until then, families can change their rankings. Everyone reads the description at the top of this page.',
     ),
@@ -46,7 +46,7 @@ const lotteryAdmin = (): TourStep[] => [
   },
   {
     target: 'lottery.run',
-    title: _('Running it'),
+    title: _('Running the lottery'),
     body: _(
       'Once its date arrives. Everyone sees it work, step by step. Then each family finds its unit on this page, and everyone is told. The result is final.',
     ),
@@ -77,7 +77,7 @@ const lotteryFamily = (): TourStep[] => [
   },
   {
     target: 'ranking.list',
-    title: _('Reorder it'),
+    title: _('Changing the order'),
     body: _(
       'Drag a unit, or use its arrows, to move it up or down. Anyone in your family can change the order: your family has one ranking.',
     ),
@@ -133,7 +133,7 @@ defineTour('manage.setup', () => [
     target: 'setup.quick',
     title: _('What a project is made of'),
     body: _(
-      'Its families, its people and its units, with how far each has come. Each card leads where you add them.',
+      'The project’s families, people and units, with how far each has come. Each card leads where you add them.',
     ),
   },
   {
@@ -179,7 +179,7 @@ defineTour('manage.units', () => [
   },
   {
     target: 'units.type',
-    title: _('Its type'),
+    title: _('Unit type'),
     body: _('Pick its type, or create a new one here if it does not exist yet.'),
   },
   {
@@ -267,7 +267,7 @@ defineTour('platform.approvals', () => [
   },
   {
     target: 'approvals.list',
-    title: _('Approving'),
+    title: _('Approval'),
     body: _(
       'Approve a project when you trust its admins: its limits are lifted and its people are told.',
     ),
@@ -287,7 +287,7 @@ defineTour('member.home', () => [
   {
     target: 'home.figures',
     title: _('The project in figures'),
-    body: _('Its families, people and units. Each one opens its page.'),
+    body: _('The project’s families, people and units. Each one opens its page.'),
   },
   {
     target: 'home.lottery',
@@ -311,7 +311,7 @@ defineTour('member.home', () => [
   {
     target: 'home.people',
     title: _('The people of the project'),
-    body: _('Its families, who joined lately and the admins. Open anyone to see more.'),
+    body: _('The project’s families, who joined lately and the admins. Open anyone to see more.'),
   },
   {
     target: 'home.units',
@@ -356,7 +356,9 @@ defineTour('member.families', () =>
   peopleViews(
     'families.list',
     _('Each family'),
-    _('Its people and its unit type. Open one to see who is in it, and its unit once assigned.'),
+    _(
+      'Each family’s people and unit type. Open one to see who is in it, and its unit once assigned.',
+    ),
   ),
 );
 
@@ -421,7 +423,7 @@ defineTour('account.directory', () => [
   {
     target: 'directory.search',
     title: _('Find a project'),
-    body: _('Search by its name, its organization or what it is about.'),
+    body: _('Search by a project’s name, its organization or what it is about.'),
   },
   {
     target: 'directory.list',
@@ -437,12 +439,12 @@ defineTour('account.start_project', () => [
     target: 'start.form',
     title: _('About the project'),
     body: _(
-      'Its name as its people call it, and what it is about. All of it can be changed later, in its settings.',
+      'The project’s name, as its people call it, and what it is about. All of it can be changed later, in its settings.',
     ),
   },
   {
     target: 'start.first_admin',
-    title: _('Its first admin'),
+    title: _('The project’s first admin'),
     body: _('Whoever will run the project. They get an invitation by email, as its admin.'),
   },
   {
@@ -460,7 +462,7 @@ defineTour('manage.settings', () => [
   {
     target: 'settings.form',
     title: _('What people see'),
-    body: _('Its name, description and organization appear to everyone in the project.'),
+    body: _('The project’s name, description and organization appear to everyone in it.'),
   },
   {
     target: 'settings.features',
@@ -478,12 +480,12 @@ defineTour('manage.settings', () => [
   },
   {
     target: 'settings.export',
-    title: _('Its lists'),
-    body: _('Its people, families and units, as spreadsheets to keep or share.'),
+    title: _('The project’s lists'),
+    body: _('The project’s people, families and units, as spreadsheets to keep or share.'),
   },
   {
     target: 'settings.delete',
-    title: _('Deleting it'),
+    title: _('Deleting the project'),
     body: _(
       'Removes the project and everything in it, for everyone. You are asked to type its name first.',
     ),

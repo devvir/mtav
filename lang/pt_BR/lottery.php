@@ -36,14 +36,14 @@ return [
     'audit_ranking'            => 'Ordem (a mais desejada primeiro)',
     'audit_readme_title'       => 'O SORTEIO DE :project — SEU REGISTRO COMPLETO',
     'audit_readme_run'         => 'Execução :uuid, terminada em :date.',
-    'audit_readme_fingerprint' => 'Impressão digital (SHA-256 da entrada e do resultado, tal como a plataforma os guarda): :fingerprint',
+    'audit_readme_fingerprint' => 'Código de conferência (SHA-256 da entrada e do resultado, tal como a plataforma os guarda): :fingerprint',
     'audit_readme_files'       => 'O que há aqui:
 - input.json: o que o sorteio leu, por tipo de moradia: suas moradias e suas famílias, a ordem de cada família, a mais desejada primeiro.
 - result.csv: a moradia que cada família recebeu, e o lugar que ela ocupava na ordem da família (1 é a primeira opção).
-- ranking-changes.csv: como cada ordem mudou antes do sorteio: quem a deixou como, e quando.
-- models/: os modelos GLPK com que o sorteio é resolvido (GMPL). A fase 1 deixa o pior lugar o melhor possível; a fase 2 o conserva e deixa todos os lugares os melhores possíveis em conjunto.
+- ranking-changes.csv: como cada ordem mudou antes do sorteio: quem a mudou, de que jeito a deixou, e quando.
+- models/: os modelos GLPK com que o sorteio é resolvido (GMPL). A fase 1 deixa o pior lugar o melhor possível; a fase 2 não dá a nenhuma família um lugar pior que esse e deixa a soma de todos os lugares a menor possível.
 - solves/: cada resolução do solver, em ordem: o que lhe foi pedido e o que encontrou (solve.json), e os arquivos de modelo, dados e solução trocados com o GLPK.
-- record.json: o rastro bruto que a plataforma escreveu enquanto o sorteio rodava, nunca alterado, com o manifesto (ids), cada passo e o resultado.',
-    'audit_readme_how'     => 'Para verificar o resultado, leia input.json ao lado de result.csv: a nenhuma família se podia dar um pior lugar melhor e, mantido isso, não há lugares melhores no conjunto. Para rodá-lo de novo, o GLPK (glpsol) toma os arquivos de modelo e dados de cada resolução: glpsol --math modelo.mod --data dados.dat. Onde as ordens empatam, o solver pode escolher outra atribuição tão boa quanto esta.',
-    'audit_readme_privacy' => 'Nada aqui é o e-mail, o telefone ou o documento de ninguém: o registro nomeia pessoas e famílias, e isso lhe basta.',
+- record.json: o rastro bruto que a plataforma escreveu durante o sorteio, nunca alterado, com o manifesto (ids), cada passo e o resultado.',
+    'audit_readme_how'     => 'Para verificar o resultado, leia input.json ao lado de result.csv. Cada tipo de moradia é resolvido à parte, e o que sobra de todos os tipos, numa última rodada. Em cada caso, nenhuma atribuição podia dar a todas as famílias um lugar melhor que o pior lugar deste resultado; e, entre as atribuições que não dão a nenhuma família um lugar pior que esse, nenhuma tem uma soma de lugares menor. Para refazer uma resolução, dê ao GLPK (glpsol) os arquivos de modelo e de dados da pasta dela: glpsol --math model.mod --data data.dat, com os nomes dos arquivos dessa pasta. Onde as ordens empatam, o solver pode escolher outra atribuição tão boa quanto esta.',
+    'audit_readme_privacy' => 'Nada aqui é o e-mail, o telefone ou o documento de ninguém: o registro nomeia pessoas e famílias, e isso basta.',
 ];

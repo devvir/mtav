@@ -39,24 +39,37 @@ export default function Invitation({ token, invitation, mismatch, support = fals
   const accept = () =>
     form.post(route(support ? 'support-invitation.accept' : 'invitation.accept', token));
 
-  const { is_admin, family, project } = invitation;
-  const what = support
-    ? _('to give support in {project}, with an account of its own', { project })
-    : is_admin && family
-      ? _('to help manage {project}, as a member of the {family} family', { project, family })
-      : is_admin
-        ? _('to help manage {project}', { project })
-        : family
-          ? _('to join the {family} family in {project}', { project, family })
-          : _('to join {project}', { project });
+  const { is_admin, family, project, inviter } = invitation;
+  // One whole sentence for each kind of invitation, with who sent it when known
+  const values = { inviter: inviter ?? '', project, family: family ?? '' };
+  const invited = inviter
+    ? support
+      ? _('{inviter} invites you to give support in {project}, with an account of its own.', values)
+      : is_admin && family
+        ? _(
+            '{inviter} invites you to help manage {project}, as a member of the {family} family.',
+            values,
+          )
+        : is_admin
+          ? _('{inviter} invites you to help manage {project}.', values)
+          : family
+            ? _('{inviter} invites you to join the {family} family in {project}.', values)
+            : _('{inviter} invites you to join {project}.', values)
+    : support
+      ? _('You are invited to give support in {project}, with an account of its own.', values)
+      : is_admin && family
+        ? _('You are invited to help manage {project}, as a member of the {family} family.', values)
+        : is_admin
+          ? _('You are invited to help manage {project}.', values)
+          : family
+            ? _('You are invited to join the {family} family in {project}.', values)
+            : _('You are invited to join {project}.', values);
 
   return (
     <>
       <Head title={_('Invitation to {project}', { project })} />
       <AuthHeading icon={IconConfetti} title={_('You are invited')}>
-        {invitation.inviter
-          ? _('{inviter} invites you {what}.', { inviter: invitation.inviter, what })
-          : _('You are invited {what}.', { what })}
+        {invited}
       </AuthHeading>
 
       {mismatch ? (

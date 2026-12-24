@@ -16,11 +16,11 @@ const contentFor = (status: number) =>
     429: { title: _('Too many attempts'), message: _('Wait a moment and try again.') },
     503: {
       title: _('Back soon'),
-      message: _('We are doing some maintenance. Please try again in a few minutes.'),
+      message: _('We are doing some maintenance. Try again in a few minutes.'),
     },
   })[status] ?? {
     title: _('Something went wrong'),
-    message: _('Please try again. If it keeps happening, let us know.'),
+    message: _('Try again. If it keeps happening, let us know.'),
   };
 
 export default function Error({ status }: { status: number }) {

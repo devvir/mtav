@@ -8,13 +8,13 @@ return [
 
     /** Accounts */
     'verification_sent'       => 'Enviamos um novo link de confirmação para você.',
-    'email_verified'          => 'Seu e-mail está confirmado. Boas-vindas.',
+    'email_verified'          => 'Seu e-mail está confirmado.',
     'email_verification_sent' => 'Enviamos um link de confirmação para :email. Seu e-mail muda quando você confirmar.',
     'email_changed'           => 'Seu e-mail foi mudado.',
     'signed_up'               => 'Enviamos um e-mail para :email. Abra o link que está nele para continuar.',
     'profile_updated'         => 'Seu perfil foi salvo.',
     'password_updated'        => 'Sua senha foi mudada.',
-    'password_confirmed'      => 'Confirmado. Agora faça de novo.',
+    'password_confirmed'      => 'Confirmado. Você já pode continuar o que estava fazendo.',
     'avatar_updated'          => 'Sua foto foi mudada.',
 
     /** Projects */
@@ -22,7 +22,7 @@ return [
     'project_updated'    => 'O projeto foi salvo.',
     'project_deleted'    => 'O projeto foi excluído.',
     'project_left'       => 'Você saiu de :project.',
-    'role_renounced'     => 'Você não é mais administrador aqui.',
+    'role_renounced'     => 'Você não administra mais este projeto.',
     'approval_requested' => 'Pedimos à equipe do :app que torne o seu projeto ilimitado. Em breve você terá notícias.',
     'project_approved'   => ':project foi aprovado: não tem mais limites.',
     'project_restored'   => ':project voltou, como estava.',
@@ -35,7 +35,7 @@ return [
     'invitation_declined' => 'Você recusou o convite.',
     'invitation_sign_in'  => 'Este convite é para :email. Entre com essa conta para aceitá-lo.',
     'restored'            => 'Está de volta.',
-    'account_blocked'     => ':name foi bloqueado: fora de todos os projetos e sem poder entrar.',
+    'account_blocked'     => 'A conta de :name foi bloqueada: fora de todos os projetos e sem poder entrar.',
     'account_unblocked'   => ':name pode entrar de novo.',
     'account_deleted'     => 'A conta de :name foi excluída.',
 
@@ -52,7 +52,7 @@ return [
     'family_created'          => 'A família foi adicionada.',
     'family_updated'          => 'A família foi salva.',
     'family_deleted'          => 'A família foi removida.',
-    'family_deleted_for_good' => 'A família foi excluída definitivamente.',
+    'family_deleted_for_good' => 'A família foi excluída para sempre.',
     'unit_type_created'       => 'O tipo de moradia foi adicionado.',
     'unit_type_updated'       => 'O tipo de moradia foi salvo.',
     'unit_type_deleted'       => 'O tipo de moradia foi removido.',
@@ -74,7 +74,7 @@ return [
     /** Lottery */
     'lottery_scheduled'   => 'A data do sorteio foi marcada.',
     'lottery_started'     => 'O sorteio está em andamento. Os resultados aparecem aqui em instantes.',
-    'lottery_invalidated' => 'O sorteio foi anulado. Todos no projeto podem ler por quê.',
+    'lottery_invalidated' => 'O sorteio foi invalidado. Todos no projeto podem ler por quê.',
 
     'notifications_read' => 'Todas as notificações foram marcadas como lidas.',
 

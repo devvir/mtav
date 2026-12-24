@@ -73,12 +73,12 @@ interface Props {
 const runState = (run: Run): [Tone, string] =>
   run.status !== 'completed'
     ? run.status === 'waiting'
-      ? ['warning', _('Waiting for approval')]
+      ? ['warning', _('Awaiting approval')]
       : ['info', _('Running')]
     : run.conclusion === 'success'
       ? ['positive', _('Done')]
       : run.conclusion === 'cancelled'
-        ? ['neutral', _('Cancelled')]
+        ? ['neutral', _('Canceled')]
         : ['negative', _('Failed')];
 
 /**

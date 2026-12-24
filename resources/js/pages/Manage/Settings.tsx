@@ -51,12 +51,12 @@ export default function Settings({ settings: project }: { settings: Project }) {
         help={
           <InfoTip title={_('Project settings')} tour="manage.settings">
             {_(
-              'Its name, what it is about, whether others can find it; and, with care, deleting it.',
+              'The project’s name, what it is about, whether others can find it; and, with care, deleting it.',
             )}
           </InfoTip>
         }
         title={_('Project settings')}
-        description={_('Its name, what it is about, and what it has.')}
+        description={_('The project’s name, what it is about, and what it has.')}
         tour="manage.settings"
       />
       <SettingsTabs />
@@ -94,7 +94,7 @@ export default function Settings({ settings: project }: { settings: Project }) {
         <Group gap="sm">
           <Glyph icon={IconTableExport} />
           <Title order={2} fz="lg">
-            {_('Download its lists')}
+            {_('Download the project’s lists')}
           </Title>
         </Group>
         <Text c="dimmed" mt="sm">
